@@ -1,4 +1,4 @@
-# Duplicate-Safe Event Delivery for Monitoring Student-AI Interactions
+# Recovering Lost Events in a Distributed Pipeline for Monitoring Student-AI Interactions
 
 <!-- Copy this file into your project directory as DESIGN.md. Replace prompts
 with your own explanations as sections become due. Create assets and evidence
@@ -13,21 +13,17 @@ Orchestrating Generative AI-based Agents for Personalized and Scalable Computing
 
 **Current assignment:** 4
 
-**Friday commit deadline:** November 30, 2026, at 6:30 p.m. New York time
+**Submission deadline:** Monday, November 30, 2026, at 6:30 p.m. New York time
 
 **Monday presentation:** November 30, 2026, at 6:30 p.m. New York time
 
 **Last updated:** 11/29/2026
 
 **Document status:** Revised
-<!-- Commit and push by Friday. Supply the exact commit identifier through the
-course submission channel. Every Monday, present your own work and orally review
-the same selected group mate for the remainder of the semester. No written
-peer-review report, review link, or review transcript is required. -->
 
 ## Progress note
 
-This week I completed the data, algorithm, failure, and test design. Section 6 defines every record, with sample values from event G003, its ownership, and the uniqueness rules that keep each event to one record, one analysis, and at most one flag. Section 7 gives pseudocode and sequence diagrams for normal, lost-message, crash, and lost-reply cases. Tracing overlapping workers revealed that rule R1 could miss a flag when events are analyzed out of order, so R1 now checks a window on both sides of each event. Section 8 analyzes six failures and two misuse cases and selects the lost message for demonstration. Section 10 specifies ten tests with expected results and two baselines. Following earlier feedback, every test now states exact counts and recovery conditions. Unresolved: real RabbitMQ behavior and the 30-second threshold. Next: run E3, then build the implementation path.
+This week I completed the data, algorithm, failure, and test design: records and uniqueness rules ([Section 6](#6-data-structure-design)), pseudocode and sequence diagrams for normal, lost-message, crash, and lost-reply cases ([Section 7](#7-algorithm-design-and-execution)), six failures and two misuse cases with the lost message selected for demonstration ([Section 8](#8-failures-and-security)), ten tests with expected results and two baselines ([Section 10](#10-testing-and-verification)), and risks ([Section 11](#11-operation-maintenance-and-future-work)). Tracing overlapping workers showed rule R1 could miss a flag when events are analyzed out of order, so R1 now checks both sides of each event. Earlier feedback asked for measured lost and duplicate events and exact recovery conditions; Sections 7, 8, and 10 now state them, and the [feedback record](#feedback-received-and-incorporated) maps each item to its section. Unresolved: real RabbitMQ behavior and the 30-second threshold. Next: experiment E3, then build.
 
 ## Contents
 
@@ -69,6 +65,10 @@ This is a question about **recovering lost data in a distributed system**, not a
 4. The instructor opens a dashboard and reads the history behind each flag.
  
 The difficulty is between steps 2 and 4. Recording, analysis, and the dashboard are separate parts that can fail independently, which is called **partial failure**.
+
+![Problem workflow. 1, a student asks the AI tutor for help; 2, the request is recorded as an event; 3, analysis applies the review rule; 4, the instructor reviews flags on the dashboard. A dotted orange path from step 2 shows that if an event is lost or counted twice, a flag is missed or false and no error is reported, and the instructor sees the wrong result.](problem_workflow.png)
+
+*Figure 1. Current workflow and where it goes wrong. Steps 1–4 are the intended path; the orange path is the failure this project addresses.*
  
 *Concrete scenario.* Fictional student G-S1 asks for a full solution three times in eight minutes. All three requests are accepted and saved, but the queue message for the third one (G003) is lost. The worker never sees G003, so G-S1 is never flagged, and the dashboard shows G003 as `pending analysis` forever. Nothing reports an error. The fix is a **reconciliation sweep**: a periodic check of the saved records that finds G003 has no analysis result and sends it again. If the original G003 message was only delayed and arrives later, it must be ignored rather than counted twice.
  
@@ -102,6 +102,28 @@ The difficulty is between steps 2 and 4. Recording, analysis, and the dashboard 
  
 ## 2 Requirements and system specification
  
+**Key terms and labels used in this document:**
+
+| Term or label | Meaning |
+|---|---|
+| F1–F6, C1–C2, Q1–Q5 | Requirement IDs: **F** = function the system must perform, **C** = correctness rule that must always hold, **Q** = quality target with a number |
+| T1–T10 | Planned test IDs (Section 10) |
+| A1–A7 | Assumptions (listed below), each with how it will be checked |
+| F-A to F-J | Test fixtures: fixed sets of fictional events with known expected results |
+| E1–E3 (experiments) | Feasibility experiments in Section 9; not the same as events E1, E2, E3 in fixture F-A |
+| R1 | The flag rule: 3 or more full-solution requests within 600 seconds |
+| Event, accepted | One student request; it is **accepted** once intake has saved it and replied 202 |
+| LLM | Large language model, the kind of AI that powers the tutor |
+| TA | Teaching assistant |
+| HTTP, 202, 200, 4xx, 503 | The web protocol and its reply codes: 202 accepted, 200 already accepted, 4xx rejected request, 503 service unavailable |
+| SQL | The language used to read and write the PostgreSQL database |
+| RabbitMQ, queue, AMQP | The message queue that carries events to the worker, and the protocol it uses |
+| ack (acknowledgement) | The worker telling the queue it finished a message; unacknowledged messages are delivered again |
+| Outbox | A table recording which saved events still need to be sent to the queue |
+| Reconciler, sweep | A check every 10 s that re-sends any saved event not yet analyzed |
+| 95th percentile | The value that 95% of measurements are at or below |
+| UTC, ISO 8601 | Universal time and the standard date-time format, e.g. `2026-01-15T10:08:00Z` |
+
 | ID | Required behavior and conditions | Acceptance check | Design and test reference |
 |---|---|---|---|
 | F1 | A valid event sent to the intake service is stored once and answered with HTTP 202 and a fixed tutoring reply. | Send fixture event E1. Expect 202, one row in `events`. | Section 5 `POST /events`; T1 |
@@ -219,7 +241,7 @@ The same comparison by requirement. Entries are expectations unless marked obser
 | Crash after saving, before reporting completion: counts stay correct (Q4) | Expected pass **if** it uses the same database guard | **Observed pass**, worker logic, queue simulated | E1, 20/20 per fixture |
 | Same message processed twice at once (C2) | Not applicable (one analysis thread) | **Observed pass** | E1, 20/20 |
 | Worker stopped: 0 lost, all analyzed within 60 s of restart (Q2) | Expected pass; depends on scan interval | Expected pass; depends on queue redelivery | Planned T4 on both |
-| p95 accept time at most 500 ms while analysis is stopped (Q3) | **At risk** | Expected pass | Planned T7 on both |
+| 95th-percentile accept time at most 500 ms while analysis is stopped (Q3) | **At risk** | Expected pass | Planned T7 on both |
 | Complexity | 1 program, 1 store | 3 programs, 2 stores | Counted at end of week 6 |
  
 **Choice and reason:** I select **B, and keep A as a measured baseline.**
@@ -278,7 +300,7 @@ The architecture is shown in three views: **context** (what is inside and outsid
  
 ![Context diagram. A simulator script standing in for students sends HTTP POST /events to the monitoring prototype and receives a 202 reply with fixed tutor text. An instructor or TA uses a web browser to send HTTP GET /dashboard and receives events, status, and review flags. The prototype accepts events, applies rule R1, re-sends lost events, and shows review flags. Dashed lines lead to an LLM API and a code-evaluation service, which are deferred and not connected in Semester I.](context.png)
  
-*Figure 1. Context view. The blue box is the system boundary; dashed boxes are deferred and not built.*
+*Figure 2. Context view. The blue box is the system boundary; dashed boxes are deferred and not built.*
  
 | Outside participant | Role | Crosses the boundary by |
 |---|---|---|
@@ -292,7 +314,7 @@ The boundary excludes real students, real student data, authentication beyond a 
  
 ![Workflow of one event. Normal path: 1, the simulator posts the event to the Intake API; 2, intake saves the event and an outbox row in PostgreSQL in one transaction; 3a and 3b, the outbox publisher reads unsent rows and publishes the event ID to the RabbitMQ queue; 4, the queue delivers it to the analysis worker, possibly more than once; 5, the worker saves the processed record and any flag in one transaction, then acknowledges; 6 and 7, the instructor opens the dashboard, which reads PostgreSQL. Recovery path: 8a, every 10 seconds the reconciler finds saved events not analyzed after 30 seconds; 8b, it re-sends them to the queue.](workflow.png)
 
-*Figure 2. Workflow of one event. Solid arrows (1–7) are the normal path; dotted orange arrows (8a–8b) are the lost-event recovery path. Step numbers match the table below.*
+*Figure 3. Workflow of one event. Solid arrows (1–7) are the normal path; dotted orange arrows (8a–8b) are the lost-event recovery path. Step numbers match the table below.*
 
 *Table: Main parts and messages for one event, in order. Steps 3b and 4 may repeat. Steps 2 and 5 are all-or-nothing database writes. Steps 8a and 8b are the lost-event retrieval path.*
  
@@ -349,7 +371,7 @@ Because the four programs keep no saved state, a crash of any of them is recover
  
 ![Deployment diagram. One laptop runs the simulator and tests and a browser on the host. Five containers run under Docker Compose on the same laptop: intake on port 8000, which also runs the publisher and reconciler; dashboard on port 8080; rabbitmq on port 5672; worker, which tests stop and restart; and postgres on port 5432. Intake publishes to rabbitmq and writes to postgres; rabbitmq delivers to the worker, which writes to postgres; the dashboard reads postgres. Volumes mqdata and pgdata keep data across container restarts.](deployment.png)
  
-*Figure 3. Deployment view. Everything runs on one laptop. Blue shapes are the reused stores; dashed cylinders are volumes that survive restarts.*
+*Figure 4. Deployment view. Everything runs on one laptop. Blue shapes are the reused stores; dashed cylinders are volumes that survive restarts.*
  
 - **One machine.** All parts run on one laptop under Docker Compose, so there is no real network failure between machines. That is an excluded condition (Section 8, Assignment 4).
 - **Shared dependencies.** Every program depends on PostgreSQL. Intake's publisher and the worker depend on RabbitMQ. If PostgreSQL is down, nothing can be accepted (503).
@@ -512,7 +534,7 @@ All saved state lives in one PostgreSQL database and one RabbitMQ queue. The exa
 
 ![Data diagram. The events table (event_id G003, student G-S1, session sess-1, occurred_at 10:08:00, event_type full_solution_request, content_hash, received_at) has exactly one outbox row (published_at, last_sent_at, resend_count 1, stuck false), zero or one processed_events row (processed_at 10:08:40), and may trigger zero or one flags row (student G-S1, rule R1, reason Review suggested).](data.png)
 
-*Figure 4. Data records and relationships, with sample values for event G003. One event has exactly one outbox row, at most one processed record, and can trigger at most one flag.*
+*Figure 5. Data records and relationships, with sample values for event G003. One event has exactly one outbox row, at most one processed record, and can trigger at most one flag.*
 
 **Ownership:**
 
@@ -624,7 +646,7 @@ ALGORITHM RECONCILE()                                    -- reconciler thread, e
 
 ![Normal sequence for G003: 1 simulator posts G003 to intake; 2 intake inserts the event and outbox row in one transaction and commits, so G003 is accepted; 3 intake replies 202; 4 publisher reads unsent rows; 5 publishes G003 to RabbitMQ; 6 sets published_at; 7 RabbitMQ delivers G003 to the worker; 8 worker inserts processed_events and the flag for G-S1 in one transaction; 9 worker acknowledges.](seq_normal.png)
 
-*Figure 5. Normal sequence for G003.*
+*Figure 6. Normal sequence for G003.*
 
 1. The simulator sends G003. 2. Intake saves the event and outbox row in one transaction; G003 is now accepted. 3. Intake replies 202. 4–6. The publisher reads the unsent row, publishes G003, and records `published_at`. 7. RabbitMQ delivers G003. 8. The worker saves `processed_events` and G-S1's flag in one transaction. 9. It acknowledges. Saved state afterward: `events`, `outbox` (published), `processed_events`, and `flags` all hold G003. The dashboard shows G003 as `analyzed` and one flag for G-S1.
 
@@ -632,7 +654,7 @@ ALGORITHM RECONCILE()                                    -- reconciler thread, e
 
 ![Lost-message sequence for G003: 1 to 3 G003 is posted, saved, and accepted with 202; 4 publisher publishes G003 but the message is lost, so the worker never sees it and G-S1 is not flagged; 5 every 10 seconds the reconciler queries for events with no processed row last sent over 30 seconds ago; 6 the database returns G003; 7 the reconciler re-publishes G003; 8 it sets last_sent_at and resend_count to 1; 9 RabbitMQ delivers G003; 10 the worker inserts processed_events and the flag in one transaction; 11 it acknowledges. A late original copy would be ignored.](seq_lost.png)
 
-*Figure 6. Interrupted sequence: G003's message is lost and the reconciler retrieves it from the saved record.*
+*Figure 7. Interrupted sequence: G003's message is lost and the reconciler retrieves it from the saved record.*
 
 - **Failure point:** after step 4, the message disappears before the worker receives it.
 - **Surviving state:** `events` and `outbox` hold G003 (`published_at` and `last_sent_at` set). There is no `processed_events` row and no flag. The dashboard shows G003 as `pending analysis`, and G-S1 is not flagged.
@@ -644,7 +666,7 @@ ALGORITHM RECONCILE()                                    -- reconciler thread, e
 
 ![Crash sequence: 1 RabbitMQ delivers G003; 2 the worker inserts processed_events and the flag in one transaction, which commits; the worker crashes before acknowledging, so RabbitMQ redelivers; 3 G003 is delivered again; 4 the worker tries to insert processed_events; 5 the database reports a conflict with 0 rows, so the worker rolls back and writes nothing; 6 the worker acknowledges.](seq_crash.png)
 
-*Figure 7. Interrupted sequence: the worker crashes after saving but before acknowledging.*
+*Figure 8. Interrupted sequence: the worker crashes after saving but before acknowledging.*
 
 The worker's transaction committed (step 2), so `processed_events` and the flag are saved. The broker never got the acknowledgement, so it redelivers (step 3). The repeat finds the `processed_events` row (steps 4–5), writes nothing, and acknowledges (step 6). E1 observed this in 20 of 20 trials with a simulated broker.
 
@@ -652,7 +674,7 @@ The worker's transaction committed (step 2), so `processed_events` and the flag 
 
 ![Lost-reply sequence: 1 the simulator posts G003; 2 intake inserts the event and outbox row and commits, so G003 is accepted; 3 the 202 reply is lost and the simulator times out without knowing the outcome; 4 the simulator posts G003 again with the same event_id; 5 intake inserts with ON CONFLICT DO NOTHING; 6 the database returns 0 rows and the content hash matches; 7 intake replies 200 OK with the saved outcome.](seq_retry.png)
 
-*Figure 8. Retry after a lost reply returns the saved outcome.*
+*Figure 9. Retry after a lost reply returns the saved outcome.*
 
 The simulator cannot tell whether G003 was saved, so it sends it again with the same `event_id`. The insert finds the existing row, the content hash matches, and intake returns **200 with the saved outcome**. There is still one G003 row and one outbox row. T3 checks this.
 
@@ -915,24 +937,22 @@ Both baselines run the same fixtures on the same machine, so the only difference
 
 ## 12 Revision history and references
  
-### Response to feedback
- 
-| # | Prior feedback (source) | Design revision made | Sections changed | Status |
-|---|---|---|---|---|
-| 1 | Studies do not show why reliability matters to a stakeholder; connect it to an instructor task (Assignment 1) | Added the instructor review task and a table showing how a lost event hides a flag and a duplicate creates a false flag. E1 then demonstrated the false flag with a naive worker. | 1, 9 | Done. Instructor need still an assumption (A1). |
-| 2 | Scope combines too many success criteria; choose one path and one property (Assignment 1) | One path (intake → queue → rule worker → dashboard) and one property (durable, duplicate-safe delivery). LLM, code evaluation, and learning claims deferred. | 1, 2, 4 | Done |
-| 3 | Test a worker crash and retry with fake data, e.g., event E17 (Assignment 1) | Fixture F-H with E17, test T5, and feasibility experiment E1 actually run | 2, 9 | Done for worker logic; real broker pending (E3) |
-| 4 | Explain why the workflow needs service separation (Assignment 2) | Separation now justified by Q3 only, after E1 showed duplicate safety does not depend on it | 1, 3 | Done; to be measured in T7 |
-| 5 | Define an event contract and an exact rule for "repeated" (Assignment 2) | Six-field event contract, definition of "accepted", and rule R1 with threshold, window, and inclusive boundary | 2, 5 | Done |
-| 6 | Replace qualitative goals with numerical targets and exact fixtures (Assignment 2) | Q1 to Q5 have numeric targets; fixtures F-A to F-J give exact counts | 2 | Done |
-| 7 | Comparison table is a placeholder; compare both approaches on the same requirements (Assignment 2) | Completed approach table (simple baseline and candidate alternative), same-requirement comparison, choice and reason, and Decision 1 and Decision 2 | 3 | Done |
-| 8 | Stale metadata, unfinished references and revision record, overlong progress note (Assignment 2) | Updated metadata, 100 to 150 word progress note, this response table, and references | Header, progress note, 12 | Done |
-| 9 | Presentation: lead with one event reaching the dashboard and separate "recorded correctly" from "analysis is accurate" (Assignments 1 and 2) | Section 1 states the delivery question first; educational accuracy is explicitly out of scope. Presentation will follow E17's path through the Main parts and messages table, then E1's results. | 1, 4, 9 | Planned for Monday |
-| 10 | Measure lost and duplicate events; test a worker crash and retry (Assignment 1) | Section 10 specifies T5, T6, and T10 with exact expected counts, units, a queue-only baseline, and fault injection; Section 8 links each failure to its test | 8, 10 | Specified; results due in Assignment 5 |
-| 11 | Give recovery conditions and the expected dashboard state for an outage (Assignment 2) | Section 7 interrupted sequences and Section 8 state, for each failure, what stays saved, what the caller sees, and how it recovers | 7, 8 | Done |
-| 12 | Make the rule exact so two implementers produce the same flag (Assignment 2) | R1 now checks a two-sided 600 s window, so the flag no longer depends on the order events are analyzed; T2 tests both orders and two workers | 6, 7, 10 | Done |
-| 13 | Assignment 3 open details listed in Section 5 (identical content, retry limit, timestamps, size, stuck events) | Resolved with `content_hash`, a 5-try retry with backoff, a 300 s future limit, a 4 KB limit, and a `stuck` marker after 5 re-sends | 5, 6, 7 | Done; 30 s threshold still open |
- 
+### Feedback received and incorporated
+
+| Feedback source and date | Feedback or issue | Response and revised section | Status and remaining action |
+|---|---|---|---|
+| Instructor, Assignment 1 written and presentation feedback (received by 11/21/2026) | Studies did not show why reliability matters to a stakeholder; connect it to an instructor task | Added the instructor review task and a table showing how a lost event hides a flag and a duplicate creates a false flag ([Section 1](#1-problem-research-and-scope)). E1 and E2 then demonstrated both harms ([Section 9](#9-implementation-and-feasibility)). | Addressed. Instructor need is still assumption A1; next: interview one instructor or TA. |
+| Instructor, Assignment 1 written and presentation feedback (received by 11/21/2026) | Scope combined too many success criteria; choose one path and one property | One path (intake → queue → worker → dashboard) and one property: no accepted event lost or counted twice. LLM tutoring, code evaluation, and learning claims deferred ([Section 1](#1-problem-research-and-scope), [Section 2](#2-requirements-and-system-specification), [Section 4](#4-architectural-design)). | Addressed |
+| Instructor, Assignment 1 written and presentation feedback (received by 11/21/2026) | Test a worker crash and retry with fake data (for example event E17), and measure lost and duplicate events | Fixture F-H with E17 and experiment E1 ([Section 9](#9-implementation-and-feasibility)); tests T5, T6, and T10 specified with exact expected counts, units, and a queue-only baseline ([Section 8](#8-failures-and-security), [Section 10](#10-testing-and-verification)). | Partial: worker logic tested with a simulated queue; full-system results due in Assignment 5. |
+| Instructor, Assignments 1 and 2 presentation feedback (received by 11/21/2026) | Lead with one event reaching the dashboard; separate "recorded correctly" from "analysis is accurate" | The main question is stated first and educational accuracy is out of scope ([Section 1](#1-problem-research-and-scope)); one event, G003, is traced through every view ([Section 4](#4-architectural-design), [Section 7](#7-algorithm-design-and-execution)). | Addressed; applied in the November 23 presentation. |
+| Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Explain why the workflow needs separate services | Separation is now justified only by keeping intake fast and available while analysis is down (Q3), because E1 showed duplicate safety does not depend on it ([Section 1](#1-problem-research-and-scope), [Section 3](#3-alternatives-and-selected-solution)). | Addressed; to be measured in T7 against baseline A. |
+| Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Define an event contract and an exact rule for "repeated" so two implementers produce the same flag | Six-field event contract, definition of "accepted", and rule R1 with threshold, window, and inclusive boundary ([Section 2](#2-requirements-and-system-specification), [Section 5](#5-component-design-and-interfaces)). In Assignment 4, R1 became a two-sided window so the flag does not depend on processing order ([Section 7](#7-algorithm-design-and-execution)). | Addressed |
+| Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Replace qualitative goals with numerical targets and concrete fixtures, including recovery conditions | Q1–Q5 have numeric targets and fixtures F-A to F-J give exact counts ([Section 2](#2-requirements-and-system-specification)); every failure states what stays saved, what the caller sees, and how it recovers ([Section 7](#7-algorithm-design-and-execution), [Section 8](#8-failures-and-security)). | Addressed |
+| Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Comparison table was a placeholder; compare both approaches on the same requirements | Baseline and candidate compared on the same requirements, with choice, reasons, and two decision records ([Section 3](#3-alternatives-and-selected-solution)). | Addressed |
+| Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Stale metadata, unfinished references and revision record, overlong progress note | Header matches the current template; 100–150 word progress note; this record; references completed ([Section 12](#12-revision-history-and-references)). | Addressed |
+| Own open items from Assignment 3 (11/22/2026) | Interface details left open: meaning of identical content, retry limit, future timestamps, request size, stuck events | Resolved with `content_hash`, a 5-try retry with backoff, a 300 s future limit, a 4 KB limit, and a `stuck` marker after 5 re-sends ([Section 5](#5-component-design-and-interfaces), [Section 6](#6-data-structure-design), [Section 7](#7-algorithm-design-and-execution)). | Addressed; the 30 s sweep threshold stays open until T7. |
+| Instructor, Assignment 3 feedback | No new written feedback received as of 11/29/2026 | — | Will be added to this record and the affected sections when received. |
+
 **Unresolved items and why**
  
 - **Instructor need (A1)** is unvalidated because I have not interviewed an instructor or TA yet. The flag rule and dashboard may change after that conversation.
@@ -951,7 +971,7 @@ Both baselines run the same fixtures on the same machine, so the only difference
 | 11/21/2026 | Defined event contract, rule R1, numeric targets, and fixtures | Feedback items 5, 6 |
 | 11/21/2026 | Removed the Katona and Gyonyoru review from the evidence | I could not find a verifiable link for that citation |
 | 11/22/2026 | Narrowed the project to one distributed-systems question: retrieving lost events. Rewrote Sections 1 and 2 (instructor task, concrete scenario, labeled evidence, event contract, rule R1, numeric targets, fixtures F-A to F-J, planned tests T1 to T10). Completed Section 3 (baseline and alternative compared, choice and reason, Decisions 1 and 2), Section 4 (context and deployment diagrams, main-parts table, responsibilities, communication, saved state, build/reuse/simulate), Section 5 (component table, `POST /events` and reconciliation sweep contracts), and Section 9 (minimal path, experiments E1 and E2). Reorganized to the official template and left Sections 6 to 8, 10, and 11 for later; removed the unverified Katona and Gyonyoru citation. | Assignment 1 and 2 feedback (response table above) and the course handbook. E1: guarded worker 60/60 correct, naive worker 0/40. E2: queue only 0/10 correct (10 events never analyzed, 2 flags missed); with the sweep, 10/10 correct. |
-| 11/29/2026 | Completed Section 6 (records, sample values, relationships, ownership, uniqueness rules), Section 7 (pseudocode for four operations, normal, lost-message, crash, and lost-reply sequences, overlap table, resource estimate), Section 8 (six adverse scenarios, two misuse cases, demonstration plan for the lost message), Section 10 (ten tests with expected results, baselines, workload, measurements), and Section 11 (operation, risks, milestones). Refined the Section 9 path with dependencies. Resolved Section 5's open details and changed R1 to a two-sided window. | Assignment 4 requirements; feedback items 10 to 13; overlap analysis in Section 7 |
+| 11/29/2026 | Completed Section 6 (records, sample values, relationships, ownership, uniqueness rules), Section 7 (pseudocode for four operations, normal, lost-message, crash, and lost-reply sequences, overlap table, resource estimate), Section 8 (six adverse scenarios, two misuse cases, demonstration plan for the lost message), Section 10 (ten tests with expected results, baselines, workload, measurements), and Section 11 (operation, risks, milestones). Refined the Section 9 path with dependencies. Resolved Section 5's open details and changed R1 to a two-sided window. | Assignment 4 requirements; feedback record in Section 12; overlap analysis in Section 7 |
  
 ### Open questions
  
@@ -986,12 +1006,13 @@ Both baselines run the same fixtures on the same machine, so the only difference
  
 | Item | Location | Purpose |
 |---|---|---|
-| Figure 1, context view (`context.png`) | Section 4, Boundary and outside participants | Boundary and outside participants |
+| Figure 1, problem workflow (`problem_workflow.png`) | Section 1, Current workflow | Where lost or duplicated events harm the instructor's task |
+| Figure 2, context view (`context.png`) | Section 4, Boundary and outside participants | Boundary and outside participants |
 | Container view table | Section 4, Main parts and messages | Running parts, messages, saved state |
-| Figure 2, workflow (`workflow.png`) | Section 4, Main parts and messages | How one event moves through the parts |
-| Figure 3, deployment view (`deployment.png`) | Section 4, Where parts run | Where each part runs |
-| Figure 4, data diagram (`data.png`) | Section 6 | Records, sample values, and relationships |
-| Figures 5 to 8, sequence diagrams (`seq_normal.png`, `seq_lost.png`, `seq_crash.png`, `seq_retry.png`) | Section 7 | How one event moves through the parts and recovers |
+| Figure 3, workflow (`workflow.png`) | Section 4, Main parts and messages | How one event moves through the parts |
+| Figure 4, deployment view (`deployment.png`) | Section 4, Where parts run | Where each part runs |
+| Figure 5, data diagram (`data.png`) | Section 6 | Records, sample values, and relationships |
+| Figures 6 to 9, sequence diagrams (`seq_normal.png`, `seq_lost.png`, `seq_crash.png`, `seq_retry.png`) | Section 7 | How one event moves through the parts and recovers |
 | E1 and E2 code, run instructions, full logs | [Appendix A](#appendix-a-experiments-e1-and-e2-code-and-evidence) | Reproduce and check experiment E1 |
 
 ### Final document check
