@@ -3,18 +3,17 @@
 **Author:** Shi Cheng Huang  
 **Course:** CSC 59866  
 **Selected project and option:** Build or improve a distributed system tool (option 1) - a predictive autoscaling for Kubernetes on resource usage to improve existing HPA before threshold is breached.   
-**Current assignment:** 3   
-**Friday commit deadline:** November 22 at 11:59 p.m. New York time  
-**Monday presentation:** November 23 at 6:30 p.m. New York time  
-**Last updated:** 11/22/26  
+**Current assignment:** 4   
+**Friday commit deadline:** November 30 at 6:30 p.m. New York time  
+**Monday presentation:** November 30 at 6:30 p.m. New York time  
+**Last updated:** 11/29/26  
 **Document status:** ready for review
 
 ## Progress note
 
 <!-- Write 100â€“150 words: changes, learning, main open issue, feedback addressed,
 and next step. Link evidence when available. Update at each Friday deliverable. -->
-This week, I refined Sections 1 and 2 based on instructor feedback, adding literature citations, a four-milestone Semester II scope with a $t + 60\text{s}$ forecast horizon, an 80% target utilization threshold, and metrics tracking shortfall magnitude, duration, and resource cost. Section 2 now details the chronological correctness rule ($t_{\text{feature}} \le t$). In Section 3, I revised by adding the proposed approaches (point and interval policies) into comparisons and against the requirement. In addition, I justified the Random Forest selection. Section 4 maps out the system architecture and data flow from Alibaba traces through the Feature Extractor and Policy Controller into the KWOK simulator. Section 5 defines component responsibilities and the predict_resource_demand critical operation. Finally, Section 9 was updated with our lightweight MVP and feasibility results.   
-  Next step: Data algorithms and failure behavior. (11/22/26)
+Since no instructor feedback was received on Assignment 3 this week, no revisions have been made. Section 6 covers data structure designs for TraceRecord, SlidingWindowBuffer, and ScalingDecision, including their relationships and rules, alongside data ownership for the Data Ingestion Service and Autoscaling Controller. Section 7 provides critical-path pseudocode for predict_resource_demand, alongside normal and interrupted execution sequences with attached diagrams. Section 8 details the chosen adverse scenario—Feature Dimension Mismatch (Inference Failure)—along with potential pipeline misuse cases affecting forecasting. Section 10 outlines tests T1, T2, and T3, defining the baseline reactive HPA and measurement methods for the predictive models. Section 11 presents the main operational risks in a table and outlines maintenance considerations regarding error handling and fallback to the reactive baseline. The next step is to complete the implementation path and gather initial evidence. (11/29/26)
 
 ## Contents
 
@@ -74,6 +73,7 @@ Therefore, the right number of resources is required for service-level objective
 - **Forecasting:** train a Random Forest model on the training segment and generate both point and interval forecasts one sampling interval ahead.
 - **Allocation simulation:** apply a stated capacity and startup-delay (as 80% target utilization threshold [3] and 60-120 seconds cold-start delay [1]) to convert the forecast into a scaling decision.
 - **Policy comparison:** compare the forecast policy (point and interval) with reactive HPA on the same demand. 
+
 These four milestones will then be repeated on the memory demand series for the same microservice.  
 
 The project reports two evaluation measurements:
@@ -268,57 +268,100 @@ Figure 2. The proposed architectural design from data extraction into compared p
 **Repeated or overlapping calls:** Thread-safe stateless execution, without modifying the state. Multiple calls with the same input will safely get identical, deterministic result without race condition.
 
 ## 6 Data structure design
-Work to come; they are not due yet.
 
 <!-- Assignment 4. Explain information and meaning, not only storage syntax. -->
 
 | Record or structure | Fields and example values | Relationships and rules | Persistence |
 |---|---|---|---|
-| Replace | Replace | Replace | What survives restart? |
+| TraceRecord | timestamp: 270.0 (seconds) <br> ms_id: "ms_service_a" <br> instance_cpu_usage: 0.131 <br> instance_memory_usage: 0.421 (future use) <br> cpu_lag_1: 0.144 <br> memory_lag_1: 0.415 (future use) <br> status: "COMMITTED" | Relationship: Must satisfy Guardrail F4 ($\Delta t \le 30.0\text{s}$). cpu_lag_1 captures the immediate previous CPU usage data and memory_lag_1 (future use) captures the immediate previous memory usage data; status tagged as COMMITTED, STALE_DROPPED, or REJECTED. <br> Uniqueness rule: UNIQUE(ms_id, timestamp) prevents duplicate metric ingestion. | Since this is a volatile memory cache, it will not survive after restart. |
+| SlidingWindowBuffer | window_id: "win_01" <br> ms_id: "ms_service_a" <br> records: [TraceRecord_1, ...] <br> max_size: 100 | Relationship: Maintains rolling history for feature extraction (lag_1); time gaps exceeding 30.0 seconds trigger a session break and reset the history. <br> Uniqueness rule: UNIQUE(ms_id, window_id) | Clear on restart, and requires a brief warm-up phase. |
+| ScalingDecision | decision_id: "dec_992" <br> ms_id: "ms_service_a" <br> action: "SCALE_UP" <br> target_replicas: 4 <br> timestamp: 270.0 (seconds) | Relationship: Triggered by model inference evaluations from the valid TraceRecord windows; action tagged as SCALE_UP, SCALE_DOWN or NO_OP. <br> Uniqueness rule: UNIQUE(decision_id) prevents duplicate replica commands. | The state change will survive after restart with the target number of replicas and action as the persistent storage. | 
 
-**Ownership:** Identify the authoritative place for important facts.
+**Ownership:**
+- **Data ingestion service:** Authoritative owner of the TraceRecord stream, responsible for parsing raw Alibaba trace chunks, enforcing validations in chronological order and fresh data, and routing clean records. 
+- **Autoscaling controller:** Authoritative owner of the SlidingWindowBuffer state and ScalingDecision audit logs, responsible for computing cpu_lag_1 and memory_lag_1 (future use), executing machine learning inference, and activating replicas adjustments.
 
-**Invalid combinations:** Explain how they are prevented or detected.
+**Invalid combinations:**
+- REJECTED: Fails structural schema validation (missing fields and invalid data type), which are dropped immediately after detection.
+- STALE_DROPPED: Violated Guardrail F4 (with $\Delta t > 30.0\text{s}$), excluded from sliding windows.
 
-**Retention and deletion:** Explain how long data is needed and what deletion changes.
+**Retention and deletion:** 
+- **Transient Data (TraceRecord & SlidingWindowBuffer):**
+    - How long it is needed: Kept only in temporary memory for immediate feature calculations (such as cpu_lag_1).
+    - What deletion changes: It will clear the short-term memory, and require a brief warm-up phase to gather fresh data before model inference resumes.
+- **Audit Logs (ScalingDecision):**
+    - How long it is needed: Kept long-term in an external state store to maintain a permanent history of past scaling actions. 
+    - What deletion changes: It will remove the historical tracking and audit trails, but no impact toward live model inference. 
+
 
 ## 7 Algorithm design and execution
-Work to come; they are not due yet.
 
 <!-- Assignment 4. Replace this block with your pseudocode. Explain any step
 that hides a guarantee, such as a protected write. -->
 
 ```text
-ALGORITHM NAME(inputs)
-    replace with input checks
-    replace with decisions and state changes
-    replace with output and error behavior
+predict_resource_demand(features, horizon=60)
+    if horizon != 60:
+        raise ValueError("Horizon must be fixed at 60 seconds to satisfy requirement F1.")
+    if features is None or not isinstance(features, np.ndarray):
+        raise TypeError("Features input must be a valid 2D NumPy ndarray.")
+    
+    try:
+        point_forecast = random_forest_model.predict(features)[0]
+        
+        tree_predictions = np.array([tree.predict(features)[0] for tree in random_forest_model.estimators_])
+        upper_bound_forecast = point_forecast + (1.96 * np.std(tree_predictions))
+        
+        return (float(point_forecast), float(upper_bound_forecast))
+        
+    except ValueError as e:
+        raise ValueError(f"Feature dimension mismatch during inference: {e}")
 ```
 
+![Diagram showing the flow of the predict_resource_demand in sequence of normal case to predict successfully](assets/sequence_diagram_normal.png)     
+Figure 3. The sequence diagram for normal case
+
 **Normal sequence:** Numbered steps or an explained sequence diagram.
+1. **Input Validation:** The calling policy controller passes the historical sliding-window lag feature array (np.ndarray) and horizon=60 into the predict_resource_demand function.
+2. **Horizon & Type Verification:** The function checks that the input is a valid 2D NumPy array and the horizon parameter equals 60 seconds to satisfy the requirement F1.
+3. **Model Inference Execution:** The pre-trained RandomForestRegressor evaluates the feature vector statelessly, producing the point forecast ($\hat{y}_{t+60}$). 
+4. **Confidence Interval Calculation:** The function computes the upper-bound forecast using ensemble tree variance across estimators to prevent under-provisioning. 
+5. **Successful Return:** The function successfully returns the final forecast tuple (point_forecast, upper_bound_forecast).
 
-**Interrupted sequence:** Failure point, surviving state, and recovery.
+![Diagram showing the flow of the predict_resource_demand in sequence of interrupted case due to shape of features mismatch, and fall back to reactive HPA baseline](assets/sequence_diagram_interrupted.png)     
+Figure 4. The sequence diagram for unsuccessful (interrupted) case
 
-**Overlapping activity:** A conflicting execution and the mechanism that handles it.
+**Interrupted sequence:** 
+- Failure point: A ValueError occurs if the shape or dimensions of the input feature array do not match the feature dimension expected by the pre-trained RandomForestRegressor model. 
+- Surviving state: Since predict_resource_demand is stateless and read-only function, no internal system states, memory caches, or data buffers are modified or corrupted during execution.
+- Recovery: When the function raises a ValueError, the calling simulation loop or policy controller catches the exception, logs the feature mismatch, and safely falls back to reactive HPA baseline for the current execution cycle.
 
-**Resource estimate:** A small justified estimate if it affects the choice.
+**Overlapping activity:** A conflicting execution occurs when multiple parallel worker threads or controller tasks call predict_resource_demand simultaneously using overlapping or identical feature arrays. Since the operation is fully stateless and read-only, no mechanism (such as synchronization locks) is required, safely yielding identical, deterministic results across all threads.
+
+**Resource estimate:** A small justified estimate of ~3.94 ms execution time per inference call with minimal CPU and memory overhead. This lightweight footprint proves that predict_resource_demand can run continuously at every ingestion interval without introducing latency bottlenecks into the autoscaling control loop.
 
 ## 8 Failures and security
-Work to come; they are not due yet.
 
 <!-- Assignment 4. Include three adverse scenarios and two misuse cases. -->
 
 | Scenario | State that may survive | Expected behavior | Planned check |
 |---|---|---|---|
-| Replace | Replace | Replace | Replace |
+| Telemetry Stream Interruption (Stale Data) | Historical records in the SlidingWindowBuffer until session expiration. | Drop stale records (STALE_DROPPED), trigger a session reset, and fall back to the reactive HPA baseline. | Timestamp validation against Guardrail F4 ($\Delta t > 30.0\text{s}$). |
+| Feature Dimension Mismatch (Inference Failure) | Immutable pre-trained RandomForestRegressor model weights and current window buffers. | Catch the ValueError, log the dimension mismatch, and safely fall back to the reactive HPA baseline for the current execution cycle. | Array shape verification against model feature requirements before .predict(). |
+| External State Store Outage (Audit Log Failure) | In-memory SlidingWindowBuffer and volatile runtime memory. | Log persistence failure (loss of connection to the database), temporarily skip audit logging, and maintain the live scaling loop without crashing the system. | Database connection timeout and health-check wrapper around persist_decision(). |
 
-**Selected adverse case for the prototype:** Name the case and why it matters.
+- Database Connection Timeout: Sets a strict time limit to cut the connection, ensuring the application does not hang indefinitely waiting to reach an offline database.
+- Health-Check Wrapper (persist_decision()): Verifies whether the database is online and reachable before attempting to write audit data.
 
-**Excluded conditions and consequences:** Replace.
+**Selected adverse case for the prototype:** The case is Feature Dimension Mismatch during Model Inference, it matters because it directly tests the robustness and graceful degradation of the proactive machine learning pipeline, proving that an unexpected feature shape will not crash the control loop and will reliably fall back to a safe reactive HPA baseline.
+
+**Excluded conditions and consequences:** The excluded conditions are physical server hardware failures, hypervisor-level crashes, and cloud provider region-wide network blackouts, as they require infrastructure-level multi-region failover outside the application control scope. 
 
 | Possible misuse and affected asset | Response | Remaining limitation and check |
 |---|---|---|
-| Replace | Replace | Replace |
+| **Metric Spoofing / Telemetry Flooding** <br> (Injecting fake or manipulated metric payloads into the pipeline.) <br> Affected asset: TraceRecord stream & SlidingWindowBuffer | Enforce strict structural schema validation, reject malformed payloads (returning REJECTED status), and apply Guardrail F4 freshness checks to filter out manipulated data with timestamps. | Valid-looking spoofed metric values that fall within normal numerical ranges cannot be automatically distinguished from legitimate load without deep application-level tracing. |
+| **High-Frequency Inference Spamming** <br> (Flooding the prediction endpoint with rapid requests to trigger a Denial-of-Service.) <br> Affected asset: predict_resource_demand compute worker | Implement API gateway rate-limiting and thread-level queue throttling to protect inference workers from resource exhaustion. | Legitimate microservices scaling concurrently under extreme load might experience minor request queueing delays during traffic spikes. |
+
 
 ## 9 Implementation and feasibility
 
@@ -347,46 +390,63 @@ report implementation status in Assignments 5â€“6. -->
 **Run instructions and CI:** Link README.md and the recorded check.
 
 ## 10 Testing and verification
-Work to come; they are not due yet.
 
 <!-- Plan in Assignment 4; add observations in Assignments 5â€“6. Expected outcomes
 are not results. Link raw evidence. -->
 
 | Test and requirement | Setup and procedure | Expected result | Status and evidence |
 |---|---|---|---|
-| T1 normal operation | Replace | Replace | Planned until run |
-| T2 correctness rule | Replace | Replace | Planned until run |
-| T3 adverse scenario | Replace | Replace | Planned until run |
+| T1 normal operation (F1, F2, F3, Q1) | Pass a valid historical sliding-window lag feature array and horizon=60 into predict_resource_demand. | Returns a valid float tuple (point_forecast, upper_bound_forecast) without throwing exceptions. | Planned until run |
+| T2 correctness rule (C1: Data Leakage Prevention) | Enforce strict chronological splits (first 70% of trace for training) and test inference using only historical data. | Immediately detects and rejects the future-dated sample ($t_{\text{feature}} > t$) to prevent data leakage. | Planned until run |
+| T3 adverse scenario (Shape Mismatch) | Inject a malformed feature array with incorrect dimensions into predict_resource_demand. | Catches the ValueError, logs the dimension mismatch, and safely falls back to the reactive HPA baseline for the current execution cycle without crashing the system. | Planned until run |
 
-**Baseline and comparison question:** Replace.
+**Baseline and comparison question:** Baseline is the standard Kubernetes reactive HPA, which triggers scaling replicas when resource usage crosses an 80% [3] threshold using 15-30s metrics checking interval [1], without predictive forecasting. The comparison question is whether the proactive predict_resource_demand model (point and interval forecasts) will reduce under-provisioning and latency spikes during sudden traffic bursts compared to reactive method.   
 
-**Workload and environment:** Inputs, counts, timing, overlap, versions, machine, and reset.
+**Workload and environment:**
+- Inputs: Synthetic and historical TraceRecord sliding-window lag feature arrays from the raw Alibaba 2021 trace.
+- Counts: 1000 simulation test cycles per benchmark run.
+- Timing: Fixed 60-second horizon forecasting intervals evaluated at every ingestion.
+- Overlap: 10 concurrent parallel worker threads calling predict_resource_demand simultaneously to test stateless thread-safety and race-condition resistance.
+- Versions: Python 3.10, NumPy 1.25+, scikit-learn 1.3+, pytest 7.x.
+- Machine: Google Colab cloud-hosted Jupyter runtime (~2 vCPU, 12.7 GB RAM, ephemeral Linux instance)
+- Reset State: Notebook kernel restarts, in-memory sliding window buffers, log caches, and mock state stores are fully re-initialized between individual test suites.
 
-**Measurements:** Units and populations, including unsuccessful operations.
+**Measurements:**
+- Units: 
+    - **Execution Latency:** Measured in milliseconds per inference call using time.perf_counter() as timer. 
+    - **Forecasting Accuracy:** Evaluated through Mean Absolute Error (MAE) to measure the distance between predicted and actual values; and Root Mean Square Error (RMSE) to penalize larger prediction misses to protect against catastrophic under-provisioning during traffic spikes. 
+    - **Operational Status:** Binary pass/fail counter for error handling and constraint checks.
+- Populations: Evaluated across a standardized population of 1,000 synthetic TraceRecord sliding-window cycles representing diverse workload conditions and concurrency levels. 
+- Unsuccessful operations: Explicitly tracked and counted within the test population with malformed feature array shape mismatches triggering ValueError exceptions (Adverse scenario T3); 
+future-dated timestamp injections ($t_{\text{feature}} > t$) intercepted by chronological constraint C1 (Test T2); Stale telemetry records dropped (STALE_DROPPED) due to ($\Delta t > 30.0\text{s}$).
 
 **Actual results:** Explain what happened and what the evidence supports.
 
 **Limits and next test:** State remaining uncertainty.
 
 ## 11 Operation maintenance and future work
-Work to come; they are not due yet.
 
 <!-- Draft in Assignment 4; add operating instructions in Assignment 5;
 complete in Assignment 6. -->
 
-**Startup and diagnosis:** How to run the system and recognize a problem.
+**Startup and diagnosis:** For startup, run the predictive control loop and telemetry ingestion engine within the Google Colab cloud-hosted runtime environment. For diagnosis, recognize problems by monitoring for execution latency spikes (such as $\ge 50\text{ms}$), unhandled exception logs, or active reactive fallback.
 
 **Recovery:** Action, preserved state, and verification of recovery.
+- Action: Intercept exceptions using `try...except` blocks, log the failure event, and smoothly (safely) transfer control execution to the reactive HPA baseline.
+- Preserved state: In-memory sliding-window buffers and error counters are preserved, but not for invalid records. 
+- Verification of recovery: Only when confirming that the next incoming telemetry tick successfully processes with forecast, and recover to predictive mode.
 
 **One future change:** Effects on components, interfaces, data, and tests.
 
-**Update and rollback:** How to change versions and recover a working configuration.
+**Update and rollback:** For update, test new model versions in a staging environment using tests T1–T3 before deploying them to production for forecast. For rollback, if unexpected scaling behavior occurs, instantly switch the predictive model using a configuration flag to revert back to the standard reactive HPA baseline.   
 
 **Responsible design:** Connect people, data, access, reuse, and resource use to choices.
 
 | Risk | Early sign | Response or fallback |
 |---|---|---|
-| Replace | Replace | Replace |
+| **Model Drift & Workload Shifts** <br> Occurs when user behavior creates unexpected traffic spikes, making old training data ineffective for forecasting. | Increasing the MAE/RMSE metrics; under-provisioning during traffic spikes. | Trigger automated offline retraining pipeline or fallback to reactive HPA baseline. |
+| **Telemetry Pipeline Starvation** <br> Occurs when service lags interrupt or delay the data stream. | Many data for the timestamp exceeding the limit of 30s in difference ($\Delta t > 30.0\text{s}$). | Drop stale data records (STALE_DROPPED) and engage fallback control loop. |
+| **State Store Contention** <br> Occurs when multiple parallel worker threads or concurrent control loops attempt to write to the database simultaneously. | High database write latency or connection timeout exceptions during persist_decision(). | Activate connection pooling limits, log warnings, and buffer decisions locally. |
 
 | Semester II milestone | Dependency | Completion evidence | Essential or optional |
 |---|---|---|---|
@@ -401,6 +461,7 @@ complete in Assignment 6. -->
 | 11/20/2026 | Revise section 2 with clarified the correctness rule (using a chronlogical split on trace for acceptance check); updated functional requirements (adding a forecast horizon of t + 60s with an 80% target threshold, defining capacity shortfall magnitude, duration, and cost metrics for acceptance checks, and setting the stale data threshold to 30 seconds for rejection); updated quality constraints (adding the resource-time cost limit of within 10% for the interval policy, and targeting at least a 20% reduction in shortfall duration compared to the reactive baseline); revised the successful and unsucessful examples to align with F1, F3, and F4; integrated KWOK as the Kubernetes simulator within constraints. Revise section 3 with added the proposed policy approaches (point and interval predictions) detailing useful behavior and limitation; added them to the requirement comparison table; updated requirement keys to match the current design. | Revisions based on instructor feedback from Assignment 2. |
 | 11/22/2026 | Refined inequality constraint for stale data as ($\Delta t \ge 30.0\text{s}$), and for freshness validation as ($\Delta t < 30.0\text{s}$); updated all references to chronological order to $t_{\text{feature}} \le t$, added this to the responsibility of the Feature Extractor in Section 5; fixed the formatting for the unsuccessful example in Section 5. | Internal consistency, correctness, and format check for Assignment 3 |
 | 11/22/2026 | Corrected spelling typos and standardized verb tenses and grammar across Sections 1, 2, 3, 4, and 9. | Final proofreading, grammar, and typo check for Assignment 3. |
+| 11/28/2026 | Fixed the formatting of the design document | Internal checking for the format across the document for consistency. |
 
 | Open question | Why it matters | Next action |
 |---|---|---|
@@ -423,7 +484,9 @@ the claim supported. Also cite sources near relevant explanations. -->
 <!-- Link actual images, editable diagram files, logs, data, and optional video.
 Explain each item's purpose. Avoid missing files and private-only paths. -->
 - Figure 1 (Section 1): workflow diagram of the HPA control loop. The image is stored at `assets/workflow.png` and shows how HPA checks metrics every 15–30 seconds, detects a threshold breach, and adds replicas that take 60–120 seconds to start. This illustrates the three-to-five-minute lag that the project addresses.
-- Figure 2 (Section 4): architectural design as a diagram showing how the main components connect using arrows. The image is stored at assets/architecture.png.   
+- Figure 2 (Section 4): architectural design as a diagram showing how the main components connect using arrows. The image is stored at `assets/architecture.png`.   
+- Figure 3 (Section 7): sequence diagram of critical operation in normal case. The image is stored at `assets/sequence_diagram_normal.png`.
+- Figure 4 (Section 7): sequence diagram of critical operation in interrupted case. The image is stored at `assets/sequence_diagram_interrupted.png`.
 
 ### Final document check
 
