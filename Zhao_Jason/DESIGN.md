@@ -66,7 +66,7 @@ This is a question about **recovering lost data in a distributed system**, not a
  
 The difficulty is between steps 2 and 4. Recording, analysis, and the dashboard are separate parts that can fail independently, which is called **partial failure**.
 
-![Problem workflow. 1, a student asks the AI tutor for help; 2, the request is recorded as an event; 3, analysis applies the review rule; 4, the instructor reviews flags on the dashboard. A dotted orange path from step 2 shows that if an event is lost or counted twice, a flag is missed or false and no error is reported, and the instructor sees the wrong result.](problem_workflow.png)
+![Problem workflow. 1, a student asks the AI tutor for help; 2, the request is recorded as an event; 3, analysis applies the review rule; 4, the instructor reviews flags on the dashboard. A dotted orange path from step 2 shows that if an event is lost or counted twice, a flag is missed or false and no error is reported, and the instructor sees the wrong result.](assets/problem_workflow.png)
 
 *Figure 1. Current workflow and where it goes wrong. Steps 1–4 are the intended path; the orange path is the failure this project addresses.*
  
@@ -298,7 +298,7 @@ The architecture is shown in three views: **context** (what is inside and outsid
  
 ### Boundary and outside participants (context view)
  
-![Context diagram. A simulator script standing in for students sends HTTP POST /events to the monitoring prototype and receives a 202 reply with fixed tutor text. An instructor or TA uses a web browser to send HTTP GET /dashboard and receives events, status, and review flags. The prototype accepts events, applies rule R1, re-sends lost events, and shows review flags. Dashed lines lead to an LLM API and a code-evaluation service, which are deferred and not connected in Semester I.](context.png)
+![Context diagram. A simulator script standing in for students sends HTTP POST /events to the monitoring prototype and receives a 202 reply with fixed tutor text. An instructor or TA uses a web browser to send HTTP GET /dashboard and receives events, status, and review flags. The prototype accepts events, applies rule R1, re-sends lost events, and shows review flags. Dashed lines lead to an LLM API and a code-evaluation service, which are deferred and not connected in Semester I.](assets/context.png)
  
 *Figure 2. Context view. The blue box is the system boundary; dashed boxes are deferred and not built.*
  
@@ -312,7 +312,7 @@ The boundary excludes real students, real student data, authentication beyond a 
  
 ### Main parts and messages (container view)
  
-![Workflow of one event. Normal path: 1, the simulator posts the event to the Intake API; 2, intake saves the event and an outbox row in PostgreSQL in one transaction; 3a and 3b, the outbox publisher reads unsent rows and publishes the event ID to the RabbitMQ queue; 4, the queue delivers it to the analysis worker, possibly more than once; 5, the worker saves the processed record and any flag in one transaction, then acknowledges; 6 and 7, the instructor opens the dashboard, which reads PostgreSQL. Recovery path: 8a, every 10 seconds the reconciler finds saved events not analyzed after 30 seconds; 8b, it re-sends them to the queue.](workflow.png)
+![Workflow of one event. Normal path: 1, the simulator posts the event to the Intake API; 2, intake saves the event and an outbox row in PostgreSQL in one transaction; 3a and 3b, the outbox publisher reads unsent rows and publishes the event ID to the RabbitMQ queue; 4, the queue delivers it to the analysis worker, possibly more than once; 5, the worker saves the processed record and any flag in one transaction, then acknowledges; 6 and 7, the instructor opens the dashboard, which reads PostgreSQL. Recovery path: 8a, every 10 seconds the reconciler finds saved events not analyzed after 30 seconds; 8b, it re-sends them to the queue.](assets/workflow.png)
 
 *Figure 3. Workflow of one event. Solid arrows (1–7) are the normal path; dotted orange arrows (8a–8b) are the lost-event recovery path. Step numbers match the table below.*
 
@@ -369,7 +369,7 @@ Because the four programs keep no saved state, a crash of any of them is recover
  
 ### Where parts run (deployment view)
  
-![Deployment diagram. One laptop runs the simulator and tests and a browser on the host. Five containers run under Docker Compose on the same laptop: intake on port 8000, which also runs the publisher and reconciler; dashboard on port 8080; rabbitmq on port 5672; worker, which tests stop and restart; and postgres on port 5432. Intake publishes to rabbitmq and writes to postgres; rabbitmq delivers to the worker, which writes to postgres; the dashboard reads postgres. Volumes mqdata and pgdata keep data across container restarts.](deployment.png)
+![Deployment diagram. One laptop runs the simulator and tests and a browser on the host. Five containers run under Docker Compose on the same laptop: intake on port 8000, which also runs the publisher and reconciler; dashboard on port 8080; rabbitmq on port 5672; worker, which tests stop and restart; and postgres on port 5432. Intake publishes to rabbitmq and writes to postgres; rabbitmq delivers to the worker, which writes to postgres; the dashboard reads postgres. Volumes mqdata and pgdata keep data across container restarts.](assets/deployment.png)
  
 *Figure 4. Deployment view. Everything runs on one laptop. Blue shapes are the reused stores; dashed cylinders are volumes that survive restarts.*
  
@@ -532,7 +532,7 @@ All saved state lives in one PostgreSQL database and one RabbitMQ queue. The exa
 
 **Relationships:** one `events` row has exactly one `outbox` row, zero or one `processed_events` row, and may be the trigger of zero or one `flags` row. Many events from the same student and session can count toward one flag. The queue message is a pointer to an `events` row, not a copy.
 
-![Data diagram. The events table (event_id G003, student G-S1, session sess-1, occurred_at 10:08:00, event_type full_solution_request, content_hash, received_at) has exactly one outbox row (published_at, last_sent_at, resend_count 1, stuck false), zero or one processed_events row (processed_at 10:08:40), and may trigger zero or one flags row (student G-S1, rule R1, reason Review suggested).](data.png)
+![Data diagram. The events table (event_id G003, student G-S1, session sess-1, occurred_at 10:08:00, event_type full_solution_request, content_hash, received_at) has exactly one outbox row (published_at, last_sent_at, resend_count 1, stuck false), zero or one processed_events row (processed_at 10:08:40), and may trigger zero or one flags row (student G-S1, rule R1, reason Review suggested).](assets/data.png)
 
 *Figure 5. Data records and relationships, with sample values for event G003. One event has exactly one outbox row, at most one processed record, and can trigger at most one flag.*
 
@@ -644,7 +644,7 @@ ALGORITHM RECONCILE()                                    -- reconciler thread, e
 
 **Normal sequence:** event G003, nothing fails.
 
-![Normal sequence for G003: 1 simulator posts G003 to intake; 2 intake inserts the event and outbox row in one transaction and commits, so G003 is accepted; 3 intake replies 202; 4 publisher reads unsent rows; 5 publishes G003 to RabbitMQ; 6 sets published_at; 7 RabbitMQ delivers G003 to the worker; 8 worker inserts processed_events and the flag for G-S1 in one transaction; 9 worker acknowledges.](seq_normal.png)
+![Normal sequence for G003: 1 simulator posts G003 to intake; 2 intake inserts the event and outbox row in one transaction and commits, so G003 is accepted; 3 intake replies 202; 4 publisher reads unsent rows; 5 publishes G003 to RabbitMQ; 6 sets published_at; 7 RabbitMQ delivers G003 to the worker; 8 worker inserts processed_events and the flag for G-S1 in one transaction; 9 worker acknowledges.](assets/seq_normal.png)
 
 *Figure 6. Normal sequence for G003.*
 
@@ -652,7 +652,7 @@ ALGORITHM RECONCILE()                                    -- reconciler thread, e
 
 **Interrupted sequence:** the queue message for G003 is lost (the selected adverse scenario, Section 8).
 
-![Lost-message sequence for G003: 1 to 3 G003 is posted, saved, and accepted with 202; 4 publisher publishes G003 but the message is lost, so the worker never sees it and G-S1 is not flagged; 5 every 10 seconds the reconciler queries for events with no processed row last sent over 30 seconds ago; 6 the database returns G003; 7 the reconciler re-publishes G003; 8 it sets last_sent_at and resend_count to 1; 9 RabbitMQ delivers G003; 10 the worker inserts processed_events and the flag in one transaction; 11 it acknowledges. A late original copy would be ignored.](seq_lost.png)
+![Lost-message sequence for G003: 1 to 3 G003 is posted, saved, and accepted with 202; 4 publisher publishes G003 but the message is lost, so the worker never sees it and G-S1 is not flagged; 5 every 10 seconds the reconciler queries for events with no processed row last sent over 30 seconds ago; 6 the database returns G003; 7 the reconciler re-publishes G003; 8 it sets last_sent_at and resend_count to 1; 9 RabbitMQ delivers G003; 10 the worker inserts processed_events and the flag in one transaction; 11 it acknowledges. A late original copy would be ignored.](assets/seq_lost.png)
 
 *Figure 7. Interrupted sequence: G003's message is lost and the reconciler retrieves it from the saved record.*
 
@@ -664,7 +664,7 @@ ALGORITHM RECONCILE()                                    -- reconciler thread, e
 
 **Second interrupted sequence:** the worker crashes after saving, before acknowledging.
 
-![Crash sequence: 1 RabbitMQ delivers G003; 2 the worker inserts processed_events and the flag in one transaction, which commits; the worker crashes before acknowledging, so RabbitMQ redelivers; 3 G003 is delivered again; 4 the worker tries to insert processed_events; 5 the database reports a conflict with 0 rows, so the worker rolls back and writes nothing; 6 the worker acknowledges.](seq_crash.png)
+![Crash sequence: 1 RabbitMQ delivers G003; 2 the worker inserts processed_events and the flag in one transaction, which commits; the worker crashes before acknowledging, so RabbitMQ redelivers; 3 G003 is delivered again; 4 the worker tries to insert processed_events; 5 the database reports a conflict with 0 rows, so the worker rolls back and writes nothing; 6 the worker acknowledges.](assets/seq_crash.png)
 
 *Figure 8. Interrupted sequence: the worker crashes after saving but before acknowledging.*
 
@@ -672,7 +672,7 @@ The worker's transaction committed (step 2), so `processed_events` and the flag 
 
 **Retry after a lost reply:** the request is saved, but the 202 reply never reaches the simulator.
 
-![Lost-reply sequence: 1 the simulator posts G003; 2 intake inserts the event and outbox row and commits, so G003 is accepted; 3 the 202 reply is lost and the simulator times out without knowing the outcome; 4 the simulator posts G003 again with the same event_id; 5 intake inserts with ON CONFLICT DO NOTHING; 6 the database returns 0 rows and the content hash matches; 7 intake replies 200 OK with the saved outcome.](seq_retry.png)
+![Lost-reply sequence: 1 the simulator posts G003; 2 intake inserts the event and outbox row and commits, so G003 is accepted; 3 the 202 reply is lost and the simulator times out without knowing the outcome; 4 the simulator posts G003 again with the same event_id; 5 intake inserts with ON CONFLICT DO NOTHING; 6 the database returns 0 rows and the content hash matches; 7 intake replies 200 OK with the saved outcome.](assets/seq_retry.png)
 
 *Figure 9. Retry after a lost reply returns the saved outcome.*
 
@@ -1006,13 +1006,13 @@ Both baselines run the same fixtures on the same machine, so the only difference
  
 | Item | Location | Purpose |
 |---|---|---|
-| Figure 1, problem workflow (`problem_workflow.png`) | Section 1, Current workflow | Where lost or duplicated events harm the instructor's task |
-| Figure 2, context view (`context.png`) | Section 4, Boundary and outside participants | Boundary and outside participants |
+| Figure 1, problem workflow (`assets/problem_workflow.png`) | Section 1, Current workflow | Where lost or duplicated events harm the instructor's task |
+| Figure 2, context view (`assets/context.png`) | Section 4, Boundary and outside participants | Boundary and outside participants |
 | Container view table | Section 4, Main parts and messages | Running parts, messages, saved state |
-| Figure 3, workflow (`workflow.png`) | Section 4, Main parts and messages | How one event moves through the parts |
-| Figure 4, deployment view (`deployment.png`) | Section 4, Where parts run | Where each part runs |
-| Figure 5, data diagram (`data.png`) | Section 6 | Records, sample values, and relationships |
-| Figures 6 to 9, sequence diagrams (`seq_normal.png`, `seq_lost.png`, `seq_crash.png`, `seq_retry.png`) | Section 7 | How one event moves through the parts and recovers |
+| Figure 3, workflow (`assets/workflow.png`) | Section 4, Main parts and messages | How one event moves through the parts |
+| Figure 4, deployment view (`assets/deployment.png`) | Section 4, Where parts run | Where each part runs |
+| Figure 5, data diagram (`assets/data.png`) | Section 6 | Records, sample values, and relationships |
+| Figures 6 to 9, sequence diagrams (`assets/seq_normal.png`, `assets/seq_lost.png`, `assets/seq_crash.png`, `assets/seq_retry.png`) | Section 7 | How one event moves through the parts and recovers |
 | E1 and E2 code, run instructions, full logs | [Appendix A](#appendix-a-experiments-e1-and-e2-code-and-evidence) | Reproduce and check experiment E1 |
 
 ### Final document check
