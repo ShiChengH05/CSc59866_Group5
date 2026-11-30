@@ -1,4 +1,4 @@
- # Duplicate-Safe Event Delivery for Monitoring Student-AI Interactions
+# Duplicate-Safe Event Delivery for Monitoring Student-AI Interactions
 
 <!-- Copy this file into your project directory as DESIGN.md. Replace prompts
 with your own explanations as sections become due. Create assets and evidence
@@ -11,15 +11,15 @@ directories for files you include. Remove instructional comments at final submis
 **Selected project and option:** 
 Orchestrating Generative AI-based Agents for Personalized and Scalable Computing Education 
 
-**Current assignment:** 3
+**Current assignment:** 4
 
-**Friday commit deadline:** November 22, 2026, at 11:59 p.m. New York time
+**Friday commit deadline:** November 30, 2026, at 6:30 p.m. New York time
 
-**Monday presentation:** November 23, 2026, at 6:30 p.m. New York time
+**Monday presentation:** November 30, 2026, at 6:30 p.m. New York time
 
-**Last updated:** 11/22/2026
+**Last updated:** 11/29/2026
 
-**Document status:** Proposed
+**Document status:** Revised
 <!-- Commit and push by Friday. Supply the exact commit identifier through the
 course submission channel. Every Monday, present your own work and orally review
 the same selected group mate for the remainder of the semester. No written
@@ -27,7 +27,7 @@ peer-review report, review link, or review transcript is required. -->
 
 ## Progress note
 
-Following earlier feedback, I narrowed the project to one distributed-systems question: when an accepted event is lost between intake and analysis, can the system find it and retrieve it from its saved record? This week I selected separate services with a queue over a single-application baseline, added a reconciliation sweep that re-sends any accepted event not yet analyzed, recorded two decisions, drew three architecture views, and specified the intake and sweep contracts. In experiment E2, losing 10 of 100 messages left 10 events unanalyzed and 2 flags missed in every queue-only trial; with the sweep, all 100 events and all 5 flags were recovered in 10 of 10 trials. Experiment E1 showed the worker must ignore repeats, because the sweep re-sends late events. Unresolved: real RabbitMQ loss and recovery time, since both experiments simulated the queue. Next: run E3 with RabbitMQ, then build intake.
+This week I completed the data, algorithm, failure, and test design. Section 6 defines every record, with sample values from event G003, its ownership, and the uniqueness rules that keep each event to one record, one analysis, and at most one flag. Section 7 gives pseudocode and sequence diagrams for normal, lost-message, crash, and lost-reply cases. Tracing overlapping workers revealed that rule R1 could miss a flag when events are analyzed out of order, so R1 now checks a window on both sides of each event. Section 8 analyzes six failures and two misuse cases and selects the lost message for demonstration. Section 10 specifies ten tests with expected results and two baselines. Following earlier feedback, every test now states exact counts and recovery conditions. Unresolved: real RabbitMQ behavior and the 30-second threshold. Next: run E3, then build the implementation path.
 
 ## Contents
 
@@ -43,6 +43,7 @@ Following earlier feedback, I narrowed the project to one distributed-systems qu
 - [10 Testing and verification](#10-testing-and-verification)
 - [11 Operation maintenance and future work](#11-operation-maintenance-and-future-work)
 - [12 Revision history and references](#12-revision-history-and-references)
+- [Appendix A: Experiments E1 and E2 code and evidence](#appendix-a-experiments-e1-and-e2-code-and-evidence)
 
 ## 1 Problem research and scope
  
@@ -104,13 +105,13 @@ The difficulty is between steps 2 and 4. Recording, analysis, and the dashboard 
 | ID | Required behavior and conditions | Acceptance check | Design and test reference |
 |---|---|---|---|
 | F1 | A valid event sent to the intake service is stored once and answered with HTTP 202 and a fixed tutoring reply. | Send fixture event E1. Expect 202, one row in `events`. | Section 5 `POST /events`; T1 |
-| F2 | Every accepted event is delivered to the analysis worker and marked analyzed. | After fixture F-A, `processed_events` has 3 rows for S1 within 5 seconds. | Worker in Appendix A; T1 |
-| F3 | The worker applies rule R1 exactly as defined below. | Fixtures F-A to F-E produce exactly the expected flag counts in the fixture table below. | Worker in Appendix A; T2 |
+| F2 | Every accepted event is delivered to the analysis worker and marked analyzed. | After fixture F-A, `processed_events` has 3 rows for S1 within 5 seconds. | Section 7 `PROCESS_MESSAGE`; T1 |
+| F3 | The worker applies rule R1 exactly as defined below. | Fixtures F-A to F-E produce exactly the expected flag counts in the fixture table below. | Section 7 `PROCESS_MESSAGE` (two-sided R1 window); T2 |
 | F4 | The dashboard shows every accepted event with status `pending analysis` or `analyzed`, and each flag with its reason text. | For fixture F-A: 3 event rows, all `analyzed`, 1 flag with reason. | Section 5 Dashboard; T1 |
 | F5 | Invalid events are rejected with HTTP 400 and leave no stored data. | Send events missing `event_id`, with a bad `event_type`, and with `text` over 2,000 characters. Expect 3 rejections and 0 new rows. | Section 5 `POST /events` errors; T8 |
 | F6 | **Lost-event retrieval.** Any accepted event that has not been analyzed 30 seconds after acceptance is found by a reconciliation sweep, which reads the saved `events` records and sends the event again. | Drop the queue message for E3 (fixture F-J). Within 60 seconds the sweep finds E3, E3 is analyzed, and S1 is flagged. | Reconciler (Sections 4, 5); T10; E2 |
 | C1 | A flag is information for review. No page, field, or log may say a student cheated or is struggling. | Every flag reason contains the exact sentence "Review suggested. This is not a finding of misconduct." The dashboard source and database schema contain no field or label named cheating, struggling, or similar. | Section 5 Dashboard; T9 |
-| C2 | Sending the same `event_id` repeatedly never creates more than one stored event, one processed record, or one flag. | Retry E2 five times. `events` still has 3 rows for S1 and the flag count is still 1. | Unique keys in Appendix A `schema.sql`; T3; E1 |
+| C2 | Sending the same `event_id` repeatedly never creates more than one stored event, one processed record, or one flag. | Retry E2 five times. `events` still has 3 rows for S1 and the flag count is still 1. | Section 6 uniqueness rules; T3; E1 |
 | Q1 | For a set of 100 known accepted events, the dashboard shows each exactly once: 0 missing and 0 repeated. (Proposed target, not yet measured) | Reconcile the submitted ID list against dashboard rows (fixture F-G). | T6 |
 | Q2 | When the worker is stopped, accepted events are kept. After the worker restarts, every kept event reaches `analyzed` within 60 seconds with no loss. (Proposed target, not yet measured) | Fixture F-A while the worker is stopped: 3 accepted, dashboard shows 3 `pending analysis` and 0 flags. After restart, within 60 seconds: 3 `analyzed` and 1 flag. | T4 |
 | Q3 | Intake keeps accepting events while the worker is stopped. 95th-percentile response time is at most 500 ms with 10 concurrent simulated clients sending 100 events. Normal-path delay from acceptance to `analyzed` is at most 5 seconds at the 95th percentile. (Proposed target, not yet measured) | Time each request and each acceptance-to-analyzed interval in fixture F-G. | T7 |
@@ -123,7 +124,7 @@ The difficulty is between steps 2 and 4. Recording, analysis, and the dashboard 
 |---|---|---|
 | T1 | Normal path: events accepted, analyzed, and shown | F-A |
 | T2 | Rule R1 flag counts, including both window boundaries | F-A to F-E |
-| T3 | Repeated `event_id` creates no extra record or flag | F-F |
+| T3 | Retry after a lost reply returns the saved outcome; no extra record or flag | F-F, G003 |
 | T4 | Worker stopped: events kept, analyzed after restart | F-A |
 | T5 | Worker crash after commit, before acknowledgement | F-H, F-I |
 | T6 | 100-event reconciliation: 0 missing, 0 repeated | F-G |
@@ -256,7 +257,7 @@ The two decision records below follow the usual architecture-decision-record ele
  
 ## 4 Architectural design
  
-The architecture is shown in three views: **context** (what is inside and outside the system), **containers** (the running parts, their messages, and saved state), and **deployment** (where each part runs). The context and container views follow the C4 model's system context and container levels ([C4 model](https://c4model.com/diagrams)). The context and deployment views are plain-text diagrams, each with a caption; the container view is a table.
+The architecture is shown in three views: **context** (what is inside and outside the system), **containers** (the running parts, their messages, and saved state), and **deployment** (where each part runs). The context and container views follow the C4 model's system context and container levels ([C4 model](https://c4model.com/diagrams)). The context and deployment views are images with text descriptions; the container view is a table.
  
 **Distributed systems concepts this design relies on**
  
@@ -275,27 +276,9 @@ The architecture is shown in three views: **context** (what is inside and outsid
  
 ### Boundary and outside participants (context view)
  
-```text
- +--------------------+   HTTP POST /events      +--------------------------------+
- | Simulator script   | -----------------------> |  MONITORING PROTOTYPE          |
- | (stands in for     | <----------------------- |  (system boundary)             |
- |  students)         |   202 + fixed reply      |  accepts events, applies R1,   |
- +--------------------+                          |  re-sends lost events,         |
-                                                 |  shows review flags            |
- +--------------------+   HTTP GET /dashboard    |                                |
- | Instructor or TA   | -----------------------> |                                |
- | (web browser)      | <----------------------- |                                |
- +--------------------+   events, status, flags  +--------------------------------+
-                                                      :                 :
-                                    not connected in  :                 :  not connected in
-                                    Semester I        v                 v  Semester I
-                                           +---------------+   +--------------------+
-                                           | LLM API       |   | Code evaluation    |
-                                           | (deferred)    |   | (deferred)         |
-                                           +---------------+   +--------------------+
-```
+![Context diagram. A simulator script standing in for students sends HTTP POST /events to the monitoring prototype and receives a 202 reply with fixed tutor text. An instructor or TA uses a web browser to send HTTP GET /dashboard and receives events, status, and review flags. The prototype accepts events, applies rule R1, re-sends lost events, and shows review flags. Dashed lines lead to an LLM API and a code-evaluation service, which are deferred and not connected in Semester I.](context.png)
  
-*Figure 1. Context view. A simulator standing in for students sends events to the prototype and receives a fixed tutor reply; the instructor's browser reads the dashboard. Dotted lines lead to the LLM API and code-evaluation service, which are not connected in Semester I.*
+*Figure 1. Context view. The blue box is the system boundary; dashed boxes are deferred and not built.*
  
 | Outside participant | Role | Crosses the boundary by |
 |---|---|---|
@@ -307,6 +290,10 @@ The boundary excludes real students, real student data, authentication beyond a 
  
 ### Main parts and messages (container view)
  
+![Workflow of one event. Normal path: 1, the simulator posts the event to the Intake API; 2, intake saves the event and an outbox row in PostgreSQL in one transaction; 3a and 3b, the outbox publisher reads unsent rows and publishes the event ID to the RabbitMQ queue; 4, the queue delivers it to the analysis worker, possibly more than once; 5, the worker saves the processed record and any flag in one transaction, then acknowledges; 6 and 7, the instructor opens the dashboard, which reads PostgreSQL. Recovery path: 8a, every 10 seconds the reconciler finds saved events not analyzed after 30 seconds; 8b, it re-sends them to the queue.](workflow.png)
+
+*Figure 2. Workflow of one event. Solid arrows (1–7) are the normal path; dotted orange arrows (8a–8b) are the lost-event recovery path. Step numbers match the table below.*
+
 *Table: Main parts and messages for one event, in order. Steps 3b and 4 may repeat. Steps 2 and 5 are all-or-nothing database writes. Steps 8a and 8b are the lost-event retrieval path.*
  
 | Step | From | To | Message or action | Saved state afterward | Can repeat or fail? |
@@ -351,7 +338,7 @@ The boundary excludes real students, real student data, authentication beyond a 
 | Where | What is saved | Owner | Survives |
 |---|---|---|---|
 | PostgreSQL `events` | Every accepted event | Intake | Restart of any container (volume `pgdata`) |
-| PostgreSQL `outbox` | Which accepted events have been published | Intake | Same |
+| PostgreSQL `outbox` | Which accepted events have been published or re-sent, and which are stuck | Intake | Same |
 | PostgreSQL `processed_events`, `flags` | Which events were analyzed, and R1 results | Worker | Same |
 | RabbitMQ queue | Published but unacknowledged messages (persistent) | Broker | Broker restart (volume `mqdata`) |
 | Intake, publisher, worker, dashboard processes | **Nothing.** They hold no state that must survive. | — | They can be killed at any time; state is rebuilt from the stores |
@@ -360,31 +347,9 @@ Because the four programs keep no saved state, a crash of any of them is recover
  
 ### Where parts run (deployment view)
  
-```text
- ONE LAPTOP
- +-------------------------------------------------------------------------+
- |  Host: simulator + tests (Python)          Host: browser                |
- |        |                                         |                      |
- |  DOCKER COMPOSE                                  |                      |
- |  +-----v------------------+            +---------v---------+           |
- |  | intake  :8000          |            | dashboard  :8080  |           |
- |  | (+ publisher,          |            +---------+---------+           |
- |  |    reconciler)         |                      |                     |
- |  +----+-------------+-----+                      |                     |
- |       |             |                            |                     |
- |  +----v-----+  +----v-------------+              |                     |
- |  | rabbitmq |  | postgres  :5432  | <------------+                     |
- |  | :5672    |  |                  | <------------+                     |
- |  +----+-----+  +--------+---------+              |                     |
- |       |                 |               +--------+---------+           |
- |       +---------------------------------> worker           |           |
- |       |                 |               | (restarted by    |           |
- |  [volume mqdata]   [volume pgdata]      |  tests)          |           |
- |   survives restart  survives restart    +------------------+           |
- +-------------------------------------------------------------------------+
-```
+![Deployment diagram. One laptop runs the simulator and tests and a browser on the host. Five containers run under Docker Compose on the same laptop: intake on port 8000, which also runs the publisher and reconciler; dashboard on port 8080; rabbitmq on port 5672; worker, which tests stop and restart; and postgres on port 5432. Intake publishes to rabbitmq and writes to postgres; rabbitmq delivers to the worker, which writes to postgres; the dashboard reads postgres. Volumes mqdata and pgdata keep data across container restarts.](deployment.png)
  
-*Figure 2. Deployment view. One laptop runs the simulator and browser on the host and five containers under Docker Compose; the pgdata and mqdata volumes keep PostgreSQL and RabbitMQ data across container restarts.*
+*Figure 3. Deployment view. Everything runs on one laptop. Blue shapes are the reused stores; dashed cylinders are volumes that survive restarts.*
  
 - **One machine.** All parts run on one laptop under Docker Compose, so there is no real network failure between machines. That is an excluded condition (Section 8, Assignment 4).
 - **Shared dependencies.** Every program depends on PostgreSQL. Intake's publisher and the worker depend on RabbitMQ. If PostgreSQL is down, nothing can be accepted (503).
@@ -415,7 +380,7 @@ Because the four programs keep no saved state, a crash of any of them is recover
 |---|---|---|---|---|
 | Intake API | Validate an event, store it exactly once, answer the sender | HTTP POST `/events` with event JSON and `X-Sender-Token` | Inserts one `events` row and one `outbox` row (new event only); returns 202, 200, 400, 401, 409, or 503 | F1, F5, C2, Q3 |
 | Outbox publisher | Move accepted events onto the queue | `outbox` rows where `published_at` is empty | Message `{"event_id": ...}` on `events.to_analyze`; sets `published_at` after broker confirm | F2, Q1 |
-| Reconciler | Find accepted events that were never analyzed and send them again | Timer every 10 s; saved `events` and `processed_events` records | Re-publishes each unanalyzed event older than 30 s; logs the IDs it re-sent; no table changes | F6, Q1, Q5 |
+| Reconciler | Find accepted events that were never analyzed and send them again | Timer every 10 s; saved `events` and `processed_events` records | Re-publishes each unanalyzed event last sent over 30 s ago; updates `outbox.last_sent_at` and `resend_count`; marks `stuck` after 5 re-sends | F6, Q1, Q5 |
 | Analysis worker | Apply R1 once per event | Delivered message `{"event_id": ...}` | Inserts one `processed_events` row; may insert one `flags` row; acknowledges message | F2, F3, C2, Q2, Q4 |
 | Dashboard | Show events, derived status, and flags to an instructor | HTTP GET `/dashboard` with instructor token | HTML page; no state change | F4, C1 |
 | Simulator | Send fixtures, resend duplicates, stop and restart the worker, record timings | Fixture files | HTTP requests; test log and timing file | All tests |
@@ -449,7 +414,7 @@ Content-Type: application/json
  
 | Field | Meaning |
 |---|---|
-| HTTP status | 202 new and accepted; 200 already accepted with identical content; 400, 401, 409, 503 errors (below) |
+| HTTP status | 202 new and accepted; 200 already accepted with identical content (the saved outcome); 400, 401, 409, 413, 503 errors (below) |
 | `event_id` | Echo of the input key |
 | `status` | `"accepted"` for 202 and 200; otherwise `"rejected"` |
 | `tutor_reply` | Fixed text for 202 and 200 |
@@ -487,6 +452,8 @@ After the first request, `events` has E2 and `outbox` has E2 unpublished. After 
 |---|---|---|---|
 | Same body as above but `"event_type":"give_me_code"` | `400 {"status":"rejected","error":"invalid_value","field":"event_type"}` | None | Fix the event; do not retry unchanged |
 | Body with no `event_id` | `400 {"status":"rejected","error":"missing_field","field":"event_id"}` | None | Fix the event |
+| Valid body but `"occurred_at":"2026-01-15T10:20:00Z"` sent at 10:08 server time | `400 {"status":"rejected","error":"future_timestamp","field":"occurred_at"}` | None | Fix the sender's clock |
+| Body larger than 4 KB | `413 {"status":"rejected","error":"body_too_large"}` | None | Send a smaller event |
 | `event_id` `"E2"` again but with `"text":"Explain loops"` | `409 {"status":"rejected","error":"id_reused_with_different_content"}` | None; original E2 kept | Sender bug: use a new `event_id` for new content |
 | Valid body, header `X-Sender-Token: wrong` | `401 {"status":"rejected","error":"unauthorized"}` | None | Fix the token |
 | Valid body while PostgreSQL is stopped | `503 {"status":"rejected","error":"store_unavailable"}` | None; transaction rolled back | Retry later with the **same** `event_id` |
@@ -494,17 +461,19 @@ After the first request, `events` has E2 and `outbox` has E2 unpublished. After 
  
 **Repeated or overlapping calls:** Using a client-chosen request identifier so a retry is recognized as the same action follows Amazon's guidance on idempotent APIs ([Amazon Builders' Library](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)). Two identical requests for E2 arriving at the same moment both try `INSERT ... ON CONFLICT (event_id) DO NOTHING`. PostgreSQL lets one insert succeed (202). The other sees the conflict and returns 200. E1 tested this same database mechanism for the worker's `processed_events` table (20 of 20 concurrent trials correct). It has not yet been tested for the intake endpoint (planned T3).
  
-**Details still being worked out:**
- 
-| Open detail | Current proposal | Why it is not final |
+**Details resolved in Assignment 4** (the open items from Assignment 3):
+
+| Detail | Decision | Where it lives |
 |---|---|---|
-| What "identical content" means for 200 versus 409 | Exact match of all six fields, compared as stored | Unclear whether whitespace or timestamp format differences should count as different content |
-| Timeout ambiguity: the sender cannot tell whether a timed-out request was committed | Sender always retries with the same `event_id`; the 200 path makes this safe | Retry limit and backoff for the simulator not yet chosen |
-| `occurred_at` far in the future or past | Accept any valid timestamp | A wrong clock could create or hide R1 flags; a limit such as "no more than 5 minutes ahead of server time" is under consideration |
-| Request size and rate limits | 2,000-character text limit only | No rate limit yet; needed before any real use |
-| Event stuck because the broker is unreachable for a long time | Outbox retries every 1 s indefinitely | No alert yet when unpublished rows grow (Section 12 open questions) |
- 
-The worker's operation was tested in E1. Its code is in [Appendix A](#appendix-a-experiments-e1-and-e2-code-and-evidence), and its pseudocode will be written in Section 7 (Assignment 4).
+| What "identical content" means for 200 versus 409 | All six fields equal after parsing, with `occurred_at` compared as a moment in time and `text` compared exactly. Stored as `content_hash`, the SHA-256 of the fields in a fixed format, so the check is one comparison. | `events.content_hash` (Section 6) |
+| Timeout: the sender cannot tell whether a request was saved | Retry with the **same** `event_id` up to 5 times, waiting 1, 2, 4, 8, 16 s. A 202 or 200 confirms acceptance; 200 returns the saved outcome. | Simulator; Section 7 retry sequence; T3 |
+| `occurred_at` far in the future | Reject if more than 300 s ahead of server time (400 `future_timestamp`). Past timestamps are accepted. | `ACCEPT_EVENT` (Section 7); T8 |
+| Request size | Bodies over 4 KB are rejected (413); `text` over 2,000 characters is rejected (400). Rate limiting is planned (misuse M2). | `ACCEPT_EVENT`; T8 |
+| An event that is never analyzed | After 5 re-sends, the event is marked `stuck` and shown on the dashboard as a warning instead of being re-sent forever. | `outbox.resend_count`, `outbox.stuck` (Section 6) |
+
+Still open: whether 30 s is the right sweep threshold. T7's measured delays will decide (A7).
+
+The worker's operation is specified as `PROCESS_MESSAGE` in Section 7. Its tested code is in [Appendix A](#appendix-a-experiments-e1-and-e2-code-and-evidence).
  
 ### Lost-event retrieval: `RECONCILE` (reconciliation sweep)
  
@@ -513,88 +482,248 @@ This second operation is how the design retrieves a lost event. It implements **
 | Part of the contract | Definition |
 |---|---|
 | Trigger and caller | A timer inside the intake program, every 10 s. No outside caller. |
-| Input | The saved records: every row in `events`, and every row in `processed_events`. |
-| Selection rule | Events in `events` that have **no** `processed_events` row and were received more than **30 s** ago. |
+| Input | The saved records: `outbox` rows (when each event was last sent, how often re-sent) and `processed_events`. |
+| Selection rule | Events with **no** `processed_events` row, not `stuck`, and last sent more than **30 s** ago. |
 | Output | One queue message `{"event_id": ...}` per selected event, and a log line listing the re-sent IDs. |
-| State changes | None to `events`, `outbox`, `processed_events`, or `flags`. Only queue messages are added. |
-| Repeats | Re-sending is always safe: if the original message was only late, the worker ignores the second copy (`processed_events` key). A still-unanalyzed event is re-sent on every sweep until it is analyzed. |
+| State changes | For each re-sent event: `outbox.last_sent_at` = now, `resend_count` + 1, and `stuck` = true when it reaches 5. Nothing in `events`, `processed_events`, or `flags` changes. |
+| Repeats | Re-sending is always safe: if the original message was only late, the worker ignores the second copy (`processed_events` key). A still-unanalyzed event is re-sent at most every 30 s, up to 5 times, then shown as `stuck`. |
 | Errors | Database unreachable: skip this sweep and try in 10 s. Queue unreachable: the event stays selected and the next sweep tries again. |
  
 *Successful example (fixture F-J).* At the first sweep, 15 events have no analysis record: the 10 whose messages were lost and the 5 still delayed. All 15 are re-sent. Afterward, all 100 events have a `processed_events` row and the 5 late originals are ignored. This was observed in E2.
  
 *Unsuccessful example.* If the sweep threshold were 0 s, an event accepted a moment ago and still on its way would be re-sent needlessly. That is harmless for correctness but wastes work, which is why the threshold must exceed normal processing time (A7).
  
-**Still being worked out:** the exact threshold, which needs T7 timing data; a limit on how many times one event is re-sent before it is reported as stuck; and whether a stuck event should appear on the dashboard as a warning.
+**Resolved in Assignment 4:** re-send limit of 5, after which the event is shown as `stuck`. **Still open:** the 30 s threshold, to be checked against T7.
 
 ## 6 Data structure design
 
-<!-- Assignment 4. Explain information and meaning, not only storage syntax. -->
+All saved state lives in one PostgreSQL database and one RabbitMQ queue. The examples follow event **G003**: student G-S1's third full-solution request, the event whose lost message is recovered in E2 and T10.
 
 | Record or structure | Fields and example values | Relationships and rules | Persistence |
 |---|---|---|---|
-| Replace | Replace | Replace | What survives restart? |
+| `events` (one row per accepted event) | `event_id` TEXT, primary key, 1 to 64 chars: `"G003"`<br>`student_id` TEXT, 1 to 32: `"G-S1"`<br>`session_id` TEXT, 1 to 32: `"sess-1"`<br>`occurred_at` TIMESTAMPTZ: `2026-01-15 10:08:00+00`<br>`event_type` TEXT, `question` or `full_solution_request`: `"full_solution_request"`<br>`text` TEXT, 1 to 2,000 chars: `"Write the whole function for me"`<br>`content_hash` CHAR(64), SHA-256 of the six fields in canonical form: `"9f2c…e41a"`<br>`received_at` TIMESTAMPTZ, set by the server: `2026-01-15 10:08:01+00` | `event_id` is unique. A row is never updated after insert. Inserted in the same transaction as its `outbox` row. | Survives every restart (volume `pgdata`) |
+| `outbox` (delivery state of each accepted event) | `event_id` TEXT, primary key, references `events`: `"G003"`<br>`published_at` TIMESTAMPTZ or empty: `10:08:02+00`<br>`last_sent_at` TIMESTAMPTZ or empty: `10:08:02+00`<br>`resend_count` INTEGER ≥ 0, default 0: `1`<br>`stuck` BOOLEAN, default false: `false` | Exactly one `outbox` row per `events` row. `resend_count` only increases. `stuck` becomes true when `resend_count` reaches 5. | Survives every restart |
+| `processed_events` (analysis finished) | `event_id` TEXT, primary key, references `events`: `"G003"`<br>`processed_at` TIMESTAMPTZ: `10:08:40+00` | At most one row per event. Its existence means "analyzed." Inserted in the same transaction as any flag. | Survives every restart |
+| `flags` (rule R1 results) | `flag_id` BIGINT, generated: `1`<br>`student_id` TEXT: `"G-S1"`<br>`session_id` TEXT: `"sess-1"`<br>`rule_id` TEXT: `"R1"`<br>`trigger_event_id` TEXT, references `events`: `"G003"`<br>`reason` TEXT: `"Review suggested. This is not a finding of misconduct. Rule R1: 3 or more full-solution requests within 600 seconds."`<br>`created_at` TIMESTAMPTZ: `10:08:40+00` | Unique on (`student_id`, `session_id`, `rule_id`): at most one R1 flag per student and session. | Survives every restart |
+| Queue message on `events.to_analyze` | Body: `{"event_id":"G003"}`<br>Delivery flags: persistent, manual acknowledgement | Carries only the ID; the worker reads the event from `events`. The same ID may appear more than once. | Survives a broker restart (volume `mqdata`) until acknowledged |
+| Dashboard status (derived, not stored) | `analyzed` / `pending analysis` / `stuck` | `analyzed` if a `processed_events` row exists; else `stuck` if `outbox.stuck` is true; else `pending analysis` | Recomputed on every page load |
 
-**Ownership:** Identify the authoritative place for important facts.
+**Relationships:** one `events` row has exactly one `outbox` row, zero or one `processed_events` row, and may be the trigger of zero or one `flags` row. Many events from the same student and session can count toward one flag. The queue message is a pointer to an `events` row, not a copy.
 
-**Invalid combinations:** Explain how they are prevented or detected.
+![Data diagram. The events table (event_id G003, student G-S1, session sess-1, occurred_at 10:08:00, event_type full_solution_request, content_hash, received_at) has exactly one outbox row (published_at, last_sent_at, resend_count 1, stuck false), zero or one processed_events row (processed_at 10:08:40), and may trigger zero or one flags row (student G-S1, rule R1, reason Review suggested).](data.png)
 
-**Retention and deletion:** Explain how long data is needed and what deletion changes.
+*Figure 4. Data records and relationships, with sample values for event G003. One event has exactly one outbox row, at most one processed record, and can trigger at most one flag.*
+
+**Ownership:**
+
+| Fact | Authoritative place | Only writer |
+|---|---|---|
+| An event was accepted | `events` row | Intake API |
+| An event was sent, re-sent, or is stuck | `outbox` row | Intake program (publisher and reconciler threads) |
+| An event was analyzed | `processed_events` row | Analysis worker |
+| A student met rule R1 | `flags` row | Analysis worker |
+| A message is waiting for the worker | RabbitMQ queue | Publisher and reconciler add; broker removes on acknowledgement |
+
+The queue is **not** authoritative: a missing message does not mean a missing event. That is what lets the reconciler retrieve lost events from `events`.
+
+**Uniqueness and correctness rules:**
+
+1. `events.event_id` is unique, so a repeated request cannot create a second event (C2).
+2. `processed_events.event_id` is unique, so a repeated delivery cannot be analyzed twice (C2, Q4).
+3. `flags` is unique on (`student_id`, `session_id`, `rule_id`), so overlapping workers cannot create two R1 flags for one student.
+4. An event and its outbox row are committed together, so every accepted event can be found by the reconciler (F6).
+5. A result and its `processed_events` row are committed together, so "analyzed" never exists without its result, and vice versa.
+6. R1 counts rows in `events`, never messages, so re-sent or repeated messages cannot change a count.
+
+**Invalid combinations:** how each is prevented or detected.
+
+| Invalid combination | Prevented or detected by |
+|---|---|
+| Two events with one `event_id` | Primary key on `events.event_id` |
+| Same `event_id` sent with different content | Intake compares `content_hash`; returns 409 and keeps the original |
+| Event with no outbox row | Same transaction at intake; reconciliation query in T6 reports any |
+| `processed_events` or `flags` row for an event that does not exist | Foreign keys to `events` |
+| Two R1 flags for one student and session | Unique constraint on `flags` |
+| `event_type` outside the two allowed values | Check constraint, plus 400 at intake |
+| `occurred_at` more than 5 minutes ahead of server time | Rejected at intake with 400; prevents a wrong clock from creating or hiding flags |
+| Negative `resend_count`, or `stuck` true with `resend_count` below 5 | Check constraints on `outbox` |
+
+**Retention and deletion:** all prototype data is fictional and is deleted by dropping the `pgdata` and `mqdata` volumes between test runs. In real use, an event would have to be kept at least until it is analyzed, or the reconciler could not retrieve it, and for the course term so instructors can review history. Deleting an event would require deleting its `outbox`, `processed_events`, and any `flags` that cite it, then re-running R1 for that student, because the count may fall below 3. Retention for real student data needs a course policy and consent, which are outside this prototype.
 
 ## 7 Algorithm design and execution
 
-<!-- Assignment 4. Replace this block with your pseudocode. Explain any step
-that hides a guarantee, such as a protected write. -->
+The critical path is `ACCEPT_EVENT` (Section 5, `POST /events`), followed by `PUBLISH_OUTBOX`, `PROCESS_MESSAGE`, and the recovery path `RECONCILE`. Each protected write is marked **[one transaction]**: all of its writes are saved together or none are.
 
 ```text
-ALGORITHM NAME(inputs)
-    replace with input checks
-    replace with decisions and state changes
-    replace with output and error behavior
+ALGORITHM ACCEPT_EVENT(body, token)                      -- Intake API, POST /events
+    if token is not the sender token           -> return 401, store nothing
+    if body is over 4 KB                       -> return 413, store nothing
+    if a field is missing, has a wrong type,
+       or event_type is not allowed            -> return 400 with field name, store nothing
+    if occurred_at > server_now + 300 s        -> return 400 "future_timestamp"
+    h = SHA256(canonical JSON of the six fields)
+    BEGIN [one transaction]
+        n = INSERT INTO events(..., content_hash = h) ON CONFLICT (event_id) DO NOTHING
+        if n = 1:
+            INSERT INTO outbox(event_id)                 -- published_at, last_sent_at empty
+            COMMIT                                       -- the event is now ACCEPTED
+            return 202 {event_id, "accepted", tutor_reply}
+        existing_hash = SELECT content_hash FROM events WHERE event_id = body.event_id
+        COMMIT                                           -- nothing changed
+        if existing_hash = h -> return 200 {event_id, "accepted", tutor_reply}   -- saved outcome
+        else                 -> return 409 "id_reused_with_different_content"
+    on database error: ROLLBACK, return 503 (event NOT accepted; caller retries same event_id)
+
+ALGORITHM PUBLISH_OUTBOX()                               -- publisher thread, every 1 s
+    rows = SELECT event_id FROM outbox WHERE published_at IS NULL
+           ORDER BY event_id FOR UPDATE SKIP LOCKED LIMIT 100
+    for each row:
+        publish {"event_id": row.event_id} as persistent; wait for broker confirm
+        if confirmed: UPDATE outbox SET published_at = now(), last_sent_at = now()
+    -- crash between publish and UPDATE: row is published again later (duplicate, harmless)
+
+ALGORITHM PROCESS_MESSAGE(message)                       -- worker, one message at a time
+    id = message.event_id
+    BEGIN [one transaction]
+        n = INSERT INTO processed_events(event_id = id) ON CONFLICT DO NOTHING
+        if n = 0:                                        -- already analyzed: a repeat
+            ROLLBACK; ACK message; return
+        e = SELECT * FROM events WHERE event_id = id
+        if e.event_type = "full_solution_request":
+            times = SELECT occurred_at FROM events
+                    WHERE student_id = e.student_id AND session_id = e.session_id
+                      AND event_type = "full_solution_request"
+                      AND occurred_at BETWEEN e.occurred_at - 600 s AND e.occurred_at + 600 s
+                    ORDER BY occurred_at
+            if some 3 consecutive values in times span <= 600 s:          -- rule R1
+                INSERT INTO flags(e.student_id, e.session_id, "R1", id, REASON)
+                    ON CONFLICT (student_id, session_id, rule_id) DO NOTHING
+        COMMIT
+    ACK message                                          -- only after COMMIT
+    on error before COMMIT: ROLLBACK, no ACK (broker redelivers)
+    after 5 failed deliveries of one message: broker moves it to a dead-letter queue
+
+ALGORITHM RECONCILE()                                    -- reconciler thread, every 10 s
+    rows = SELECT o.event_id FROM outbox o
+           LEFT JOIN processed_events p ON p.event_id = o.event_id
+           WHERE p.event_id IS NULL AND o.stuck = false
+             AND o.last_sent_at < now() - 30 s
+           FOR UPDATE OF o SKIP LOCKED LIMIT 500
+    for each row:
+        publish {"event_id": row.event_id} as persistent; wait for broker confirm
+        if confirmed:
+            UPDATE outbox SET last_sent_at = now(), resend_count = resend_count + 1,
+                              stuck = (resend_count + 1 >= 5)
+            log "re-sent", row.event_id
+    on database error: skip this sweep; on broker error: leave row, retry next sweep
 ```
 
-**Normal sequence:** Numbered steps or an explained sequence diagram.
+**Why R1 looks both before and after the event (a refinement found in this assignment):** E1 and E2 used a one-sided window, counting only requests in the 600 s **before** the event being analyzed. Tracing overlapping workers showed a gap. If G-S1's three requests are analyzed out of order, for example G003 first while G002 is still being saved, a one-sided window can miss the flag. With a two-sided window, the **last** of the three events to be analyzed always sees all three: each event is saved before its message is sent, so by the time the last one is analyzed, the other two are already saved. A short script that tried every possible order of saving and analyzing G-S1's three events confirmed this: the one-sided window raised the flag in only 66 of 90 orders, the two-sided window in all 90. T2 will check this on the running system.
 
-**Interrupted sequence:** Failure point, surviving state, and recovery.
+**Normal sequence:** event G003, nothing fails.
 
-**Overlapping activity:** A conflicting execution and the mechanism that handles it.
+![Normal sequence for G003: 1 simulator posts G003 to intake; 2 intake inserts the event and outbox row in one transaction and commits, so G003 is accepted; 3 intake replies 202; 4 publisher reads unsent rows; 5 publishes G003 to RabbitMQ; 6 sets published_at; 7 RabbitMQ delivers G003 to the worker; 8 worker inserts processed_events and the flag for G-S1 in one transaction; 9 worker acknowledges.](seq_normal.png)
 
-**Resource estimate:** A small justified estimate if it affects the choice.
+*Figure 5. Normal sequence for G003.*
+
+1. The simulator sends G003. 2. Intake saves the event and outbox row in one transaction; G003 is now accepted. 3. Intake replies 202. 4–6. The publisher reads the unsent row, publishes G003, and records `published_at`. 7. RabbitMQ delivers G003. 8. The worker saves `processed_events` and G-S1's flag in one transaction. 9. It acknowledges. Saved state afterward: `events`, `outbox` (published), `processed_events`, and `flags` all hold G003. The dashboard shows G003 as `analyzed` and one flag for G-S1.
+
+**Interrupted sequence:** the queue message for G003 is lost (the selected adverse scenario, Section 8).
+
+![Lost-message sequence for G003: 1 to 3 G003 is posted, saved, and accepted with 202; 4 publisher publishes G003 but the message is lost, so the worker never sees it and G-S1 is not flagged; 5 every 10 seconds the reconciler queries for events with no processed row last sent over 30 seconds ago; 6 the database returns G003; 7 the reconciler re-publishes G003; 8 it sets last_sent_at and resend_count to 1; 9 RabbitMQ delivers G003; 10 the worker inserts processed_events and the flag in one transaction; 11 it acknowledges. A late original copy would be ignored.](seq_lost.png)
+
+*Figure 6. Interrupted sequence: G003's message is lost and the reconciler retrieves it from the saved record.*
+
+- **Failure point:** after step 4, the message disappears before the worker receives it.
+- **Surviving state:** `events` and `outbox` hold G003 (`published_at` and `last_sent_at` set). There is no `processed_events` row and no flag. The dashboard shows G003 as `pending analysis`, and G-S1 is not flagged.
+- **What the caller observes:** nothing wrong. The simulator already received 202 at step 3, which was correct, because G003 was accepted.
+- **Recovery:** at the first sweep at least 30 s after `last_sent_at`, the reconciler finds G003 (steps 5–6), re-publishes it (step 7), and records the re-send (step 8). The worker then analyzes it normally (steps 9–11). If the original message was only delayed and arrives later, the worker finds the `processed_events` row and writes nothing.
+- **Worst-case recovery time:** 30 s threshold + up to 10 s until the next sweep + processing time, which fits Q5's 60 s target. T10 will measure it.
+
+**Second interrupted sequence:** the worker crashes after saving, before acknowledging.
+
+![Crash sequence: 1 RabbitMQ delivers G003; 2 the worker inserts processed_events and the flag in one transaction, which commits; the worker crashes before acknowledging, so RabbitMQ redelivers; 3 G003 is delivered again; 4 the worker tries to insert processed_events; 5 the database reports a conflict with 0 rows, so the worker rolls back and writes nothing; 6 the worker acknowledges.](seq_crash.png)
+
+*Figure 7. Interrupted sequence: the worker crashes after saving but before acknowledging.*
+
+The worker's transaction committed (step 2), so `processed_events` and the flag are saved. The broker never got the acknowledgement, so it redelivers (step 3). The repeat finds the `processed_events` row (steps 4–5), writes nothing, and acknowledges (step 6). E1 observed this in 20 of 20 trials with a simulated broker.
+
+**Retry after a lost reply:** the request is saved, but the 202 reply never reaches the simulator.
+
+![Lost-reply sequence: 1 the simulator posts G003; 2 intake inserts the event and outbox row and commits, so G003 is accepted; 3 the 202 reply is lost and the simulator times out without knowing the outcome; 4 the simulator posts G003 again with the same event_id; 5 intake inserts with ON CONFLICT DO NOTHING; 6 the database returns 0 rows and the content hash matches; 7 intake replies 200 OK with the saved outcome.](seq_retry.png)
+
+*Figure 8. Retry after a lost reply returns the saved outcome.*
+
+The simulator cannot tell whether G003 was saved, so it sends it again with the same `event_id`. The insert finds the existing row, the content hash matches, and intake returns **200 with the saved outcome**. There is still one G003 row and one outbox row. T3 checks this.
+
+**Overlapping activity:** how the correctness rule (C2: one record, one analysis, at most one flag) holds.
+
+| Overlapping activities | What could go wrong | Mechanism that prevents it |
+|---|---|---|
+| Two identical `POST /events` for G003 at the same moment | Two G003 rows | Primary key on `events.event_id`: one insert wins (202); the other conflicts and returns 200 |
+| Two workers receive G003 at once (redelivery during a slow first attempt) | G003 analyzed twice | Primary key on `processed_events`: the second insert waits for the first transaction, then conflicts and writes nothing (E1: 20 of 20 correct) |
+| Reconciler re-sends G003 while the original message is only delayed | G003 analyzed twice | Same `processed_events` key; the second copy is ignored (E2: 5 of 5 late copies ignored) |
+| Publisher and reconciler both send G003 | Duplicate messages | Harmless for the same reason; `SKIP LOCKED` also stops two sweeps from selecting the same row at once |
+| Two workers analyze G002 and G003 for G-S1 at the same time | Flag missed, or two flags | Two-sided R1 window: the last-analyzed event sees all three; unique key on `flags` keeps at most one |
+| Intake saves G004 while the reconciler is sweeping | G004 re-sent too early | Reconciler only selects rows whose `last_sent_at` is more than 30 s old |
+
+**Resource estimate:** Assume 500 students sending 20 events a day: 10,000 events a day, about 0.12 per second on average. Each event costs one insert at intake and two small indexed queries plus one or two inserts at the worker. Each sweep reads only unanalyzed rows, normally a handful. At about 1 KB per event across the four tables, storage grows by about 10 MB a day. One worker and a 10 s sweep are therefore enough for the prototype. This is an estimate, not a measurement; T7 measures real timings.
 
 ## 8 Failures and security
 
-<!-- Assignment 4. Include three adverse scenarios and two misuse cases. -->
-
-| Scenario | State that may survive | Expected behavior | Planned check |
+| Scenario | State that may survive | Expected behavior (what the caller observes, and the recovery) | Planned check |
 |---|---|---|---|
-| Replace | Replace | Replace | Replace |
+| **A1. Queue message lost** (G003's message disappears between publisher and worker) | `events` and `outbox` hold G003, marked published. No `processed_events` row, no flag. | **Caller:** already got 202, which is correct because G003 was accepted. **Dashboard:** G003 `pending analysis`, G-S1 not flagged. **Recovery:** the reconciler re-sends G003 30–40 s after it was last sent; the worker analyzes it; G-S1 is flagged. A late original is ignored. | T10 (selected demonstration) |
+| **A2. Worker crashes after saving, before acknowledging** | `processed_events` and the flag are saved; the message is still unacknowledged in RabbitMQ. | **Caller:** nothing; already got 202. **Dashboard:** G003 `analyzed`, one flag, already correct. **Recovery:** the broker redelivers when the worker reconnects; the repeat finds `processed_events` and writes nothing. | T5 |
+| **A3. Intake saves the event but the reply is lost** (crash or timeout before the 202 arrives) | `events` and `outbox` hold G003. | **Caller:** no reply, so the outcome is unknown. **Recovery:** the simulator retries with the same `event_id` (up to 5 tries, waiting 1, 2, 4, 8, 16 s) and gets **200 with the saved outcome**. The publisher sends G003 as normal. Exactly one G003 row. | T3 |
+| **A4. Publisher crashes after publishing, before recording it** | `outbox.published_at` empty; the message may already be in the queue. | **Caller:** nothing. **Recovery:** on restart the publisher sends G003 again; if both copies arrive, the worker ignores the second. | T6 (one publisher stop during the 100-event run) |
+| **A5. Worker stopped for several minutes** | All accepted events and their queue messages. | **Caller:** intake keeps answering 202 within the Q3 target. **Dashboard:** new events show `pending analysis`. **Recovery:** on restart the worker drains the queue; the reconciler also re-sends anything waiting over 30 s (duplicates ignored). All events `analyzed` within 60 s of restart. | T4 |
+| **A6. PostgreSQL unavailable** | Nothing new can be saved; earlier data is safe on the `pgdata` volume. | **Caller:** 503, meaning not accepted; retries with the same `event_id`. **Worker and reconciler:** do not acknowledge or re-send; they wait. **Recovery:** when the database returns, retries succeed (202) and processing resumes. | T8 (503 case) |
 
-**Selected adverse case for the prototype:** Name the case and why it matters.
+**Selected adverse case for the prototype:** **A1, queue message lost.** It is the project's main question: an accepted event silently disappears and a student who met the rule is never shown to the instructor. A1 is also the only failure that the queue's own redelivery cannot fix, since the message is gone and only the saved record can bring it back.
 
-**Excluded conditions and consequences:** Replace.
+**How A1 will be demonstrated (evidence due in Assignment 5):**
+
+1. Start all five containers with **real RabbitMQ**, and load fixture F-J (100 events, 5 expected flags).
+2. Lose messages realistically: a test-only setting `DROP_IDS=G003,G008,...` makes the worker acknowledge those ten messages **without** processing them, so the broker deletes them, as if lost.
+3. Record the dashboard and database counts right after the queue drains: expected 90 `analyzed`, 10 `pending analysis`, 3 flags.
+4. Wait for the sweep, recording a timestamped log line for each re-sent ID.
+5. Record the final state: expected 100 `analyzed`, 0 pending, 5 flags (G-S1 to G-S5), and the time from each drop to `analyzed`, at most 60 s (Q5).
+6. Repeat with the reconciler turned off as the baseline: expected 10 events stay `pending analysis` and 3 flags.
+
+Evidence will be the console log, before-and-after query output, and screenshots of the dashboard.
+
+**Excluded conditions and consequences:**
+- **Loss of the database volume or disk:** saved events would be lost and the reconciler could not retrieve them, because it depends on the saved record. Real use would need backups.
+- **Network partitions between machines:** everything runs on one laptop.
+- **Deliberately wrong sender clocks within the 5-minute limit:** R1 results would be wrong for that student.
+- **A broker that loses already-confirmed persistent messages:** this is covered anyway, because the reconciler re-sends from the database.
 
 | Possible misuse and affected asset | Response | Remaining limitation and check |
 |---|---|---|
-| Replace | Replace | Replace |
+| **M1. Forged or replayed events:** someone sends requests under another student's `student_id` to get them flagged, or replays an old `event_id` with new text to change the record. Asset: accuracy and fairness of instructor-facing flags. | Intake requires the sender token (401 without it). A replayed `event_id` with the same content changes nothing (200); with different content it is rejected (409) and the original is kept. Flags say "review suggested," never a finding. | The prototype uses one shared test token, so it cannot tell which sender is acting as which student. Real use needs per-student authentication. Check: T8 (wrong token → 401, no rows), T3 (replay → 200, no new row). |
+| **M2. Flooding intake** with thousands of events or very large bodies, to slow the system or fill the database. Asset: availability for other students, and storage. | Bodies over 4 KB rejected (413); text over 2,000 characters rejected (400); every rejected request stores nothing. Per-token rate limiting (for example 10 events per second, then 429) is planned. | Rate limiting is not yet built, so a valid token can still send many small events. Check: T8 measures that oversize requests store 0 rows; a flood test is planned for Semester II. |
 
 ## 9 Implementation and feasibility
 
 <!-- Begin the feasibility experiment and path in Assignment 3; refine in Assignment 4;
 report implementation status in Assignments 5â€“6. -->
 
-**Minimal path:** The smallest useful path is **one event, accepted once, analyzed once, and shown once**. Each step must pass before the next is added.
- 
-| Step | What runs | Done when | Requirement |
-|---|---|---|---|
-| 1 | PostgreSQL with the E1 tables (Appendix A) | Tables load and the E1 harness runs | — |
-| 2 | Intake API, no publisher yet | E1 returns 202 and creates one `events` and one `outbox` row; resending returns 200 with no new rows | F1, C2 |
-| 3 | Outbox publisher and RabbitMQ | E1 appears on the queue and is marked published | F2 |
-| 4 | Worker (E1 logic attached to RabbitMQ) | `processed_events` has E1 and the message is acknowledged | F2 |
-| 5 | Dashboard | E1 shows as `analyzed` | F4 |
-| 6 | Rule R1 with fixtures F-A to F-E | T2 flag counts match | F3 |
-| 7 | Reconciler (E2 sweep logic as a timer in the intake program) | With one queue message dropped, the event is analyzed within 60 s | F6 |
- 
-Failure tests T3 to T6 and T10 follow step 7. Step 1 and the core of step 4 already exist from E1.
- 
+**Minimal path:** The smallest useful path is **one event, accepted once, analyzed once, and shown once**, and then **one lost event recovered**. Each step depends only on earlier steps, and must pass its check before the next begins.
+
+| Step | What is built | Depends on | Done when | Requirement | Test |
+|---|---|---|---|---|---|
+| 1 | Docker Compose with PostgreSQL and RabbitMQ; Section 6 tables | — | Both containers healthy; tables and constraints load | — | — |
+| 2 | Intake API (`ACCEPT_EVENT`) | 1 | G003 returns 202 with one `events` and one `outbox` row; resending returns 200 with no new rows | F1, F5, C2 | T1, T3, T8 |
+| 3 | Outbox publisher (`PUBLISH_OUTBOX`) | 1, 2 | G003 appears on the queue and `published_at` is set | F2 | T1 |
+| 4 | Worker (`PROCESS_MESSAGE`, from E1's `worker.py` with the two-sided R1 window) | 1, 3 | G003 has a `processed_events` row and the message is acknowledged | F2, F3 | T1, T2 |
+| 5 | Dashboard (read only) | 1, 4 | G003 shows as `analyzed`, with G-S1's flag and reason | F4, C1 | T1, T9 |
+| 6 | Reconciler (`RECONCILE`) and the test-only `DROP_IDS` setting | 3, 4 | A dropped G003 becomes `analyzed` within 60 s | F6, Q5 | T10 |
+| 7 | Simulator with fixtures F-A to F-J, retry, and worker stop/start | 2–6 | Runs every fixture and writes a log and timing file | All | T4 to T7 |
+| 8 | Single-application baseline A (same tables, rescan instead of queue) | 1, 2, 4 | Runs T1, T4, T7 | Q3 comparison | T4, T7 |
+
+**Critical dependency:** step 6 needs steps 3 and 4 working with real RabbitMQ. That makes experiment E3, real RabbitMQ redelivery, the first thing to do in Assignment 5. If RabbitMQ cannot be made to work by the end of step 4, the fallback is the database-polled queue used by baseline A, keeping the same tables and reconciler.
+
 **Feasibility experiment:** E1, crash after commit, before acknowledgement
  
 **Question:** If the worker dies after saving its result but before acknowledging the message, and the message is delivered again, do counts and flags stay correct? Does the planned guarded worker do better than a worker that counts messages?
@@ -690,48 +819,100 @@ Every trial gave the same counts regardless of delivery order. The full log and 
 
 ## 10 Testing and verification
 
-<!-- Plan in Assignment 4; add observations in Assignments 5â€“6. Expected outcomes
-are not results. Link raw evidence. -->
+Every expected result below was written **before** the tests run. Status stays "Planned until run" until Assignment 5. Each test links to its requirements in Section 2 and its fixture.
 
 | Test and requirement | Setup and procedure | Expected result | Status and evidence |
 |---|---|---|---|
-| T1 normal operation | Replace | Replace | Planned until run |
-| T2 correctness rule | Replace | Replace | Planned until run |
-| T3 adverse scenario | Replace | Replace | Planned until run |
+| **T1 normal operation** (F1, F2, F4) | Fresh database, all containers up. Send fixture F-A: S1 sends E1 10:00:00, E2 10:04:00, E3 10:08:00, all full-solution requests. Wait 5 s; query tables and load the dashboard. | 3 responses of 202. `events` 3 rows, `outbox` 3 rows with `published_at` set, `processed_events` 3 rows, `flags` 1 row (S1, trigger E3). Dashboard: 3 `analyzed`, 1 flag with the review sentence. | Planned until run |
+| **T2 correctness rule R1** (F3, C1) | Send F-A to F-E in order, then repeat with each student's events sent in reverse order, and with two workers. | Flags for S1 and S4 only: 2 flags. F-B (660 s span) and F-E (601 s span) give no flag; F-C (5 questions) gives no flag; F-D (exactly 600 s) gives a flag. Same result in every order and with two workers. | Planned until run |
+| **T3 retry after a lost reply** (C2, A3) | Send G003. Discard the 202 reply in the simulator, as if lost. Resend G003 with identical content 5 times. Then send G003 with different `text`. | First call 202; the 5 retries each return **200 with the saved outcome** (same `tutor_reply`); the changed one returns 409. Exactly 1 `events` row and 1 `outbox` row for G003. | Planned until run |
+| T4 worker outage (Q2, A5) | Stop the worker container. Send F-A. Check dashboard. Start the worker. | While stopped: 3 accepted (202), 3 `pending analysis`, 0 flags. Within 60 s of restart: 3 `analyzed`, 1 flag. | Planned until run |
+| T5 crash after saving, before acknowledging (Q4, A2) | Send F-H with the worker's test hook set to exit after committing E17; restart the worker. Repeat with F-I (exit after E22). | F-H: 1 E17 row in `processed_events`, 1 flag for S6, queue empty. F-I: 2 rows, 0 flags. | Worker logic passed in E1 (simulated broker); full run planned |
+| T6 100-event reconciliation (Q1, A4) | Send F-G (100 IDs). Resend 10 IDs. Stop the worker 3 times and the publisher once at fixed points (seed 42). | 100 distinct events, 0 missing, 0 repeated, 5 flags. Outbox check: 0 events without an outbox row. | Planned until run |
+| T7 timing (Q3) | Send F-G with 10 concurrent senders; worker stopped for the first 50 events, running for the rest. Run on design B and baseline A. | Design B: 95th-percentile response ≤ 500 ms in both halves; acceptance-to-analyzed ≤ 5 s at the 95th percentile while the worker runs. Baseline A: reported for comparison. | Planned until run |
+| T8 invalid input and access (F5, M1, M2, A6) | Send events missing `event_id`, with a bad `event_type`, with 2,001 characters of text, with `occurred_at` 10 minutes ahead, with a 5 KB body, with a wrong token, and one valid event while PostgreSQL is stopped. | 400, 400, 400, 400, 413, 401, 503. 0 new rows in every case. | Planned until run |
+| T9 flag wording (C1) | After T1, read every `flags.reason`; request the dashboard without the instructor token. | Every reason contains "Review suggested. This is not a finding of misconduct." Dashboard without token returns 401. | Planned until run |
+| **T10 lost messages recovered (F6, Q5, A1, selected demonstration)** | Real RabbitMQ. Send F-J (100 events) with `DROP_IDS` set to the 10 lost IDs (including G003 and G008) and the 5 delayed IDs held for 45 s. Record state after the queue drains and again after 60 s. Repeat with the reconciler off (baseline). | **With reconciler:** after draining 90 `analyzed`, 10 pending, 3 flags; within 60 s of each drop, all 100 `analyzed`, 5 flags (G-S1 to G-S5), 0 duplicate rows, and the 5 late originals ignored. **Without reconciler:** 10 stay `pending analysis`, 3 flags. | Logic observed in E2 (10/10); full run with RabbitMQ planned |
 
-**Baseline and comparison question:** Replace.
+**Baseline and comparison question:**
+- **For recovery (T10):** does the reconciler find and recover every lost event that a **queue-only** design (same system, reconciler off) leaves unanalyzed, and how long does recovery take?
+- **For availability (T7):** does design B keep accepting events quickly while analysis is stopped, compared with the **single-application baseline A**?
 
-**Workload and environment:** Inputs, counts, timing, overlap, versions, machine, and reset.
+Both baselines run the same fixtures on the same machine, so the only difference is the design choice being tested.
 
-**Measurements:** Units and populations, including unsuccessful operations.
+**Workload and environment:**
 
-**Actual results:** Explain what happened and what the evidence supports.
+| Item | Value |
+|---|---|
+| Fixtures | F-A to F-J from Section 2 (F-G and F-J: 100 events, 20 students) |
+| Overlap | T2 and T6: 2 workers; T7: 10 concurrent senders |
+| Fault injection | `DROP_IDS` (T10), worker exit hook (T5), container stop and start (T4, T6), PostgreSQL stop (T8) |
+| Timing settings | Sweep every 10 s, threshold 30 s, re-send limit 5 |
+| Software | Python 3.13, PostgreSQL 16, RabbitMQ 3.13, Docker Compose; versions recorded in each log |
+| Machine | One laptop; CPU and memory recorded in each log |
+| Reset | Drop and recreate both volumes before every test; fixed random seed 42 |
+| Repetitions | 10 runs for T10 and T6; 3 runs for the others |
 
-**Limits and next test:** State remaining uncertainty.
+**Measurements:**
+
+| Measure | Unit | How it is measured | Population |
+|---|---|---|---|
+| Events lost | count | Accepted IDs (202 or 200) minus IDs with a `processed_events` row at the end | All accepted events |
+| Duplicate records | count | Rows per `event_id` in `events` and `processed_events` above 1 | All events |
+| Flag accuracy | count, missed and extra | Flagged students compared with the fixture's expected list | All students in the fixture |
+| Recovery time | seconds | From the logged drop of a message to its `processed_at` | Each dropped event (T10) |
+| Accept response time | milliseconds, median and 95th percentile | Timed by the simulator per request | **All** requests, including 400, 401, 409, 413 and 503 |
+| Acceptance-to-analyzed delay | seconds, 95th percentile | `processed_at` minus `received_at` | Events analyzed while the worker runs |
+
+**Actual results:** None yet for T1 to T10. Experiments E1 and E2 (Section 9) tested the worker and reconciler logic with a simulated queue; the tests above repeat them on the full system with real RabbitMQ.
+
+**Limits and next test:** Passing these tests on one laptop would not show behavior across separate machines, under much larger loads, or with real student text. Recovery times depend on the 30 s threshold, which T7's measured delays may change. The first test to run is T10's single-event version (G003 only) with real RabbitMQ, because it confirms the assumption every other recovery result depends on (A6).
 
 ## 11 Operation maintenance and future work
 
-<!-- Draft in Assignment 4; add operating instructions in Assignment 5;
-complete in Assignment 6. -->
+**Startup and diagnosis:** `docker compose up` starts the five containers in order: PostgreSQL and RabbitMQ first, then intake, worker, and dashboard. Healthy means intake answers on port 8000 and the dashboard on port 8080. Problems show up as:
 
-**Startup and diagnosis:** How to run the system and recognize a problem.
- 
-**Recovery:** Action, preserved state, and verification of recovery.
- 
-**One future change:** Effects on components, interfaces, data, and tests.
- 
-**Update and rollback:** How to change versions and recover a working configuration.
- 
-**Responsible design:** Connect people, data, access, reuse, and resource use to choices.
- 
+| Sign | Likely cause | Where to look |
+|---|---|---|
+| Queue length keeps growing | Worker stopped or failing | Worker container log; RabbitMQ queue count |
+| Events stay `pending analysis` over 60 s | Lost messages not recovered, or reconciler stopped | Reconciler "re-sent" log lines; `outbox.resend_count` |
+| Events marked `stuck` on the dashboard | Re-sent 5 times without being analyzed | Dead-letter queue; worker errors for that `event_id` |
+| Intake returns 503 | PostgreSQL unavailable | PostgreSQL container log |
+
+**Recovery:** restart the failed container. Preserved state: all PostgreSQL tables (`pgdata`) and persistent queue messages (`mqdata`). Recovery is verified when the queue is empty, no event is `pending analysis` or `stuck`, and the reconciliation query (events without a `processed_events` row) returns 0. A `stuck` event is investigated in the dead-letter queue, fixed, and released by setting `stuck = false` and `resend_count = 0`.
+
+**One future change:** add an LLM-based analyzer as a second consumer of the same events.
+- **Components:** a new worker reading a separate queue bound to the same events.
+- **Interfaces:** intake and the event contract do not change.
+- **Data:** a separate processed table such as `processed_llm`, so the reconciler can tell what each analyzer has finished; new `rule_id` values in `flags`.
+- **Tests:** T5 and T10 repeated for the new consumer, plus tests of the LLM's cost, delay and errors. Because an LLM call cannot share the database transaction, the new consumer needs its own duplicate key (Decision 2's revisit condition).
+
+**Update and rollback:** each service is a versioned container image. To update, change the image tag and run `docker compose up`. To roll back, restore the previous tag. Database changes are numbered migration scripts that only add tables or columns, so an older image still works after a rollback. Before an update, wait for the queue to drain and no events to be pending.
+
+**Responsible design:**
+- **People:** flags say "review suggested," never a finding of misconduct, and show the rule behind them.
+- **Data:** only fictional data, deleted after every test run.
+- **Access:** sender and instructor tokens separate who can submit from who can view.
+- **Reuse:** standard open-source tools (PostgreSQL, RabbitMQ) instead of custom infrastructure.
+- **Resources:** one laptop, no paid services, no LLM calls in Semester I; the sweep runs one small query every 10 s.
+
 | Risk | Early sign | Response or fallback |
 |---|---|---|
-| Replace | Replace | Replace |
- 
+| Real RabbitMQ behaves differently from E1 and E2's simulation | E3 or T10 shows lost or duplicated results | Fix the worker or reconciler before building further; fallback is the database-polled queue |
+| The 30 s threshold is too short or too long | T7 shows normal delays near 30 s, or many needless re-sends in logs | Set the threshold from T7's 95th-percentile delay plus a margin; re-run T10 |
+| Running out of time to build both designs | Steps 1–4 not passing by the end of week 2 of Assignment 5 | Build design B only and report baseline A as future work |
+| Shared test token allows forged events (M1) | Not detectable in the prototype | Documented limitation; per-student authentication in Semester II |
+| Instructors do not want this review task (A1) | Instructor interview answer | Change rule R1 and the dashboard; re-run T2 and T9 |
+
 | Semester II milestone | Dependency | Completion evidence | Essential or optional |
 |---|---|---|---|
-| Replace | Replace | Replace | Replace |
- 
+| T1 to T10 passing on real RabbitMQ | Implementation path steps 1–7 | Logs and query output in the evidence folder | Essential |
+| Measured comparison with baseline A | T7 on both designs | Timing table in Section 10 | Essential |
+| Two workers on one queue | T6 passing with one worker | T2 and T6 re-run with 2 workers | Essential |
+| Instructor validation of A1 | Dashboard working | Notes from one instructor or TA | Essential |
+| Rate limiting against flooding (M2) | Intake stable | 429 test result | Optional |
+| LLM-based analyzer as a second consumer | Delivery path passing | Flags with a new `rule_id`, T5 and T10 repeated | Optional |
+
 ## 12 Revision history and references
  
 ### Response to feedback
@@ -747,13 +928,18 @@ complete in Assignment 6. -->
 | 7 | Comparison table is a placeholder; compare both approaches on the same requirements (Assignment 2) | Completed approach table (simple baseline and candidate alternative), same-requirement comparison, choice and reason, and Decision 1 and Decision 2 | 3 | Done |
 | 8 | Stale metadata, unfinished references and revision record, overlong progress note (Assignment 2) | Updated metadata, 100 to 150 word progress note, this response table, and references | Header, progress note, 12 | Done |
 | 9 | Presentation: lead with one event reaching the dashboard and separate "recorded correctly" from "analysis is accurate" (Assignments 1 and 2) | Section 1 states the delivery question first; educational accuracy is explicitly out of scope. Presentation will follow E17's path through the Main parts and messages table, then E1's results. | 1, 4, 9 | Planned for Monday |
+| 10 | Measure lost and duplicate events; test a worker crash and retry (Assignment 1) | Section 10 specifies T5, T6, and T10 with exact expected counts, units, a queue-only baseline, and fault injection; Section 8 links each failure to its test | 8, 10 | Specified; results due in Assignment 5 |
+| 11 | Give recovery conditions and the expected dashboard state for an outage (Assignment 2) | Section 7 interrupted sequences and Section 8 state, for each failure, what stays saved, what the caller sees, and how it recovers | 7, 8 | Done |
+| 12 | Make the rule exact so two implementers produce the same flag (Assignment 2) | R1 now checks a two-sided 600 s window, so the flag no longer depends on the order events are analyzed; T2 tests both orders and two workers | 6, 7, 10 | Done |
+| 13 | Assignment 3 open details listed in Section 5 (identical content, retry limit, timestamps, size, stuck events) | Resolved with `content_hash`, a 5-try retry with backoff, a 300 s future limit, a 4 KB limit, and a `stuck` marker after 5 re-sends | 5, 6, 7 | Done; 30 s threshold still open |
  
 **Unresolved items and why**
  
 - **Instructor need (A1)** is unvalidated because I have not interviewed an instructor or TA yet. The flag rule and dashboard may change after that conversation.
 - **Real RabbitMQ behavior and real recovery time** are untested because E1 and E2 simulated the queue. E3 will test both.
 - **Approach A versus B on Q3** has no evidence yet. It needs both implementations (weeks 2 to 6).
-- **Retry and dead-letter limits** and the "identical content" rule for 409 are still being worked out (Section 5).
+- **The 30 s sweep threshold** is a placeholder until T7 measures normal processing delays.
+- **Implementation evidence** for T1 to T10 is due in Assignment 5; only E1 and E2 have been run.
  
 ### Revision history
  
@@ -765,6 +951,7 @@ complete in Assignment 6. -->
 | 11/21/2026 | Defined event contract, rule R1, numeric targets, and fixtures | Feedback items 5, 6 |
 | 11/21/2026 | Removed the Katona and Gyonyoru review from the evidence | I could not find a verifiable link for that citation |
 | 11/22/2026 | Narrowed the project to one distributed-systems question: retrieving lost events. Rewrote Sections 1 and 2 (instructor task, concrete scenario, labeled evidence, event contract, rule R1, numeric targets, fixtures F-A to F-J, planned tests T1 to T10). Completed Section 3 (baseline and alternative compared, choice and reason, Decisions 1 and 2), Section 4 (context and deployment diagrams, main-parts table, responsibilities, communication, saved state, build/reuse/simulate), Section 5 (component table, `POST /events` and reconciliation sweep contracts), and Section 9 (minimal path, experiments E1 and E2). Reorganized to the official template and left Sections 6 to 8, 10, and 11 for later; removed the unverified Katona and Gyonyoru citation. | Assignment 1 and 2 feedback (response table above) and the course handbook. E1: guarded worker 60/60 correct, naive worker 0/40. E2: queue only 0/10 correct (10 events never analyzed, 2 flags missed); with the sweep, 10/10 correct. |
+| 11/29/2026 | Completed Section 6 (records, sample values, relationships, ownership, uniqueness rules), Section 7 (pseudocode for four operations, normal, lost-message, crash, and lost-reply sequences, overlap table, resource estimate), Section 8 (six adverse scenarios, two misuse cases, demonstration plan for the lost message), Section 10 (ten tests with expected results, baselines, workload, measurements), and Section 11 (operation, risks, milestones). Refined the Section 9 path with dependencies. Resolved Section 5's open details and changed R1 to a two-sided window. | Assignment 4 requirements; feedback items 10 to 13; overlap analysis in Section 7 |
  
 ### Open questions
  
@@ -773,11 +960,11 @@ complete in Assignment 6. -->
 | What sweep threshold and interval should be used, and when is an event declared stuck? | Too short re-sends slow events; too long delays recovery; an event re-sent forever hides a real fault | Choose from T7 timings; add a re-send limit and a dashboard warning |
 | Does real RabbitMQ redeliver an unacknowledged message after the worker container is killed, as E1 assumed? | E1's conclusion depends on it | Run E3 with RabbitMQ in Docker |
 | Does Approach A already meet Q3? | If it does, the extra services are not justified for this workload | Build A and run T7 on both |
-| What retry limit and dead-letter handling should apply to a message that keeps failing? | Without a limit, one bad message can loop; a bad limit can drop real events | Inject a failing message; choose a limit in week 5 |
+| Is a dead-letter queue after 5 failed deliveries, plus `stuck` after 5 re-sends, enough to surface every problem event? | Without a limit, one bad message can loop; a bad limit can drop real events | Inject a failing message; choose a limit in week 5 |
 | Do instructors want R1 flags and this dashboard (A1)? | The instructor-task argument rests on it | Interview one instructor or TA |
 | Is 3 requests in 600 s a useful threshold? | It is a placeholder that makes the rule testable, not an educational finding | Ask in the same interview; rerun T2 if changed |
  
-**Assistance and reuse:** I used Claude (Anthropic) to help revise this document's wording, structure, and tables in response to instructor feedback, to draft the pseudocode and diagrams, and to write and run the E1 and E2 experiment scripts. I reviewed the design and the experiment output and am responsible for both. Reused software: PostgreSQL 16, psycopg 3, and Mermaid (for diagrams). No code, images, or data from other projects are reused.
+**Assistance and reuse:** I used Claude (Anthropic) to help revise this document's wording, structure, and tables in response to instructor feedback, to draft the pseudocode, sequence diagrams, and Sections 6 to 8, 10, and 11, and to write and run the E1 and E2 experiment scripts. I reviewed the design and the experiment output and am responsible for both. Reused software: PostgreSQL 16, psycopg 3, and Mermaid (for diagrams). No code, images, or data from other projects are reused.
  
 ### References
  
@@ -799,21 +986,672 @@ complete in Assignment 6. -->
  
 | Item | Location | Purpose |
 |---|---|---|
-| Figure 1, context view | Section 4, Boundary and outside participants (Mermaid) | Boundary and outside participants |
+| Figure 1, context view (`context.png`) | Section 4, Boundary and outside participants | Boundary and outside participants |
 | Container view table | Section 4, Main parts and messages | Running parts, messages, saved state |
-| Figure 2, deployment view | Section 4, Where parts run (Mermaid) | Where each part runs |
+| Figure 2, workflow (`workflow.png`) | Section 4, Main parts and messages | How one event moves through the parts |
+| Figure 3, deployment view (`deployment.png`) | Section 4, Where parts run | Where each part runs |
+| Figure 4, data diagram (`data.png`) | Section 6 | Records, sample values, and relationships |
+| Figures 5 to 8, sequence diagrams (`seq_normal.png`, `seq_lost.png`, `seq_crash.png`, `seq_retry.png`) | Section 7 | How one event moves through the parts and recovers |
 | E1 and E2 code, run instructions, full logs | [Appendix A](#appendix-a-experiments-e1-and-e2-code-and-evidence) | Reproduce and check experiment E1 |
 
 ### Final document check
 
-- [ ] Terms and examples make the project understandable to a beginner.
+- [x] Terms and examples make the project understandable to a beginner.
 - [ ] All twelve sections contain project-specific content.
-- [ ] Requirements connect to design and tests.
-- [ ] Architecture, components, data, and algorithms agree.
-- [ ] Targets and plans are separate from observations.
-- [ ] Tables, images, pseudocode, references, and evidence links render correctly.
-- [ ] Images have alternative text, captions, and readable labels.
-- [ ] Run instructions and evidence support reproduction.
+- [x] Requirements connect to design and tests.
+- [x] Architecture, components, data, and algorithms agree.
+- [x] Targets and plans are separate from observations.
+- [x] Tables, images, pseudocode, references, and evidence links render correctly.
+- [x] Images have alternative text, captions, and readable labels.
+- [x] Run instructions and evidence support reproduction.
 - [ ] I am prepared to present my work and orally review the same selected group mate.
-- [ ] Remaining work and maintenance needs are explicit.
+- [x] Remaining work and maintenance needs are explicit.
 - [ ] Instructional placeholders are removed from the final submission.
+
+## Appendix A: Experiments E1 and E2 code and evidence
+
+To reproduce E1, save the three files below into one folder, start a scratch PostgreSQL 16 server, and run the harness. **The script drops and recreates its tables, so use an empty scratch database.**
+
+```bash
+docker run --rm -d --name e1-pg -e POSTGRES_PASSWORD=e1 -p 55432:5432 postgres:16
+pip install "psycopg[binary]"
+mkdir -p evidence
+E1_DSN="host=localhost port=55432 user=postgres password=e1 dbname=postgres" \
+  python run_experiment.py 20 | tee evidence/e1_output.txt
+docker stop e1-pg
+```
+
+The broker is simulated: `run_experiment.py` redelivers any message whose worker process exited without printing `ACK <event_id>`. A full run takes about 1.5 minutes.
+
+<details>
+<summary>Full console log of the recorded run (2026-11-21)</summary>
+
+```text
+E1 run started 2026-11-21T07:06:08+00:00
+python 3.13.18, psycopg 3.3.9, PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), Linux x86_64
+trials per scenario: 20; max deliveries per message: 5
+
+[guarded] S1 control, no crash (F-A)
+    expected {'processed_rows': 3, 'flags': 1}
+    observed values across trials {'processed_rows': [3], 'flags': [1]}; deliveries per run [3]
+    correct trials: 20/20   (11.2 s)
+    sample delivery log (trial 1):
+      E1 attempt 1: exit=0 out='ACK E1' err=''
+      E2 attempt 1: exit=0 out='ACK E2' err=''
+      E3 attempt 1: exit=0 out='ACK E3' err=''
+
+[naive  ] S1 control, no crash (F-A)
+    expected {'counter_value': 3, 'flags': 1}
+    observed values across trials {'counter_value': [3], 'flags': [1]}; deliveries per run [3]
+    correct trials: 20/20   (11.1 s)
+    sample delivery log (trial 1):
+      E1 attempt 1: exit=0 out='ACK E1' err=''
+      E2 attempt 1: exit=0 out='ACK E2' err=''
+      E3 attempt 1: exit=0 out='ACK E3' err=''
+
+[guarded] S6 crash after commit on E17 (F-H)
+    expected {'processed_rows': 3, 'flags': 1}
+    observed values across trials {'processed_rows': [3], 'flags': [1]}; deliveries per run [4]
+    correct trials: 20/20   (14.2 s)
+    sample delivery log (trial 1):
+      E19 attempt 1: exit=0 out='ACK E19' err=''
+      E20 attempt 1: exit=0 out='ACK E20' err=''
+      E17 attempt 1: exit=137 out='' err=''
+      E17 attempt 2: exit=0 out='DUPLICATE E17\nACK E17' err=''
+
+[naive  ] S6 crash after commit on E17 (F-H)
+    expected {'counter_value': 3, 'flags': 1}
+    observed values across trials {'counter_value': [4], 'flags': [2]}; deliveries per run [4]
+    correct trials: 0/20   (14.0 s)
+    sample delivery log (trial 1):
+      E19 attempt 1: exit=0 out='ACK E19' err=''
+      E20 attempt 1: exit=0 out='ACK E20' err=''
+      E17 attempt 1: exit=137 out='' err=''
+      E17 attempt 2: exit=0 out='ACK E17' err=''
+
+[guarded] S7 two requests, crash on E22 (F-I)
+    expected {'processed_rows': 2, 'flags': 0}
+    observed values across trials {'processed_rows': [2], 'flags': [0]}; deliveries per run [3]
+    correct trials: 20/20   (10.4 s)
+    sample delivery log (trial 1):
+      E21 attempt 1: exit=0 out='ACK E21' err=''
+      E22 attempt 1: exit=137 out='' err=''
+      E22 attempt 2: exit=0 out='DUPLICATE E22\nACK E22' err=''
+
+[naive  ] S7 two requests, crash on E22 (F-I)
+    expected {'counter_value': 2, 'flags': 0}
+    observed values across trials {'counter_value': [3], 'flags': [1]}; deliveries per run [3]
+    correct trials: 0/20   (10.4 s)
+    sample delivery log (trial 1):
+      E21 attempt 1: exit=0 out='ACK E21' err=''
+      E22 attempt 1: exit=137 out='' err=''
+      E22 attempt 2: exit=0 out='ACK E22' err=''
+
+[guarded] concurrent duplicate delivery: each of E1-E3 sent to 2 workers at once (F-A)
+    expected {'processed_rows': 3, 'flags': 1}
+    observed processed_rows [3], flags [1]
+    correct trials: 20/20
+    sample outcomes (trial 1):
+      exit=0 out='DUPLICATE E1\nACK E1' err=''  |  exit=0 out='ACK E1' err=''
+      exit=0 out='ACK E2' err=''  |  exit=0 out='DUPLICATE E2\nACK E2' err=''
+      exit=0 out='DUPLICATE E3\nACK E3' err=''  |  exit=0 out='ACK E3' err=''
+
+wrote evidence/e1_results.json
+```
+
+</details>
+
+<details>
+<summary>schema.sql</summary>
+
+```sql
+-- Experiment E1 schema. Mirrors Section 6 of DESIGN.md (events, processed_events, flags)
+-- plus one extra table used only by the naive worker.
+
+DROP TABLE IF EXISTS flags, processed_events, naive_counts, naive_flags, events CASCADE;
+
+CREATE TABLE events (
+    event_id     TEXT PRIMARY KEY,
+    student_id   TEXT NOT NULL,
+    session_id   TEXT NOT NULL,
+    occurred_at  TIMESTAMPTZ NOT NULL,
+    event_type   TEXT NOT NULL CHECK (event_type IN ('question', 'full_solution_request')),
+    text         TEXT NOT NULL,
+    received_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Guarded worker: existence of a row means "analysis for this event is finished".
+CREATE TABLE processed_events (
+    event_id     TEXT PRIMARY KEY REFERENCES events(event_id),
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE flags (
+    flag_id          BIGSERIAL PRIMARY KEY,
+    student_id       TEXT NOT NULL,
+    session_id       TEXT NOT NULL,
+    rule_id          TEXT NOT NULL,
+    trigger_event_id TEXT NOT NULL REFERENCES events(event_id),
+    reason           TEXT NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (student_id, session_id, rule_id)
+);
+
+-- Naive worker: keeps a running per-student counter, incremented once per message.
+CREATE TABLE naive_counts (
+    student_id TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    n          INTEGER NOT NULL,
+    PRIMARY KEY (student_id, session_id)
+);
+
+CREATE TABLE naive_flags (
+    flag_id          BIGSERIAL PRIMARY KEY,
+    student_id       TEXT NOT NULL,
+    session_id       TEXT NOT NULL,
+    trigger_event_id TEXT NOT NULL
+);
+```
+
+</details>
+
+<details>
+<summary>worker.py</summary>
+
+```python
+"""Experiment E1 worker: processes ONE delivered message, then "acknowledges" it.
+
+Run as a separate OS process so it can be killed for real.
+
+    python worker.py <mode> <event_id>
+
+mode       guarded  -> the design in DESIGN.md Section 7 (PROCESS_MESSAGE)
+           naive    -> a plausible simpler design that counts messages
+event_id   the message body
+
+Acknowledgement is printed to stdout as the line "ACK <event_id>".
+If the process exits without printing it, the harness treats the message
+as unacknowledged and redelivers it, as a broker with manual acks would.
+
+Environment variables:
+    E1_DSN                 PostgreSQL connection string
+    E1_CRASH_AFTER_COMMIT  event_id; when processing this event the worker
+                           calls os._exit(137) right after COMMIT and before ACK
+    E1_CRASH_ONCE_FILE     path; the crash happens only if this file does not
+                           exist yet (so the redelivered attempt can finish)
+"""
+
+import os
+import sys
+
+import psycopg
+
+WINDOW_SECONDS = 600
+THRESHOLD = 3
+REASON = ("Review suggested. This is not a finding of misconduct. "
+          "Rule R1: 3 or more full-solution requests within 600 seconds.")
+
+
+def maybe_crash(event_id: str) -> None:
+    target = os.environ.get("E1_CRASH_AFTER_COMMIT")
+    marker = os.environ.get("E1_CRASH_ONCE_FILE")
+    if target != event_id:
+        return
+    if marker and os.path.exists(marker):
+        return
+    if marker:
+        with open(marker, "w") as f:
+            f.write("crashed\n")
+    sys.stdout.flush()
+    os._exit(137)  # hard exit: no cleanup, no ACK
+
+
+def process_guarded(conn: psycopg.Connection, event_id: str) -> None:
+    with conn.transaction():
+        cur = conn.execute(
+            "INSERT INTO processed_events(event_id) VALUES (%s) "
+            "ON CONFLICT (event_id) DO NOTHING", (event_id,))
+        if cur.rowcount == 0:
+            # Redelivery of finished work: write nothing.
+            raise _AlreadyDone()
+        e = conn.execute(
+            "SELECT student_id, session_id, occurred_at, event_type "
+            "FROM events WHERE event_id = %s", (event_id,)).fetchone()
+        student_id, session_id, occurred_at, event_type = e
+        if event_type == "full_solution_request":
+            (n,) = conn.execute(
+                "SELECT count(*) FROM events "
+                "WHERE student_id = %s AND session_id = %s "
+                "AND event_type = 'full_solution_request' "
+                "AND occurred_at BETWEEN %s - make_interval(secs => %s) AND %s",
+                (student_id, session_id, occurred_at, WINDOW_SECONDS, occurred_at),
+            ).fetchone()
+            if n >= THRESHOLD:
+                conn.execute(
+                    "INSERT INTO flags(student_id, session_id, rule_id, trigger_event_id, reason) "
+                    "VALUES (%s, %s, 'R1', %s, %s) "
+                    "ON CONFLICT (student_id, session_id, rule_id) DO NOTHING",
+                    (student_id, session_id, event_id, REASON))
+    # COMMIT happened when the transaction block exited.
+
+
+def process_naive(conn: psycopg.Connection, event_id: str) -> None:
+    with conn.transaction():
+        e = conn.execute(
+            "SELECT student_id, session_id, event_type FROM events WHERE event_id = %s",
+            (event_id,)).fetchone()
+        student_id, session_id, event_type = e
+        if event_type == "full_solution_request":
+            (n,) = conn.execute(
+                "INSERT INTO naive_counts(student_id, session_id, n) VALUES (%s, %s, 1) "
+                "ON CONFLICT (student_id, session_id) DO UPDATE SET n = naive_counts.n + 1 "
+                "RETURNING n", (student_id, session_id)).fetchone()
+            if n >= THRESHOLD:
+                conn.execute(
+                    "INSERT INTO naive_flags(student_id, session_id, trigger_event_id) "
+                    "VALUES (%s, %s, %s)", (student_id, session_id, event_id))
+
+
+class _AlreadyDone(Exception):
+    """Raised inside the transaction to roll it back on a redelivery."""
+
+
+def main() -> int:
+    mode, event_id = sys.argv[1], sys.argv[2]
+    with psycopg.connect(os.environ["E1_DSN"]) as conn:
+        try:
+            if mode == "guarded":
+                process_guarded(conn, event_id)
+            elif mode == "naive":
+                process_naive(conn, event_id)
+            else:
+                print(f"unknown mode {mode}", file=sys.stderr)
+                return 2
+        except _AlreadyDone:
+            print(f"DUPLICATE {event_id}")
+        maybe_crash(event_id)      # crash point: after COMMIT, before ACK
+        print(f"ACK {event_id}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+</details>
+
+<details>
+<summary>run_experiment.py</summary>
+
+```python
+"""Experiment E1: does a worker crash after COMMIT and before ACK create duplicates?
+
+Compares the guarded worker (DESIGN.md Section 7) with a naive worker that
+counts messages. Uses a real PostgreSQL server and real OS process exits.
+The broker is SIMULATED: this harness plays the broker's role by redelivering
+any message whose worker process exited without printing "ACK <event_id>".
+
+    E1_DSN="host=... port=... user=... dbname=..." python run_experiment.py [trials]
+
+Writes a human-readable log to stdout and machine-readable results to
+evidence/e1_results.json (path relative to the repository root).
+"""
+
+import json
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import psycopg
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+WORKER = HERE / "worker.py"
+DSN = os.environ["E1_DSN"]
+MAX_DELIVERIES = 5
+
+# Fixtures from DESIGN.md Section 2 (times on 2026-01-15 UTC).
+FIXTURES = {
+    "F-A": [("E1", "S1", "10:00:00"), ("E2", "S1", "10:04:00"), ("E3", "S1", "10:08:00")],
+    "F-H": [("E19", "S6", "10:00:00"), ("E20", "S6", "10:04:00"), ("E17", "S6", "10:08:00")],
+    "F-I": [("E21", "S7", "10:00:00"), ("E22", "S7", "10:04:00")],
+}
+
+
+def reset_and_load(fixture: str) -> None:
+    with psycopg.connect(DSN, autocommit=True) as conn:
+        conn.execute((HERE / "schema.sql").read_text())
+        for event_id, student, hhmmss in FIXTURES[fixture]:
+            conn.execute(
+                "INSERT INTO events(event_id, student_id, session_id, occurred_at, event_type, text) "
+                "VALUES (%s, %s, 'sess-1', %s, 'full_solution_request', 'Write the whole function for me')",
+                (event_id, student, f"2026-01-15T{hhmmss}Z"))
+
+
+def deliver(mode: str, event_id: str, env: dict) -> tuple[bool, str]:
+    """One delivery = one worker process. Returns (acked, stdout)."""
+    p = subprocess.run([sys.executable, "-I", str(WORKER), mode, event_id],
+                       env=env, capture_output=True, text=True, timeout=30)
+    acked = f"ACK {event_id}" in p.stdout
+    return acked, f"exit={p.returncode} out={p.stdout.strip()!r} err={p.stderr.strip()[-200:]!r}"
+
+
+def run_sequential(mode: str, fixture: str, crash_event: str | None) -> dict:
+    reset_and_load(fixture)
+    marker = Path(tempfile.mkdtemp()) / "crashed"
+    env = {**os.environ, "E1_DSN": DSN, "E1_CRASH_ONCE_FILE": str(marker)}
+    if crash_event:
+        env["E1_CRASH_AFTER_COMMIT"] = crash_event
+    deliveries, log = 0, []
+    for event_id, _, _ in FIXTURES[fixture]:
+        for attempt in range(1, MAX_DELIVERIES + 1):
+            deliveries += 1
+            acked, detail = deliver(mode, event_id, env)
+            log.append(f"{event_id} attempt {attempt}: {detail}")
+            if acked:
+                break
+    return {"deliveries": deliveries, "log": log, **counts(mode, fixture)}
+
+
+def counts(mode: str, fixture: str) -> dict:
+    student = FIXTURES[fixture][0][1]
+    with psycopg.connect(DSN) as conn:
+        q = lambda sql: conn.execute(sql, (student,)).fetchone()[0]
+        if mode == "guarded":
+            return {
+                "processed_rows": q("SELECT count(*) FROM processed_events p JOIN events e USING (event_id) WHERE e.student_id = %s"),
+                "flags": q("SELECT count(*) FROM flags WHERE student_id = %s"),
+            }
+        return {
+            "counter_value": q("SELECT coalesce(max(n), 0) FROM naive_counts WHERE student_id = %s"),
+            "flags": q("SELECT count(*) FROM naive_flags WHERE student_id = %s"),
+        }
+
+
+def run_concurrent_duplicates(fixture: str) -> dict:
+    """Deliver each message to TWO guarded workers started at the same moment."""
+    reset_and_load(fixture)
+    env = {**os.environ, "E1_DSN": DSN}
+    outcomes = []
+    for event_id, _, _ in FIXTURES[fixture]:
+        barrier = threading.Barrier(2)
+        results = [None, None]
+
+        def go(i):
+            barrier.wait()
+            results[i] = deliver("guarded", event_id, env)
+
+        threads = [threading.Thread(target=go, args=(i,)) for i in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        outcomes.append([r[1] for r in results])
+    return {"outcomes": outcomes, **counts("guarded", fixture)}
+
+
+SCENARIOS = [
+    # name, mode, fixture, crash_event, expected (what a correct system must show)
+    ("S1 control, no crash",              "guarded", "F-A", None,  {"processed_rows": 3, "flags": 1}),
+    ("S1 control, no crash",              "naive",   "F-A", None,  {"counter_value": 3, "flags": 1}),
+    ("S6 crash after commit on E17",      "guarded", "F-H", "E17", {"processed_rows": 3, "flags": 1}),
+    ("S6 crash after commit on E17",      "naive",   "F-H", "E17", {"counter_value": 3, "flags": 1}),
+    ("S7 two requests, crash on E22",     "guarded", "F-I", "E22", {"processed_rows": 2, "flags": 0}),
+    ("S7 two requests, crash on E22",     "naive",   "F-I", "E22", {"counter_value": 2, "flags": 0}),
+]
+
+
+def main() -> None:
+    trials = int(sys.argv[1]) if len(sys.argv) > 1 else 20
+    with psycopg.connect(DSN) as conn:
+        server_version = conn.execute("SHOW server_version").fetchone()[0]
+    started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    print(f"E1 run started {started}")
+    print(f"python {platform.python_version()}, psycopg {psycopg.__version__}, "
+          f"PostgreSQL {server_version}, {platform.system()} {platform.machine()}")
+    print(f"trials per scenario: {trials}; max deliveries per message: {MAX_DELIVERIES}\n")
+
+    report = {"started_utc": started, "postgresql": server_version,
+              "python": platform.python_version(), "trials": trials, "scenarios": []}
+
+    for name, mode, fixture, crash, expected in SCENARIOS:
+        t0 = time.perf_counter()
+        runs = [run_sequential(mode, fixture, crash) for _ in range(trials)]
+        elapsed = time.perf_counter() - t0
+        keys = list(expected)
+        observed = {k: sorted({r[k] for r in runs}) for k in keys}
+        correct = sum(all(r[k] == expected[k] for k in keys) for r in runs)
+        deliveries = sorted({r["deliveries"] for r in runs})
+        print(f"[{mode:7}] {name} ({fixture})")
+        print(f"    expected {expected}")
+        print(f"    observed values across trials {observed}; deliveries per run {deliveries}")
+        print(f"    correct trials: {correct}/{trials}   ({elapsed:.1f} s)")
+        print("    sample delivery log (trial 1):")
+        for line in runs[0]["log"]:
+            print(f"      {line}")
+        print()
+        report["scenarios"].append({"name": name, "mode": mode, "fixture": fixture,
+                                    "crash_after_commit": crash, "expected": expected,
+                                    "observed": observed, "deliveries_per_run": deliveries,
+                                    "correct_trials": correct, "trials": trials,
+                                    "sample_log": runs[0]["log"]})
+
+    conc = [run_concurrent_duplicates("F-A") for _ in range(trials)]
+    conc_correct = sum(r["processed_rows"] == 3 and r["flags"] == 1 for r in conc)
+    print("[guarded] concurrent duplicate delivery: each of E1-E3 sent to 2 workers at once (F-A)")
+    print("    expected {'processed_rows': 3, 'flags': 1}")
+    print(f"    observed processed_rows {sorted({r['processed_rows'] for r in conc})}, "
+          f"flags {sorted({r['flags'] for r in conc})}")
+    print(f"    correct trials: {conc_correct}/{trials}")
+    print("    sample outcomes (trial 1):")
+    for pair in conc[0]["outcomes"]:
+        print(f"      {pair[0]}  |  {pair[1]}")
+    report["concurrent"] = {"correct_trials": conc_correct, "trials": trials,
+                            "sample": conc[0]["outcomes"]}
+
+    out = Path.cwd() / "evidence" / "e1_results.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(report, indent=2))
+    print(f"\nwrote {out}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+</details>
+
+### Experiment E2: lost messages and the reconciliation sweep
+
+E2 uses E1's `schema.sql` and `worker.py`. Save `run_e2.py` in the same folder as those files and run:
+
+```bash
+E1_DSN="host=localhost port=55432 user=postgres password=e1 dbname=postgres" \
+  python run_e2.py 10 | tee evidence/e2_output.txt
+```
+
+<details>
+<summary>Full console log of the recorded E2 run (2026-11-22)</summary>
+
+```text
+E2 run 2026-11-23T03:39:01+00:00  PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)  psycopg 3.3.9  trials=10
+accepted events: 100; lost messages: 10 ['G003', 'G008', 'G012', 'G027', 'G033', 'G041', 'G056', 'G064', 'G079', 'G095']; delayed messages: 5 ['G002', 'G019', 'G047', 'G070', 'G088']
+expected for a correct system: 100 analyzed, 0 never analyzed, 5 flags (G-S1..G-S5), 0 duplicate records
+
+[no_sweep]
+    accepted             100
+    analyzed             90
+    never_analyzed       10
+    flags                3
+    flagged              ['G-S3', 'G-S4', 'G-S5']
+    resent               0
+    duplicates_ignored   0
+    correct trials: 0/10
+
+[sweep]
+    accepted             100
+    analyzed             100
+    never_analyzed       0
+    flags                5
+    flagged              ['G-S1', 'G-S2', 'G-S3', 'G-S4', 'G-S5']
+    resent               15
+    duplicates_ignored   5
+    found_by_sweep       ['G002', 'G003', 'G008', 'G012', 'G019', 'G027', 'G033', 'G041', 'G047', 'G056', 'G064', 'G070', 'G079', 'G088', 'G095']
+    correct trials: 10/10
+```
+
+</details>
+
+<details>
+<summary>run_e2.py</summary>
+
+```python
+"""Experiment E2: are lost events found and recovered by the reconciliation sweep?
+
+Uses the same tables and guarded worker logic as E1 (schema.sql, worker.py),
+with a real PostgreSQL server. The message queue is SIMULATED as a Python list
+so that chosen messages can be dropped (lost) or delayed on purpose.
+
+    E1_DSN="..." python run_e2.py [trials]
+
+Fixture F-G: 20 students x 5 events = 100 accepted events. Students G-S1 to G-S5
+each have 3 full-solution requests within 600 s plus 2 questions (5 flags
+expected). The other 15 students send only questions.
+
+Injected faults (same IDs every trial; delivery order shuffled per trial):
+  LOST    10 messages are never delivered, including the flag-triggering
+          (third) request of G-S1 and G-S2.
+  DELAYED 5 messages are held back and delivered only AFTER the sweep has run,
+          so the sweep re-sends them and each arrives twice.
+
+Modes:
+  no_sweep  queue only: whatever is lost stays lost
+  sweep     after the queue drains, RECONCILE finds accepted events with no
+            processed_events row and re-sends them; then delayed originals arrive
+"""
+
+import os
+import random
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import psycopg
+
+sys.path.insert(0, os.environ.get("E1_DIR", str(Path(__file__).resolve().parent)))
+from worker import process_guarded, _AlreadyDone  # noqa: E402
+
+DSN = os.environ["E1_DSN"]
+SCHEMA = Path(os.environ.get("E1_DIR", Path(__file__).resolve().parent)) / "schema.sql"
+BASE = datetime(2026, 1, 15, 10, 0, 0, tzinfo=timezone.utc)
+
+
+def fixture_fg():
+    events, n = [], 0
+    for s in range(1, 21):
+        student = f"G-S{s}"
+        for k in range(5):
+            n += 1
+            eid = f"G{n:03d}"
+            if s <= 5 and k < 3:
+                etype, t = "full_solution_request", BASE + timedelta(minutes=4 * k)
+            else:
+                etype, t = "question", BASE + timedelta(minutes=15 + k)
+            events.append((eid, student, t, etype))
+    return events
+
+
+EVENTS = fixture_fg()
+# third full-solution request of G-S1 is G003, of G-S2 is G008
+LOST = ["G003", "G008", "G012", "G027", "G033", "G041", "G056", "G064", "G079", "G095"]
+DELAYED = ["G002", "G019", "G047", "G070", "G088"]
+
+
+def reset_and_load(conn):
+    conn.execute(SCHEMA.read_text())
+    for eid, student, t, etype in EVENTS:
+        conn.execute(
+            "INSERT INTO events(event_id, student_id, session_id, occurred_at, event_type, text) "
+            "VALUES (%s, %s, 'sess-1', %s, %s, 'fixture text')", (eid, student, t, etype))
+
+
+def deliver(conn, eid, stats):
+    try:
+        process_guarded(conn, eid)
+        stats["processed"] += 1
+    except _AlreadyDone:
+        stats["duplicates_ignored"] += 1
+
+
+def reconcile(conn):
+    """RECONCILE: accepted events that have no processed_events row."""
+    rows = conn.execute(
+        "SELECT e.event_id FROM events e LEFT JOIN processed_events p USING (event_id) "
+        "WHERE p.event_id IS NULL ORDER BY e.event_id").fetchall()
+    return [r[0] for r in rows]
+
+
+def run(mode, seed):
+    rng = random.Random(seed)
+    stats = {"processed": 0, "duplicates_ignored": 0, "resent": 0}
+    with psycopg.connect(DSN, autocommit=True) as conn:
+        reset_and_load(conn)
+        queue = [e[0] for e in EVENTS if e[0] not in LOST and e[0] not in DELAYED]
+        rng.shuffle(queue)
+        for eid in queue:
+            deliver(conn, eid, stats)
+        if mode == "sweep":
+            missing = reconcile(conn)
+            stats["resent"] = len(missing)
+            stats["found_by_sweep"] = missing
+            for eid in missing:
+                deliver(conn, eid, stats)
+        late = DELAYED[:]
+        rng.shuffle(late)
+        for eid in late:                      # delayed originals finally arrive
+            deliver(conn, eid, stats)
+        q = lambda sql: conn.execute(sql).fetchone()[0]
+        stats["accepted"] = q("SELECT count(*) FROM events")
+        stats["analyzed"] = q("SELECT count(*) FROM processed_events")
+        stats["never_analyzed"] = q("SELECT count(*) FROM events e LEFT JOIN processed_events p "
+                                    "USING (event_id) WHERE p.event_id IS NULL")
+        stats["flags"] = q("SELECT count(*) FROM flags")
+        stats["flagged"] = sorted(r[0] for r in conn.execute("SELECT student_id FROM flags").fetchall())
+    return stats
+
+
+def main():
+    trials = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+    with psycopg.connect(DSN) as c:
+        ver = c.execute("SHOW server_version").fetchone()[0]
+    print(f"E2 run {datetime.now(timezone.utc).isoformat(timespec='seconds')}  "
+          f"PostgreSQL {ver}  psycopg {psycopg.__version__}  trials={trials}")
+    print(f"accepted events: {len(EVENTS)}; lost messages: {len(LOST)} {LOST}; "
+          f"delayed messages: {len(DELAYED)} {DELAYED}")
+    print("expected for a correct system: 100 analyzed, 0 never analyzed, 5 flags "
+          "(G-S1..G-S5), 0 duplicate records\n")
+    for mode in ["no_sweep", "sweep"]:
+        results = [run(mode, seed) for seed in range(trials)]
+        def vals(k): return sorted({str(r[k]) for r in results})
+        correct = sum(r["analyzed"] == 100 and r["never_analyzed"] == 0 and r["flags"] == 5
+                      for r in results)
+        print(f"[{mode}]")
+        for k in ["accepted", "analyzed", "never_analyzed", "flags", "flagged",
+                  "resent", "duplicates_ignored"]:
+            print(f"    {k:20} {', '.join(vals(k))}")
+        if mode == "sweep":
+            print(f"    {'found_by_sweep':20} {results[0]['found_by_sweep']}")
+        print(f"    correct trials: {correct}/{trials}\n")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+</details>
