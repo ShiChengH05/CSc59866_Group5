@@ -1,6 +1,6 @@
 # Kubernetes-Grade Comparative Autoscaler Simulation
 
-[![Python Simulation CI](https://github.com/ShiChengH05/CSc59866_Group5/actions/workflows/ci.yml/badge.svg)](https://github.com/ShiChengH05/CSc59866_Group5/actions/workflows/ci.yml)
+[![Python Simulation CI](https://github.com/ShiChengH05/CSc59866_Group5/actions/workflows/ci-Huang.yml/badge.svg)](https://github.com/ShiChengH05/CSc59866_Group5/actions/workflows/ci-Huang.yml)
 
 ## Overview
 This project executes, validates, and documents a Kubernetes-grade comparative autoscaler simulation using real Alibaba trace data (`MSResource_0.csv`). It benchmarks three scaling strategies across 30-second operational cycles:
