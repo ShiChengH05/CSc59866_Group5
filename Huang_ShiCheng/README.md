@@ -11,10 +11,11 @@ This project executes, validates, and documents a Kubernetes-grade comparative a
 ---
 
 ## Setup & Execution Steps
-1. Open [Google Colab](https://colab.research.google.com/).
-2. Upload `autoscaler_simulation.ipynb` from the `Huang_ShiCheng` directory.
-3. Upload `MSResource_0.csv` to `data/MSResource/` when prompted in the first cell.
-4. Select **Runtime > Run all** to execute the simulation and generate the comparative metrics report.
+1. Download the required dataset (`MSResource_0.csv`) from this public Google Drive link: [https://drive.google.com/file/d/1HCEoGIfoUEIhCztWZRJ1oVlz5YE3PJyG/view?usp=drive_link] using your cuny/ccny email. 
+2. Open [Google Colab](https://colab.research.google.com/).
+3. Upload `autoscaler_simulation.ipynb` from the `Huang_ShiCheng` directory.
+4. When prompted by the first cell, upload the downloaded `MSResource_0.csv` file.
+5. Select **Runtime > Run all** to execute the simulation and generate the comparative metrics report.
 
 ---
 
