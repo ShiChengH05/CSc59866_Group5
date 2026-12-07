@@ -1,0 +1,68 @@
+name: Lost-event pipeline CI
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - "Zhao_Jason/**"
+      - ".github/workflows/lost-events-ci.yml"
+  pull_request:
+    paths:
+      - "Zhao_Jason/**"
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      rabbitmq:
+        image: rabbitmq:3.13
+        ports: [ "5672:5672" ]
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s --health-timeout 10s --health-retries 12
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      RABBITMQ_URL: amqp://guest:guest@localhost:5672/%2F
+      EVIDENCE_DIR: ${{ github.workspace }}/ci-evidence
+      LOG_DIR: ${{ github.workspace }}/ci-evidence/logs
+      PYTHONWARNINGS: ignore
+
+    defaults:
+      run:
+        working-directory: ./Zhao_Jason/prototype
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests (T1, T2, T3, T10 and the queue-only baseline)
+        run: python -m pytest -v -p no:cacheprovider tests
+
+      - name: Upload test evidence and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-evidence
+          path: ci-evidence
