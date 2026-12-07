@@ -23,7 +23,7 @@ Orchestrating Generative AI-based Agents for Personalized and Scalable Computing
 
 ## Progress note
 
-The minimal path now runs end to end on real PostgreSQL and RabbitMQ ([Section 9](#9-implementation-and-feasibility), [README.md](README.md)). In the selected adverse test, 10 of 100 messages were lost: the queue-only baseline left 10 events unanalyzed and 2 flags missed, while the reconciler recovered all 10 in 34–37 seconds with no duplicates ([Section 10](#10-testing-and-verification)). The normal test and the retry test passed, and with analysis stopped, intake still answered 300 of 300 requests (95th percentile 35.9 ms). Testing showed the flag can be triggered by an earlier request, and that the two-sided rule already prevents most missed flags; Sections 6–8 now match the code. No new feedback was received this week; earlier items are updated in the [feedback record](#feedback-received-and-incorporated). Unresolved: crash test T5 and the CI run's evidence review. Next: T5 on real RabbitMQ.
+The minimal path now runs end to end on real PostgreSQL and RabbitMQ ([Section 9](#9-implementation-and-feasibility), [README.md](README.md)). In the selected adverse test, 10 of 100 messages were lost: the queue-only baseline left 10 events unanalyzed and 2 flags missed, while the reconciler recovered all 10 in 34–37 seconds with no duplicates ([Section 10](#10-testing-and-verification)). The normal test and the retry test passed, and with analysis stopped, intake still answered 300 of 300 requests (95th percentile 35.9 ms). Testing showed the flag can be triggered by an earlier request, and that the two-sided rule already prevents most missed flags; Sections 6–8 now match the code. No new feedback was received this week; earlier items are updated in the [feedback record](#feedback-received-and-incorporated). The GitHub Actions check passed 7 of 7 tests. Unresolved: crash test T5. Next: T5 on real RabbitMQ.
 
 ## Contents
 
@@ -885,7 +885,7 @@ Every trial gave the same counts regardless of delivery order. The full log and 
 
 The CI workflow [`lost-events-ci.yml`](../.github/workflows/lost-events-ci.yml) runs on every push that changes `Zhao_Jason/`. It starts PostgreSQL 16 and RabbitMQ 3.13 as service containers, installs `requirements.txt`, runs all 7 tests with `pytest`, and uploads the evidence files and logs as the artifact `ci-evidence`.
 
-**Recorded check:** The same test command was run locally on 12/07/2026 with the design settings (sweep every 10 s, threshold 30 s): **7 passed in 118.5 s** ([test_run_local.txt](evidence/test_run_local.txt)). The GitHub Actions run for the commit that adds this prototype is recorded in [Section 10](#10-testing-and-verification) under **CI result**.
+**Recorded check:** The same test command was run locally on 12/07/2026 with the design settings (sweep every 10 s, threshold 30 s): **7 passed in 118.5 s** ([test_run_local.txt](evidence/test_run_local.txt)). The same 7 tests then **passed on GitHub Actions** ([run #1](https://github.com/ShiChengH05/CSc59866_Group5/actions/runs/47906984296), commit `65c237f`, 117.94 s); details are in [Section 10](#10-testing-and-verification) under **CI result**.
 
 ## 10 Testing and verification
 
@@ -992,7 +992,7 @@ T3, retry after a lost reply, also passed: the first send returned 202, five ide
 
 **Recovery time as a measurement (Q5):** the T10 run gives 10 measured recovery times between 33.9 s and 37.0 s, under the 60 s target. They match the design estimate (30 s threshold plus up to 10 s until the next sweep). It is one run with one setting; the 30 s threshold itself is still unconfirmed.
 
-**CI result:** Pending. The workflow [`lost-events-ci.yml`](../.github/workflows/lost-events-ci.yml) runs when the prototype commit is pushed. The run link, commit, pass/fail count, and duration will be recorded here, and its evidence files are kept as the run's `ci-evidence` artifact. Until then, the recorded check is the local run above.
+**CI result:** **Passed** on GitHub Actions, 12/07/2026: [Lost-event pipeline CI, run #1](https://github.com/ShiChengH05/CSc59866_Group5/actions/runs/47906984296), commit `65c237f`, triggered by the push to `main`. All **7 tests passed in 117.94 s** (job time 2 min 36 s) on `ubuntu-latest` with Python 3.12.16, PostgreSQL 16 and RabbitMQ 3.13 service containers. The run's evidence files and logs are kept as its `ci-evidence` artifact (10.4 KB). The only annotation was a GitHub warning that the checkout, setup-python, and upload-artifact actions target the deprecated Node.js 20; it does not affect the tests. This is a second, independent run of the same tests on a different machine, with the same result.
 
 **Limits and next test:** T5 (crash after commit, before acknowledgement, on real RabbitMQ), T4 (worker outage with dashboard checks), T6 (100-event reconciliation with repeated stops), and two-worker runs are still to do. Measuring the queue's drain time properly needs a worker that reports when it is ready, instead of a fixed wait. The next test is T5, because it checks the last assumption about real RabbitMQ (A6): that an unacknowledged message is delivered again after a worker crash.
 
@@ -1089,7 +1089,6 @@ To return to a clean state for a test (this deletes all data), run `python -c "i
 - **Crash redelivery on real RabbitMQ (T5)** is not yet run. T10 confirmed lost-message recovery on real RabbitMQ, but not that an unacknowledged message comes back after a crash.
 - **Approach A versus B on Q3** has only one side measured: intake stayed fast with the worker stopped, but baseline A is not built.
 - **The 30 s sweep threshold** works at light load (normal delay 0.63 s) but is untested under heavier load (T7).
-- **CI evidence** is pending until the prototype commit is pushed and the GitHub Actions run is recorded in Section 10.
 - **Docker deployment** is blocked locally (no Docker daemon); the services ran as processes, and the Compose file is not written.
  
 ### Revision history
