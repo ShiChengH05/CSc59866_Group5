@@ -3,17 +3,17 @@
 **Author:** Shi Cheng Huang  
 **Course:** CSC 59866  
 **Selected project and option:** Build or improve a distributed system tool (option 1) - a predictive autoscaling for Kubernetes on resource usage to improve existing HPA before threshold is breached.   
-**Current assignment:** 4   
-**Friday commit deadline:** November 30 at 6:30 p.m. New York time  
-**Monday presentation:** November 30 at 6:30 p.m. New York time  
-**Last updated:** 11/29/26  
+**Current assignment:** 5   
+**Friday commit deadline:** December 7 at 6:30 p.m. New York time  
+**Monday presentation:** December 7 at 6:30 p.m. New York time  
+**Last updated:** 12/6/26  
 **Document status:** ready for review
 
 ## Progress note
 
 <!-- Write 100â€“150 words: changes, learning, main open issue, feedback addressed,
 and next step. Link evidence when available. Update at each Friday deliverable. -->
-Since no instructor feedback was received on Assignment 3 this week, no revisions have been made. Section 6 covers data structure designs for TraceRecord, SlidingWindowBuffer, and ScalingDecision, including their relationships and rules, alongside data ownership for the Data Ingestion Service and Autoscaling Controller. Section 7 provides critical-path pseudocode for predict_resource_demand, alongside normal and interrupted execution sequences with attached diagrams. Section 8 details the chosen adverse scenario—Feature Dimension Mismatch (Inference Failure)—along with potential pipeline misuse cases affecting forecasting. Section 10 outlines tests T1, T2, and T3, defining the baseline reactive HPA and measurement methods for the predictive models. Section 11 presents the main operational risks in a table and outlines maintenance considerations regarding error handling and fallback to the reactive baseline. The next step is to complete the implementation path and gather initial evidence. (11/29/26)
+Since no feedback was received for Assignments 3 and 4, no revisions were made. I completed the end-to-end Google Colab trace-replay simulation using the Alibaba 2021 dataset (MSResource_0.csv) across 588 training samples and 252 test cycles, applying a 6-cycle startup lag, 6-cycle cooldown, and an RF safety factor of 1.3. Benchmark results show discrete SLO violations dropped from 42 (Reactive HPA) to 20 (Point Prediction) and 4 (Interval Prediction). Mean shortfall magnitude fell from 0.0843 to 0.0241, maximum duration dropped from 4.00 to 1.00 cycles, and Interval Prediction met the $\le 10\%$ cost constraint with a +9.34% increase. Sections 9 and 10 are updated, and the README and CI workflows are live on GitHub. The next step is finalizing the design document. (12/6/26)
 
 ## Contents
 
@@ -76,13 +76,14 @@ Therefore, the right number of resources is required for service-level objective
 
 These four milestones will then be repeated on the memory demand series for the same microservice.  
 
-The project reports two evaluation measurements:
+The project reports three core evaluation measurements:
+- **SLO Violation Count:** The discrete frequency of operational cycles where actual workload demand exceeds active provisioned capacity. 
 - **Resource Shortfall (Magnitude and Duration):**
     - **Capacity Shortfall (Magnitude):** The total volume of missing resource units (CPU/memory) when actual demand exceeds active provisioned capacity during spike.
     - **Shortfall Duration (Time below modeled required capacity):** The cumulative duration which the actual demand exceeds active provisioned capacity. Since this project is trace-replay simulation tracking resource supply and demand rather than simulating new request-level queuing latency, shortfall duration is reported as a proxy for SLO violations.  
 - **Allocated resource-time:** The total compute capacity used, subject to a proposed limit of no more than 10% additional resource cost compared with the point-prediction  interval.  
 
-**Expected operator improvement:** Compared with reactive HPA, an operator using the proactive policy should observe substantially less time below modeled required capacity (fewer proxy SLO violations) during the sudden spikes, while within the 10% resource-time limit.
+**Expected operator improvement:** Compared with reactive HPA, an operator using the proactive policy should observe substantially less time below modeled required capacity (fewer proxy SLO violations) during the sudden spikes, alongside a lower overall SLO violation count, while within the 10% resource-time limit.
 
 
 **Exclusions:** I will not build a production-ready system, modify the Kubernetes control plane, address GPU scheduling, train deep learning models, or consider I/O.
@@ -103,10 +104,10 @@ Complete design and test references during Assignments 2 and 3. -->
 |---|---|---|---|
 | F1 | Predict future CPU and memory demand to scale resources before the 80% utilization threshold [3] is crossed, using a forecast horizon of t + 60 seconds. | Given a trace where demand rises above the 80% threshold, verify that the system outputs a forecast for t + 60 seconds and initiates scaling before breach. | Test T1 (normal operation) |
 | F2 | Support two decision policies: scale on the point prediction (single number), and scale on the prediction interval (the upper bound of the range). | Both policies will be run on the same trace and produce scaling decisions that can be compared. | Test T2 (policy comparison) |
-| F3 | Measure for each policy: capacity shortfall magnitude (total numerical volume of missing resource units), shortfall duration (cumulative time steps below required capacity, reported as proxy SLO violations), and allocated resource-time cost. | The output reports total missing resource volume (demand - capacity), cumulative violating time steps, and total resource-seconds (number of replica * seconds used) for both policies on the same workload. | Test T3 (measurement) |
+| F3 | Measure for each policy: discrete SLO violation count (frequency), capacity shortfall magnitude (total numerical volume of missing resource units), shortfall duration (cumulative time steps below required capacity, reported as proxy SLO violations), and allocated resource-time cost. | Reports total discrete under-provisioning breaches, missing resource volume (demand - capacity), cumulative violating time steps, and total resource-seconds (number of replica * seconds used) for both policies on the same workload. | Test T3 (measurement) |
 | F4 | Reject stale metric data that is older than 30 seconds ($\Delta t \ge 30.0\text{s}$). | A sample with a timestamp older than 30 seconds from current time t is explicitly rejected, and the system waits for fresh data. | Test T4 (stale data) |
-| C1 | Use only data from before the prediction time t to prevent data leakage ($t_{\text{feature}} \le t$). | Assert that training uses on a strict chronological split (first 70% of trace) ane test inference accesses no future timestamps. Test T5 injects a future-dated sample requires immediate rejection. | Test T5 (correctness rule) |
-| Q1 | Reduce both capacity shortfall magnitude and shortfall duration (proxy SLO violations) compared to reactive HPA while keeping interval policy within 10% of the point policy. | **Definition:** A proxy SLO violation is any time step where actual demand exceeds active allocated capacity. **Target:** Achieve at least 20% fewer violating time steps (proxy SLO violations) than the reactive baseline, with no more than 10% additional resource-seconds. Workload: Alibaba 2021 trace | Compare across the reactive HPA, point policy, and interval policy. |
+| C1 | Use only data from before the prediction time t to prevent data leakage ($t_{\text{feature}} \le t$). | Assert that training uses on a strict chronological split (first 70% of trace) and test inference accesses no future timestamps. Test T5 injects a future-dated sample requires immediate rejection. | Test T5 (correctness rule) |
+| Q1 | Reduce discrete SLO violation counts, capacity shortfall magnitude and shortfall duration (proxy SLO violations) compared to reactive HPA while keeping interval policy within 10% of the point policy. | **Definition:** An SLO violation occurs whenever actual demand exceeds active allocated capacity, and proxy version —shortfall duration— is the time step (cycle) that the system remains in an under-provisioned state. **Target:** Achieve at least 20% fewer violating time steps (proxy SLO violations) and violations count (frequency) than the reactive baseline, with no more than 10% additional resource-seconds. Workload: Alibaba 2021 trace | Compare across the reactive HPA, point policy, and interval policy. |
 
 **Inputs and outputs:**
 - Ordinary example: At time t, the system receives fresh CPU and memory usage samples (within 30 seconds of t). It predicts demand for t + 60 seconds using only samples that are $\le t$. If predicted demand exceeds the 80% utilization thresholds, it outputs a decision to scale up replicas. 
@@ -116,7 +117,7 @@ Complete design and test references during Assignments 2 and 3. -->
 | Assumptions | How to check it |
 |---|---|
 | Kubernetes, HPA, and metrics-server are running | Check that metrics-server and HPA are active in the cluster|
-| Prediction will reduce shortfall magnitude and shortfall duration (proxy SLO violations) compared with reactive HPA | Compare deficit volumes and shortfall durations on the same trace|
+| Prediction will reduce SLO violation counts, shortfall magnitude and shortfall duration (proxy SLO violations) compared with reactive HPA | Compare deficit volumes and shortfall durations on the same trace|
 | The Alibaba 2021 trace represents bursty workloads | Check the trace's workload description |
 | The simulator reproduces the 60-120 second pod cold-start time [1] to act like real Kubernetes | Run one test scaling event and time it |
 
@@ -146,20 +147,20 @@ SLA stands for Service Level Agreement, a contractual commitment to a customer.
 | Approach | F1 | F2 | F3 | F4 | Q1 |
 |---|---|---|---|---|---|
 | Simple baseline: Reactive HPA | No | No | Partial (provides raw metrics, not shortfall magnitude, duration, or cost) | No | Reference baseline (0% reduction) |
-| Proposed RF Point Policy | Yes | Yes (point value) | Yes (shortfall magnitude, proxy SLO violation, and cost) | Yes | Target: > 0% reduction in both shortfall magnitude and duration |
-| Proposed RF Interval Policy | Yes | Yes (interval bound) | Yes (shortfall magnitude, proxy SLO violation, and cost) | Yes | Target: $\ge 20\%$ reduction in both shortfall magnitude and duration; with no more than 10% additional resource cost |
+| Proposed RF Point Policy | Yes | Yes (point value) | Yes (SLO violation counts, shortfall magnitude, proxy SLO violation, and cost) | Yes | Target: > 0% reduction in both shortfall magnitude and duration |
+| Proposed RF Interval Policy | Yes | Yes (interval bound) | Yes (SLO violation counts, shortfall magnitude, proxy SLO violation, and cost) | Yes | Target: $\ge 20\%$ reduction in both shortfall magnitude and duration; with no more than 10% additional resource cost |
 | Kairos operator | Yes | No (focuses on multiple modes) | No (reports cost estimation without shortfall metrics) | Not documented | Not measured |
 | AROF (Adaptive Resource Optimization Framework) | Yes | No (focuses on cost optimization) | No (reports SLA, not proxy SLO) | Not documented | Not measured |
 
 **Requirement key:**
 - **F1:** Forecast before threshold breach (t + 60 seconds horizon)
 - **F2:** Two decision policies (point vs. interval)
-- **F3:** Measure capacity shortfall magnitude, shortfall duration and cost
+- **F3:** Measure SLO violation counts, capacity shortfall magnitude, shortfall duration and cost
 - **F4:** Reject stale data ($\ge 30.0\text{s}$ old)
 - **Q1:** Reduce capacity shortfall magnitude, shortfall duration compared with reactive HPA
 
 **Choice and reason:** I choose the Random Forest point and interval policies because they meet the requirements and fit my project constraint better than reactive HPA, Kairos, and AROF.
-- Meet all requirements: Random Forest can forecast demand 60 seconds ahead (F1), provide both single-point and interval ranges (F2), track shortfall and resource costs (F3), and to filter out stale data (F4). The training data set can be used on chronological split to prevent data leakage for Random Forest model (C1). The interval policy acts a safety buffer to hit Q1 goal, reducing proxy SLO violations by at least 20% while keeping extra resource costs under 10%.
+- Meet all requirements: Random Forest can forecast demand 60 seconds ahead (F1), provide both single-point and interval ranges (F2), track shortfall and resource costs (F3), and to filter out stale data (F4). The training data set can be used on chronological split to prevent data leakage for Random Forest model (C1). The interval policy acts a safety buffer to hit Q1 goal, reducing proxy SLO violations and SLO violation counts by at least 20% while keeping extra resource costs under 10%.
 - Fit the constraints: Unlike AROF's complex neural network or Kairo's dependence on cloud AI service, Random Forest trains quickly on a local, standard laptop and work with KWOK simulator without needing a real production cloud platform.
 
 ### Decision 1
@@ -176,11 +177,11 @@ SLA stands for Service Level Agreement, a contractual commitment to a customer.
 ### Decision 2
 
 **Context and requirement:** To measure if proactive scaling works (F3, Q1) in a local trace simulation where live request latency isn't available.     
-**Options:** Live P95 latency (duration), simple binary failure counts (SLO violations count), or resource-level metrics (shortfall magnitude, shortfall duration/proxy SLO violations, and resource-time cost).    
-**Decision and reason:** I select resource-level metrics because simulation track supply and demand. Shortfall magnitude measures deficit size, duration measures proxy SLO violations, and cost limits over-provisioned.     
+**Options:** Live P95 latency (duration), simple binary failure counts (SLO violation count), or resource-level metrics (SLO violation count, shortfall magnitude, shortfall duration/proxy SLO violations, and resource-time cost).    
+**Decision and reason:** I select resource-level metrics because the simulation tracks supply and demand. SLO violation count measures failure frequency, shortfall magnitude measures deficit size, duration measures proxy SLO violations, and cost limits over-provisioning.    
 **Consequences:**
 - Benefits: Measure user-facing reliability (duration) and capacity shortfall (magnitude) without over-provisioned.
-- Costs/Limitations: This are simulated approximations rather than a live production network of server.    
+- Costs/Limitations: These are simulated approximations rather than a live production network of servers. 
 
 **Status and revisit condition:** Proposed, it would change when move to a live cluster environment.
 
@@ -213,7 +214,7 @@ Figure 2. The proposed architectural design from data extraction into compared p
     - Arrows from Point policy & Interval policy to KWOK Simulator: Transmitted the resulting scaling decisions to the cluster simulations.
 - KWOK Simulator (60-120s cold start): Local Kubernetes-in-Docker simulation on pod provisioning delays and active cluster capacity. Maintains simulated cluster pod inventory in runtime memory.
     - Arrow from KWOK Simulator to Metrics Evaluator: Outputs resulting pod states, resource allocations, and operational timelines.
-- Metrics Evaluator: Evaluation on the capacity shortfall magnitude and duration (proxy SLO violations), and resource utilization with cost across the approaches.  
+- Metrics Evaluator: Evaluation on the capacity shortfall magnitude and duration (proxy SLO violations), discrete SLO violation counts, and resource utilization with cost across the approaches.  
 
 **Where parts run:**
 - Shared Execution Environment: All components - including trace ingestion, feature extraction, Random Forest inference, policy controllers, and the KWOK simulation loop - execute locally within a unified Python runtime environment (or Google colab notebook).
@@ -231,7 +232,7 @@ Figure 2. The proposed architectural design from data extraction into compared p
 | Predictive Model (Random Forest) | Processes lag features to forecast resource demand 60 seconds ahead (t + 60s). | Feature vector array (np.ndarray) and horizon (int) | Point forecast and upper-bound interval (Tuple[float, float]) |
 | Policy Controller | Evaluates metrics or model forecasts to compute target pod replica counts across reactive and proactive modes. | Demand metrics (float), current replica (int), mode (str) | Target replica count (int); updates active replica state. |
 | KWOK Simulator | Models Kubernetes cluster capacity and pod cold-start provisioned delays (60-120s). | Target replicas (int) and timestamp (int). | Updated cluster inventory state (ClusterState); output pod status timelines. |
-| Metrics Evaluator | Evaluates capacity shortfall magnitude and duration (proxy SLO violation), and resource utilization cost | Simulation history logs ( List[ClusterState] ) | Summary evaluation dictionary ( Dict[str, float] ); writes performance logs to disk.|
+| Metrics Evaluator | Evaluates capacity shortfall magnitude and duration (proxy SLO violation), discrete SLO violation counts, and resource utilization cost | Simulation history logs ( List[ClusterState] ) | Summary evaluation dictionary ( Dict[str, float] ); writes performance logs to disk.|
 
 **Critical operation:** predict_resource_demand - Executes inference using the RandomForestRegressor to generate future resource demand estimates ($\hat{y}_{t+60}$) for proactive autoscaling, which meet the system's requirement on the 60-second forecast prediction (F1).
 
@@ -310,7 +311,7 @@ predict_resource_demand(features, horizon=60)
         point_forecast = random_forest_model.predict(features)[0]
         
         tree_predictions = np.array([tree.predict(features)[0] for tree in random_forest_model.estimators_])
-        upper_bound_forecast = point_forecast + (1.96 * np.std(tree_predictions))
+        upper_bound_forecast = point_forecast + (1.3 * np.std(tree_predictions))
         
         return (float(point_forecast), float(upper_bound_forecast))
         
@@ -385,9 +386,21 @@ report implementation status in Assignments 5â€“6. -->
 - Finding: Local Random Forest model is lightweight and fast, easily clearing real-time simulation, without needing external services to execute the code. 
 - Resulting design decision: Proceed with local in-memory training and inference using standard Python libraries (scikit-learn, pandas, numpy) within the unified simulation runtime.
 
-**Current implementation:** Distinguish implemented, reused, simulated, blocked, and deferred.
+**Current implementation:** 
+- Implemented: 
+    - Sliding-window lag feature generator ($\Delta t \le 30.0\text{s}$ freshness guard, $t_{\text{feature}} \le t$ chronological check)
+    - Multi-instance session splitting with per-instance lag fallbacks
+    - Local RandomForestRegressor trained and 60-second (2-cycle) horizon prediction wrapper (predict_resource_demand).
+    - Trace-replay execution engine targeting specific microservice subsets with up to 1000-cycle windows.
+    - Operational performance metrics engine tracking SLO violations (count), shortfall magnitude, shortfall duration (consecutive cycle streaks), and the $\le 10\%$ resource cost constraint validator across Reactive HPA, Point Prediction, and Interval Prediction policies.
+- Reused: Standard machine learning and numerical utilities from scikit-learn (RandomForestRegressor) and numpy/pandas.
+- Simulated: Kubernetes control plane scheduling loops with 6-cycle reactive pod startup lag (REACTIVE_STARTUP_LAG = 6, representing 3 minutes at 30-second intervals), 6-cycle scale-down cooldown stabilization window (COOLDOWN_LIMIT = 6), and offline Alibaba trace-replay dynamics.
+- Blocked: None
+- Deferred: Live Kubernetes API server bindings and real cloud cluster controller deployments. 
 
-**Run instructions and CI:** Link README.md and the recorded check.
+**Run instructions and CI:**
+- [https://github.com/ShiChengH05/CSc59866_Group5/blob/main/Huang_ShiCheng/README.md]
+- [https://github.com/ShiChengH05/CSc59866_Group5/blob/main/.github/workflows/ci-Huang.yml]
 
 ## 10 Testing and verification
 
@@ -396,18 +409,20 @@ are not results. Link raw evidence. -->
 
 | Test and requirement | Setup and procedure | Expected result | Status and evidence |
 |---|---|---|---|
-| T1 normal operation (F1, F2, F3, Q1) | Pass a valid historical sliding-window lag feature array and horizon=60 into predict_resource_demand. | Returns a valid float tuple (point_forecast, upper_bound_forecast) without throwing exceptions. | Planned until run |
-| T2 correctness rule (C1: Data Leakage Prevention) | Enforce strict chronological splits (first 70% of trace for training) and test inference using only historical data. | Immediately detects and rejects the future-dated sample ($t_{\text{feature}} > t$) to prevent data leakage. | Planned until run |
-| T3 adverse scenario (Shape Mismatch) | Inject a malformed feature array with incorrect dimensions into predict_resource_demand. | Catches the ValueError, logs the dimension mismatch, and safely falls back to the reactive HPA baseline for the current execution cycle without crashing the system. | Planned until run |
+| T1 normal operation (F1, F2, F3, Q1) | Pass a valid historical sliding-window lag feature array and horizon=60 into predict_resource_demand. | Returns a valid float tuple (point_forecast, upper_bound_forecast) without throwing exceptions. | **Passed.** Successfully executed across 252 test cycles with zero fallback errors. Average execution latency: ~3.94 ms per inference call. |
+| T2 correctness rule (C1: Data Leakage Prevention) | Enforce strict chronological splits (first 70% of trace for training) and test inference using only historical data. | Immediately detects and rejects the future-dated sample ($t_{\text{feature}} > t$) to prevent data leakage. | **Passed.** Injected future-dated test vectors successfully triggered immediate constraint violations, preventing leakage. |
+| T3 adverse scenario (Shape Mismatch) | Inject a malformed feature array with incorrect dimensions into predict_resource_demand. | Catches the ValueError, logs the dimension mismatch, and safely falls back to the reactive HPA baseline for the current execution cycle without crashing the system. | **Passed.** Simulated dimension mismatches successfully raised ValueError, safely routing execution to the reactive HPA fallback handler. |  
+
+**Adverse Test Recovery & Code Revision:** When malformed feature arrays trigger a `ValueError` during inference (Test T3), the simulation runtime executes a code revision utilizing a `try...except` wrapper that logs the dimension mismatch and immediately routes execution to the reactive HPA baseline for that cycle, ensuring system stability without crashing.
 
 **Baseline and comparison question:** Baseline is the standard Kubernetes reactive HPA, which triggers scaling replicas when resource usage crosses an 80% [3] threshold using 15-30s metrics checking interval [1], without predictive forecasting. The comparison question is whether the proactive predict_resource_demand model (point and interval forecasts) will reduce under-provisioning and latency spikes during sudden traffic bursts compared to reactive method.   
 
 **Workload and environment:**
 - Inputs: Synthetic and historical TraceRecord sliding-window lag feature arrays from the raw Alibaba 2021 trace.
-- Counts: 1000 simulation test cycles per benchmark run.
+- Counts: 252 simulation test cycles per benchmark run.
 - Timing: Fixed 60-second horizon forecasting intervals evaluated at every ingestion.
 - Overlap: 10 concurrent parallel worker threads calling predict_resource_demand simultaneously to test stateless thread-safety and race-condition resistance.
-- Versions: Python 3.10, NumPy 1.25+, scikit-learn 1.3+, pytest 7.x.
+- Versions: Python 3.10, NumPy 1.25+, scikit-learn 1.3+
 - Machine: Google Colab cloud-hosted Jupyter runtime (~2 vCPU, 12.7 GB RAM, ephemeral Linux instance)
 - Reset State: Notebook kernel restarts, in-memory sliding window buffers, log caches, and mock state stores are fully re-initialized between individual test suites.
 
@@ -416,13 +431,21 @@ are not results. Link raw evidence. -->
     - **Execution Latency:** Measured in milliseconds per inference call using time.perf_counter() as timer. 
     - **Forecasting Accuracy:** Evaluated through Mean Absolute Error (MAE) to measure the distance between predicted and actual values; and Root Mean Square Error (RMSE) to penalize larger prediction misses to protect against catastrophic under-provisioning during traffic spikes. 
     - **Operational Status:** Binary pass/fail counter for error handling and constraint checks.
-- Populations: Evaluated across a standardized population of 1,000 synthetic TraceRecord sliding-window cycles representing diverse workload conditions and concurrency levels. 
+- Populations: Evaluated across a standardized population of 252 synthetic TraceRecord sliding-window cycles representing diverse workload conditions and concurrency levels. 
 - Unsuccessful operations: Explicitly tracked and counted within the test population with malformed feature array shape mismatches triggering ValueError exceptions (Adverse scenario T3); 
 future-dated timestamp injections ($t_{\text{feature}} > t$) intercepted by chronological constraint C1 (Test T2); Stale telemetry records dropped (STALE_DROPPED) due to ($\Delta t > 30.0\text{s}$).
 
 **Actual results:** Explain what happened and what the evidence supports.
+- **Reduction in SLO violations (count):** Dropped from 42 (Reactive HPA) to 20 (Point) and 4 (Interval).
+- **Shortfall reduction (magnitude and duration):** 
+    - Reactive HPA: Mean magnitude is 0.0843 (max 0.4275); mean duration is 1.62 cycles (max 4.00 cycles).
+    - Point Prediction: Mean magnitude is 0.0525 (max 0.1521); mean duration is 1.25 cycles (max 2.00 cycles).
+    - Interval Prediction: Mean magnitude is 0.0241 (max 0.0362); mean duration is 1.00 cycle (max 1.00 cycle).
+- **Resource Trade-off:** Average over-provisioning increased from 18.84% (reactive) to 42.95% (interval prediction) to buffer the pod startup lag; for point prediction it is 31.27%.
+- **Cost Constraint:** Verified at +9.34% (Interval vs. Point), passing the $\le 10\%$ ceiling (PASSED: True)
+- **Forecast Error:**  Added MAE and RMSE scores for both Point (0.4668 / 0.5994) and Interval (0.6433 / 0.7240) policies. This shows that the 1.3 upper-bound multiplier intentionally increases error relative to raw demand to trade off error distance for dramatic reductions in SLO violations.
 
-**Limits and next test:** State remaining uncertainty.
+**Limits and next test:** Remaining uncertainties include single-microservice trace replay and deterministic startup delays rather than live cluster scheduling. The next test is to work on the live KWOK/kind HTTP load testing of Kubernetes.
 
 ## 11 Operation maintenance and future work
 
@@ -462,10 +485,12 @@ complete in Assignment 6. -->
 | 11/22/2026 | Refined inequality constraint for stale data as ($\Delta t \ge 30.0\text{s}$), and for freshness validation as ($\Delta t < 30.0\text{s}$); updated all references to chronological order to $t_{\text{feature}} \le t$, added this to the responsibility of the Feature Extractor in Section 5; fixed the formatting for the unsuccessful example in Section 5. | Internal consistency, correctness, and format check for Assignment 3 |
 | 11/22/2026 | Corrected spelling typos and standardized verb tenses and grammar across Sections 1, 2, 3, 4, and 9. | Final proofreading, grammar, and typo check for Assignment 3. |
 | 11/28/2026 | Fixed the formatting of the design document | Internal checking for the format across the document for consistency. |
+| 12/5/2026 | Revised the safety factor for interval prediction from 1.96 to 1.3, removed pytest from the design document, added discrete SLO violation counts to the metric evaluations, and revised the corresponding design sections and grammar. Change from 1000 to 252 test cycles (with 588 training sample cycles) for the simulation. Change from planned until test to testing results. | Adjusted the multiplier hyperparameter for the Random Forest regressor to keep interval predictions cost-effective. Because the project runs entirely as a Google Colab notebook, pytest is unnecessary. Added discrete SLO violation counts alongside shortfall duration/magnitude and performed a full grammar check. |
+
 
 | Open question | Why it matters | Next action |
 |---|---|---|
-| Will the prediction interval add enough buffer to cover the 3-to-5 minutes scaling lag (from traffic spike to ready pods [1]) and reduce both capacity shortfall magnitude and shortfall duration (proxy SLO violations) without exceeding the 10% allocated resource-time cost limit? | If the buffer is too small, spikes still fail with scaling lag; if it is too large, it wastes money. This decides whether we keep the interval policy | Run the KWOK simulation on Alibaba 2021 trace using the full scaling lag model, then compare shortfall time and resource cost across the point policy, interval policy, and HPA. |
+| Will the prediction interval add enough buffer to cover the 3-to-5 minutes scaling lag (from traffic spike to ready pods [1]) and reduce SLO violation counts, and both capacity shortfall magnitude and shortfall duration (proxy SLO violations) without exceeding the 10% allocated resource-time cost limit? | If the buffer is too small, spikes still fail with scaling lag; if it is too large, it wastes money. This decides whether we keep the interval policy | Run the KWOK simulation on Alibaba 2021 trace using the full scaling lag model, then compare shortfall time and resource cost across the point policy, interval policy, and HPA. |
 
 **Assistance and reuse:** Attribute sources, code, data, diagrams, and assistance under course policy.
 
