@@ -1,0 +1,108 @@
+2026-12-07T10:32:32.635 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-07T10:32:32.636 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=7, family=2, type=1, proto=6, laddr=('127.0.0.1', 42642), raddr=('127.0.0.1', 5672)>
+2026-12-07T10:32:32.636 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f07d03d0830>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f07d03d0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-07T10:32:32.639 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f07d03d0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:32.639 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f07d03d0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:32.639 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f07d03d0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:32.640 pika.adapters.blocking_connection Created channel=1
+2026-12-07T10:32:32.641 worker STARTED drop_ids=[] crash_after_commit=-
+2026-12-07T10:32:32.686 worker ACK G001 processed, FLAGGED G-S1
+2026-12-07T10:32:32.689 worker ACK G002 processed
+2026-12-07T10:32:32.691 worker ACK G003 processed
+2026-12-07T10:32:32.693 worker ACK G004 processed
+2026-12-07T10:32:32.695 worker ACK G005 processed
+2026-12-07T10:32:32.698 worker ACK G006 processed, FLAGGED G-S2
+2026-12-07T10:32:32.700 worker ACK G007 processed
+2026-12-07T10:32:32.702 worker ACK G008 processed
+2026-12-07T10:32:32.704 worker ACK G009 processed
+2026-12-07T10:32:32.705 worker ACK G010 processed
+2026-12-07T10:32:32.707 worker ACK G011 processed, FLAGGED G-S3
+2026-12-07T10:32:32.709 worker ACK G012 processed
+2026-12-07T10:32:32.711 worker ACK G013 processed
+2026-12-07T10:32:32.712 worker ACK G014 processed
+2026-12-07T10:32:32.714 worker ACK G015 processed
+2026-12-07T10:32:32.716 worker ACK G016 processed, FLAGGED G-S4
+2026-12-07T10:32:32.718 worker ACK G017 processed
+2026-12-07T10:32:32.720 worker ACK G018 processed
+2026-12-07T10:32:32.722 worker ACK G019 processed
+2026-12-07T10:32:32.723 worker ACK G020 processed
+2026-12-07T10:32:32.725 worker ACK G021 processed, FLAGGED G-S5
+2026-12-07T10:32:32.727 worker ACK G022 processed
+2026-12-07T10:32:32.729 worker ACK G023 processed
+2026-12-07T10:32:32.730 worker ACK G024 processed
+2026-12-07T10:32:32.732 worker ACK G025 processed
+2026-12-07T10:32:32.734 worker ACK G026 processed
+2026-12-07T10:32:32.735 worker ACK G027 processed
+2026-12-07T10:32:32.737 worker ACK G028 processed
+2026-12-07T10:32:32.738 worker ACK G029 processed
+2026-12-07T10:32:32.739 worker ACK G030 processed
+2026-12-07T10:32:32.741 worker ACK G031 processed
+2026-12-07T10:32:32.743 worker ACK G032 processed
+2026-12-07T10:32:32.744 worker ACK G033 processed
+2026-12-07T10:32:32.745 worker ACK G034 processed
+2026-12-07T10:32:32.747 worker ACK G035 processed
+2026-12-07T10:32:32.749 worker ACK G036 processed
+2026-12-07T10:32:32.750 worker ACK G037 processed
+2026-12-07T10:32:32.752 worker ACK G038 processed
+2026-12-07T10:32:32.753 worker ACK G039 processed
+2026-12-07T10:32:32.755 worker ACK G040 processed
+2026-12-07T10:32:32.756 worker ACK G041 processed
+2026-12-07T10:32:32.758 worker ACK G042 processed
+2026-12-07T10:32:32.759 worker ACK G043 processed
+2026-12-07T10:32:32.761 worker ACK G044 processed
+2026-12-07T10:32:32.762 worker ACK G045 processed
+2026-12-07T10:32:32.764 worker ACK G046 processed
+2026-12-07T10:32:32.766 worker ACK G047 processed
+2026-12-07T10:32:32.768 worker ACK G048 processed
+2026-12-07T10:32:32.769 worker ACK G049 processed
+2026-12-07T10:32:32.771 worker ACK G050 processed
+2026-12-07T10:32:32.773 worker ACK G051 processed
+2026-12-07T10:32:32.775 worker ACK G052 processed
+2026-12-07T10:32:32.777 worker ACK G053 processed
+2026-12-07T10:32:32.778 worker ACK G054 processed
+2026-12-07T10:32:32.781 worker ACK G055 processed
+2026-12-07T10:32:32.782 worker ACK G056 processed
+2026-12-07T10:32:32.783 worker ACK G057 processed
+2026-12-07T10:32:32.784 worker ACK G058 processed
+2026-12-07T10:32:32.786 worker ACK G059 processed
+2026-12-07T10:32:32.788 worker ACK G060 processed
+2026-12-07T10:32:32.790 worker ACK G061 processed
+2026-12-07T10:32:32.791 worker ACK G062 processed
+2026-12-07T10:32:32.794 worker ACK G063 processed
+2026-12-07T10:32:32.797 worker ACK G064 processed
+2026-12-07T10:32:32.798 worker ACK G065 processed
+2026-12-07T10:32:32.799 worker ACK G066 processed
+2026-12-07T10:32:32.801 worker ACK G067 processed
+2026-12-07T10:32:32.802 worker ACK G068 processed
+2026-12-07T10:32:32.804 worker ACK G069 processed
+2026-12-07T10:32:32.804 worker ACK G070 processed
+2026-12-07T10:32:32.806 worker ACK G071 processed
+2026-12-07T10:32:32.807 worker ACK G072 processed
+2026-12-07T10:32:32.809 worker ACK G073 processed
+2026-12-07T10:32:32.809 worker ACK G074 processed
+2026-12-07T10:32:32.810 worker ACK G075 processed
+2026-12-07T10:32:32.812 worker ACK G076 processed
+2026-12-07T10:32:32.813 worker ACK G077 processed
+2026-12-07T10:32:32.814 worker ACK G078 processed
+2026-12-07T10:32:32.815 worker ACK G079 processed
+2026-12-07T10:32:32.816 worker ACK G080 processed
+2026-12-07T10:32:32.818 worker ACK G081 processed
+2026-12-07T10:32:32.819 worker ACK G082 processed
+2026-12-07T10:32:32.821 worker ACK G083 processed
+2026-12-07T10:32:32.823 worker ACK G084 processed
+2026-12-07T10:32:32.825 worker ACK G085 processed
+2026-12-07T10:32:32.826 worker ACK G086 processed
+2026-12-07T10:32:32.828 worker ACK G087 processed
+2026-12-07T10:32:32.829 worker ACK G088 processed
+2026-12-07T10:32:32.830 worker ACK G089 processed
+2026-12-07T10:32:32.831 worker ACK G090 processed
+2026-12-07T10:32:32.832 worker ACK G091 processed
+2026-12-07T10:32:32.834 worker ACK G092 processed
+2026-12-07T10:32:32.835 worker ACK G093 processed
+2026-12-07T10:32:32.836 worker ACK G094 processed
+2026-12-07T10:32:32.837 worker ACK G095 processed
+2026-12-07T10:32:32.838 worker ACK G096 processed
+2026-12-07T10:32:32.839 worker ACK G097 processed
+2026-12-07T10:32:32.840 worker ACK G098 processed
+2026-12-07T10:32:32.842 worker ACK G099 processed
+2026-12-07T10:32:32.843 worker ACK G100 processed

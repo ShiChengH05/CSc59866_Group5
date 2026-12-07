@@ -1,0 +1,37 @@
+{
+  "test": "T3_retry_lost_reply",
+  "recorded_utc": "2026-12-07T15:32:14+00:00",
+  "code_revision": "uncommitted",
+  "setup": "Send G003, ignore the reply, resend identical G003 5 times, then send G003 with different text.",
+  "expected": {
+    "first": 202,
+    "retries": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "changed_content": 409,
+    "events_rows": 1,
+    "outbox_rows": 1
+  },
+  "observed": {
+    "first": 202,
+    "retries": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "retry_bodies_equal_first": true,
+    "changed_content": 409,
+    "changed_body": {
+      "status": "rejected",
+      "error": "id_reused_with_different_content"
+    },
+    "events_rows": 1,
+    "outbox_rows": 1
+  }
+}

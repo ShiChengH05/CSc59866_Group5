@@ -1,0 +1,63 @@
+{
+  "recorded_utc": "2026-12-07T15:32:37+00:00",
+  "workload": "fixture F-G, 100 events per run, 10 concurrent senders, 3 runs per condition",
+  "environment": {
+    "python": "3.13.18",
+    "postgresql": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+    "os": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+    "cpus": 2,
+    "note": "all processes on one machine"
+  },
+  "conditions": {
+    "worker_running": {
+      "requests": 300,
+      "unsuccessful": 0,
+      "unsuccessful_detail": [],
+      "response_ms": {
+        "median": 17.6,
+        "p95": 29.7,
+        "max": 43.2
+      },
+      "per_run_p95_ms": [
+        32.2,
+        30.6,
+        28.0
+      ],
+      "processed_events_per_run": [
+        100,
+        100,
+        100
+      ],
+      "accept_to_analyzed_s": {
+        "median": 0.59,
+        "p95": 0.63,
+        "max": 0.64
+      }
+    },
+    "worker_stopped": {
+      "requests": 300,
+      "unsuccessful": 0,
+      "unsuccessful_detail": [],
+      "response_ms": {
+        "median": 19.2,
+        "p95": 35.9,
+        "max": 52.5
+      },
+      "per_run_p95_ms": [
+        27.2,
+        36.3,
+        41.0
+      ],
+      "processed_events_per_run": [
+        100,
+        100,
+        100
+      ],
+      "drain_seconds_after_worker_ready": [
+        0.01,
+        0.01,
+        0.01
+      ]
+    }
+  }
+}

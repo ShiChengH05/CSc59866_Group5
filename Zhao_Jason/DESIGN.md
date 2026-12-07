@@ -11,19 +11,19 @@ directories for files you include. Remove instructional comments at final submis
 **Selected project and option:** 
 Orchestrating Generative AI-based Agents for Personalized and Scalable Computing Education 
 
-**Current assignment:** 4
+**Current assignment:** 5
 
-**Submission deadline:** Monday, November 30, 2026, at 6:30 p.m. New York time
+**Submission deadline:** Monday, December 7, 2026, at 6:30 p.m. New York time
 
-**Monday presentation:** November 30, 2026, at 6:30 p.m. New York time
+**Monday presentation:** December 7, 2026, at 6:30 p.m. New York time
 
-**Last updated:** 11/29/2026
+**Last updated:** 12/07/2026
 
 **Document status:** Revised
 
 ## Progress note
 
-This week I completed the data, algorithm, failure, and test design: records and uniqueness rules ([Section 6](#6-data-structure-design)), pseudocode and sequence diagrams for normal, lost-message, crash, and lost-reply cases ([Section 7](#7-algorithm-design-and-execution)), six failures and two misuse cases with the lost message selected for demonstration ([Section 8](#8-failures-and-security)), ten tests with expected results and two baselines ([Section 10](#10-testing-and-verification)), and risks ([Section 11](#11-operation-maintenance-and-future-work)). Tracing overlapping workers showed rule R1 could miss a flag when events are analyzed out of order, so R1 now checks both sides of each event. Earlier feedback asked for measured lost and duplicate events and exact recovery conditions; Sections 7, 8, and 10 now state them, and the [feedback record](#feedback-received-and-incorporated) maps each item to its section. Unresolved: real RabbitMQ behavior and the 30-second threshold. Next: experiment E3, then build.
+The minimal path now runs end to end on real PostgreSQL and RabbitMQ ([Section 9](#9-implementation-and-feasibility), [README.md](README.md)). In the selected adverse test, 10 of 100 messages were lost: the queue-only baseline left 10 events unanalyzed and 2 flags missed, while the reconciler recovered all 10 in 34–37 seconds with no duplicates ([Section 10](#10-testing-and-verification)). The normal test and the retry test passed, and with analysis stopped, intake still answered 300 of 300 requests (95th percentile 35.9 ms). Testing showed the flag can be triggered by an earlier request, and that the two-sided rule already prevents most missed flags; Sections 6–8 now match the code. No new feedback was received this week; earlier items are updated in the [feedback record](#feedback-received-and-incorporated). Unresolved: crash test T5 and the CI run's evidence review. Next: T5 on real RabbitMQ.
 
 ## Contents
 
@@ -136,8 +136,8 @@ The difficulty is between steps 2 and 4. Recording, analysis, and the dashboard 
 | C2 | Sending the same `event_id` repeatedly never creates more than one stored event, one processed record, or one flag. | Retry E2 five times. `events` still has 3 rows for S1 and the flag count is still 1. | Section 6 uniqueness rules; T3; E1 |
 | Q1 | For a set of 100 known accepted events, the dashboard shows each exactly once: 0 missing and 0 repeated. (Proposed target, not yet measured) | Reconcile the submitted ID list against dashboard rows (fixture F-G). | T6 |
 | Q2 | When the worker is stopped, accepted events are kept. After the worker restarts, every kept event reaches `analyzed` within 60 seconds with no loss. (Proposed target, not yet measured) | Fixture F-A while the worker is stopped: 3 accepted, dashboard shows 3 `pending analysis` and 0 flags. After restart, within 60 seconds: 3 `analyzed` and 1 flag. | T4 |
-| Q3 | Intake keeps accepting events while the worker is stopped. 95th-percentile response time is at most 500 ms with 10 concurrent simulated clients sending 100 events. Normal-path delay from acceptance to `analyzed` is at most 5 seconds at the 95th percentile. (Proposed target, not yet measured) | Time each request and each acceptance-to-analyzed interval in fixture F-G. | T7 |
-| Q5 | **Recovery from lost messages.** With 10 of 100 queue messages lost and 5 delayed, all 100 accepted events are analyzed within 60 seconds of the last acceptance, with 0 duplicate records and exactly the 5 expected flags. (Counts observed in E2 with a simulated queue; the 60-second timing is a proposed target, not yet measured.) | Fixture F-J: compare accepted, analyzed, and flagged students against the expected lists. | T10; E2 |
+| Q3 | Intake keeps accepting events while the worker is stopped. 95th-percentile response time is at most 500 ms with 10 concurrent simulated clients sending 100 events. Normal-path delay from acceptance to `analyzed` is at most 5 seconds at the 95th percentile. (Observed 12/07/2026 in a local benchmark: 95th percentile 35.9 ms with the worker stopped, 29.7 ms with it running; acceptance-to-analyzed 95th percentile 0.63 s. See Section 10.) | Time each request and each acceptance-to-analyzed interval in fixture F-G. | T7 |
+| Q5 | **Recovery from lost messages.** With 10 of 100 queue messages lost and 5 delayed, all 100 accepted events are analyzed within 60 seconds of the last acceptance, with 0 duplicate records and exactly the 5 expected flags. (Observed 12/07/2026 in T10 with real RabbitMQ: all 10 lost events analyzed 33.9–37.0 s after first being sent, 5 flags, 0 duplicate rows. The 5 delayed messages were replaced by one late duplicate of G003.) | Fixture F-J: compare accepted, analyzed, and flagged students against the expected lists. | T10; E2 |
 | Q4 | If analysis stops after saving its result but before reporting that it finished, repeating that event's analysis changes nothing. | Fixtures F-H and F-I: stop the worker at that point and restart. F-H: exactly one E17 entry and one flag. F-I: two entries and no flag. | T5; E1 (worker logic passed, broker simulated) |
  
 **Planned tests referenced above.** These names tie each requirement to a test. Their full setup and procedures will be written in Section 10 (Assignment 4).
@@ -213,7 +213,7 @@ Event IDs are labels, not sequence numbers. E17 is reserved for the crash fixtur
 | A4 | Fixed tutor replies are enough for testing delivery | Not checked; tutor quality is outside the question (Exclusions) |
 | A5 | Simulator labels (`event_type`) are correct | Fixture files are reviewed by hand; labeling real text is excluded |
 | A7 | 30 seconds is longer than normal processing takes, so the sweep rarely re-sends events that are merely slow | Compare with acceptance-to-analyzed times measured in T7 |
-| A6 | Real RabbitMQ redelivers an unacknowledged message after a worker crash, as E1 simulated | Experiment E3 with RabbitMQ in Docker |
+| A6 | Real RabbitMQ redelivers an unacknowledged message after a worker crash, as E1 simulated | Partly checked: T10 used real RabbitMQ for lost messages; crash redelivery (T5) not yet run |
  
 **Constraints:**
  
@@ -382,13 +382,13 @@ Because the four programs keep no saved state, a crash of any of them is recover
  
 | Item | Build, reuse, or simulate | Notes |
 |---|---|---|
-| Intake API and outbox publisher | **Build** | Python web framework (FastAPI or Flask, to be chosen in week 2) |
+| Intake API and outbox publisher | **Build** | FastAPI with uvicorn; built in Assignment 5 (`prototype/intake.py`) |
 | Reconciler | **Build** | Sweep logic tested in E2 |
 | Analysis worker | **Build** | E1's [`worker.py`](#appendix-a-experiments-e1-and-e2-code-and-evidence) is the first version of its core logic |
 | Dashboard | **Build** | One server-rendered HTML page |
 | Simulator and fixture files | **Build** | Plays students and injects failures |
 | PostgreSQL 16 | **Reuse** | Official image; used for real in E1 |
-| RabbitMQ 3.13 | **Reuse** | Official image; **not yet tested** (E3) |
+| RabbitMQ | **Reuse** | 3.12.1 in local runs, 3.13 image in CI; used for real in T10 |
 | psycopg 3, an AMQP client (pika) | **Reuse** | Python libraries |
 | Students and their messages | **Simulate** | Fictional fixtures F-A to F-I |
 | AI tutor replies | **Simulate** | Fixed text |
@@ -396,6 +396,8 @@ Because the four programs keep no saved state, a crash of any of them is recover
 | Lost and delayed messages in E2 | **Simulate** | The E2 harness drops or holds back chosen messages; the sweep and worker logic are real |
 | LLM, code evaluation, real authentication | **Deferred** | See Section 1 scope |
  
+**Implementation status (Assignment 5):** The built system matches the parts, messages, and saved state above, with three differences. (1) **Where parts run:** locally, the three programs and both stores ran as ordinary processes on one machine, not as five Docker containers, because no Docker daemon was available. In CI, PostgreSQL and RabbitMQ run as containers and the programs as processes. The Docker Compose file is still to be written. (2) The dashboard also serves a JSON summary (`/api/summary`) that the tests read. (3) There is no dead-letter queue yet (Section 7).
+
 ## 5 Component design and interfaces
  
 | Component | Responsibility | Input | Output or state change | Requirements served |
@@ -517,6 +519,8 @@ This second operation is how the design retrieves a lost event. It implements **
  
 **Resolved in Assignment 4:** re-send limit of 5, after which the event is shown as `stuck`. **Still open:** the 30 s threshold, to be checked against T7.
 
+**Implementation status (Assignment 5):** `POST /events` is built as specified above. T1 and T3 confirm 202 for a new event, **200 with the saved outcome** for five identical retries, 409 for a reused ID with different content, and exactly one saved row. Two small differences from the contract: an over-long field returns 400 with error `too_long`, and a body that is not JSON returns 400 with `invalid_json`. The 413 size limit, the future-timestamp check, the 401 token check, and the `stuck` marker are implemented. Only input validation has an automated test so far (part of T8). The reconciler contract is built as written and verified by T10.
+
 ## 6 Data structure design
 
 All saved state lives in one PostgreSQL database and one RabbitMQ queue. The examples follow event **G003**: student G-S1's third full-solution request, the event whose lost message is recovered in E2 and T10.
@@ -571,6 +575,8 @@ The queue is **not** authoritative: a missing message does not mean a missing ev
 | Negative `resend_count`, or `stuck` true with `resend_count` below 5 | Check constraints on `outbox` |
 
 **Retention and deletion:** all prototype data is fictional and is deleted by dropping the `pgdata` and `mqdata` volumes between test runs. In real use, an event would have to be kept at least until it is analyzed, or the reconciler could not retrieve it, and for the course term so instructors can review history. Deleting an event would require deleting its `outbox`, `processed_events`, and any `flags` that cite it, then re-running R1 for that student, because the count may fall below 3. Retention for real student data needs a course policy and consent, which are outside this prototype.
+
+**Implementation status (Assignment 5):** [`schema.sql`](prototype/schema.sql) implements all four tables with the keys and check constraints above, plus one index on `events(student_id, session_id, event_type, occurred_at)` for the rule R1 query. One meaning changed after testing: `flags.trigger_event_id` is **the first analyzed event that finds the rule met**, not necessarily the third request. In T1 the flag for S1 was triggered by E1, because all three requests were already saved when E1 was analyzed.
 
 ## 7 Algorithm design and execution
 
@@ -691,6 +697,8 @@ The simulator cannot tell whether G003 was saved, so it sends it again with the 
 
 **Resource estimate:** Assume 500 students sending 20 events a day: 10,000 events a day, about 0.12 per second on average. Each event costs one insert at intake and two small indexed queries plus one or two inserts at the worker. Each sweep reads only unanalyzed rows, normally a handful. At about 1 KB per event across the four tables, storage grows by about 10 MB a day. One worker and a 10 s sweep are therefore enough for the prototype. This is an estimate, not a measurement; T7 measures real timings.
 
+**Implementation status (Assignment 5):** All four algorithms are built as written: `ACCEPT_EVENT` and the two threads in `intake.py`, and `PROCESS_MESSAGE` in `worker.py`. Two differences remain. (1) There is no dead-letter queue: a message that fails is returned to the queue and retried, with no limit yet. (2) The two-sided R1 window affects lost messages more than expected. When all of a student's requests are saved before any is analyzed, losing one message does not hide the flag (observed in [T10_variant_burst.json](evidence/T10_variant_burst.json)). A flag is missed only when earlier requests are analyzed before the last one arrives, which T10 tests.
+
 ## 8 Failures and security
 
 | Scenario | State that may survive | Expected behavior (what the caller observes, and the recovery) | Planned check |
@@ -726,6 +734,19 @@ Evidence will be the console log, before-and-after query output, and screenshots
 | **M1. Forged or replayed events:** someone sends requests under another student's `student_id` to get them flagged, or replays an old `event_id` with new text to change the record. Asset: accuracy and fairness of instructor-facing flags. | Intake requires the sender token (401 without it). A replayed `event_id` with the same content changes nothing (200); with different content it is rejected (409) and the original is kept. Flags say "review suggested," never a finding. | The prototype uses one shared test token, so it cannot tell which sender is acting as which student. Real use needs per-student authentication. Check: T8 (wrong token → 401, no rows), T3 (replay → 200, no new row). |
 | **M2. Flooding intake** with thousands of events or very large bodies, to slow the system or fill the database. Asset: availability for other students, and storage. | Bodies over 4 KB rejected (413); text over 2,000 characters rejected (400); every rejected request stores nothing. Per-token rate limiting (for example 10 events per second, then 429) is planned. | Rate limiting is not yet built, so a valid token can still send many small events. Check: T8 measures that oversize requests store 0 rows; a flood test is planned for Semester II. |
 
+**Implementation status (Assignment 5):**
+
+| Scenario or misuse | Status |
+|---|---|
+| A1 lost message (selected) | **Demonstrated** in T10 on real RabbitMQ: 10 lost, all recovered in 33.9–37.0 s, 5 flags, 0 duplicates; baseline without the reconciler stayed at 10 pending and 3 flags (Section 10) |
+| A2 crash after saving, before acknowledging | Hook `CRASH_AFTER_COMMIT` built; test T5 not yet run |
+| A3 lost reply, then retry | **Tested** in T3: 5 retries returned 200 with the saved outcome; 1 row |
+| A4 publisher crash | Not yet tested |
+| A5 worker stopped | Partly observed in the benchmark: intake accepted 300 of 300 requests with the worker stopped, and all were analyzed after it started; T4's dashboard checks not yet run |
+| A6 database down | 503 response built; not yet tested |
+| M1 forged or replayed events | 401 without the token and 409 for changed replays are built; 409 tested in T3 |
+| M2 flooding | 413 and length limits built; rate limiting not built |
+
 ## 9 Implementation and feasibility
 
 <!-- Begin the feasibility experiment and path in Assignment 3; refine in Assignment 4;
@@ -744,7 +765,7 @@ report implementation status in Assignments 5â€“6. -->
 | 7 | Simulator with fixtures F-A to F-J, retry, and worker stop/start | 2–6 | Runs every fixture and writes a log and timing file | All | T4 to T7 |
 | 8 | Single-application baseline A (same tables, rescan instead of queue) | 1, 2, 4 | Runs T1, T4, T7 | Q3 comparison | T4, T7 |
 
-**Critical dependency:** step 6 needs steps 3 and 4 working with real RabbitMQ. That makes experiment E3, real RabbitMQ redelivery, the first thing to do in Assignment 5. If RabbitMQ cannot be made to work by the end of step 4, the fallback is the database-polled queue used by baseline A, keeping the same tables and reconciler.
+**Critical dependency:** step 6 needs steps 3 and 4 working with real RabbitMQ. That makes experiment E3, real RabbitMQ redelivery, the first thing to do in Assignment 5. If RabbitMQ cannot be made to work by the end of step 4, the fallback is the database-polled queue used by baseline A, keeping the same tables and reconciler. *(Assignment 5: steps 3 and 4 worked with real RabbitMQ, so no fallback was needed; crash redelivery, E3's second half, is still to test as T5.)*
 
 **Feasibility experiment:** E1, crash after commit, before acknowledgement
  
@@ -835,9 +856,36 @@ Every trial gave the same counts regardless of delivery order. The full log and 
  
 **Limits:** The queue and the passage of time were simulated, so E2 does not measure how quickly a real sweep recovers (the 60 s target in Q5) or how real RabbitMQ loses messages. Only lost and delayed messages were tested; losing a saved record in the database is excluded. All data was fictional.
  
-**Current implementation:** Distinguish implemented, reused, simulated, blocked, and deferred.
- 
-**Run instructions and CI:** Link README.md and the recorded check.
+**Current implementation:** The minimal path now works end to end with real PostgreSQL and real RabbitMQ: a fictional request is accepted by intake, saved, published, analyzed by the worker, shown on the dashboard, and, when its message is lost, re-sent by the reconciler. Code: [`prototype/`](prototype/). Implementation path status:
+
+| Step (from the minimal path above) | Status in Assignment 5 |
+|---|---|
+| 1 PostgreSQL and RabbitMQ with the Section 6 tables | **Done.** `schema.sql`; local PostgreSQL 16.15 and RabbitMQ 3.12.1; CI uses PostgreSQL 16 and RabbitMQ 3.13 containers |
+| 2 Intake API | **Done.** `intake.py`; T1, T3 pass |
+| 3 Outbox publisher | **Done.** Thread in `intake.py` |
+| 4 Worker with two-sided R1 | **Done.** `worker.py`; T1, T2 (unit level) pass |
+| 5 Dashboard | **Done.** `dashboard.py`; HTML page and a JSON summary used by the tests |
+| 6 Reconciler and `DROP_IDS` | **Done.** Thread in `intake.py`; T10 passes |
+| 7 Simulator | **Partly done.** Fixtures and senders live in the test and benchmark code; no stand-alone simulator yet |
+| 8 Single-application baseline A | **Not started** |
+
+| Part | Category | Notes |
+|---|---|---|
+| Intake API, outbox publisher, reconciler, worker, dashboard, schema, tests, benchmark | **Built** | Python 3.12–3.13, about 600 lines |
+| PostgreSQL, RabbitMQ, FastAPI, uvicorn, psycopg 3, pika, pytest | **Reused** | Versions pinned in `requirements.txt` |
+| Students and requests | **Simulated** | Fixtures F-A and F-G/F-J in `fixtures.py` |
+| Lost messages | **Simulated** | Worker setting `DROP_IDS` acknowledges a message's first delivery without processing it, so the broker deletes it |
+| Delayed original arriving after a re-send | **Simulated** | The T10 test publishes a second copy of G003 straight to the queue |
+| Docker Compose for all five parts; dead-letter queue; `stuck` shown on the dashboard after 5 re-sends (logic exists, not tested); tests T4–T9 beyond input validation; two-worker runs | **Incomplete** | Planned for Assignment 6 |
+| Crash-after-commit test T5 on real RabbitMQ | **Incomplete** | The `CRASH_AFTER_COMMIT` hook exists in `worker.py`, but the test is not written yet |
+| Docker on my development machine | **Blocked** | No Docker daemon was available, so PostgreSQL and RabbitMQ were installed directly; the README's Docker commands are the same images the CI uses but were not run locally |
+| LLM tutor and analyzer, code evaluation, real authentication | **Deferred** | Semester II |
+
+**Run instructions and CI:** Setup and run instructions are in [README.md](README.md): install, configure, start the three programs, send G003 with `curl`, watch a lost message recover, run the tests, and run the benchmark. I checked every command in a fresh run on 12/07/2026: a second `curl` of G003 returned `200 OK`, and with `DROP_IDS=G003` the dashboard showed G003 `pending analysis` and then `analyzed` 36 s later.
+
+The CI workflow [`lost-events-ci.yml`](../.github/workflows/lost-events-ci.yml) runs on every push that changes `Zhao_Jason/`. It starts PostgreSQL 16 and RabbitMQ 3.13 as service containers, installs `requirements.txt`, runs all 7 tests with `pytest`, and uploads the evidence files and logs as the artifact `ci-evidence`.
+
+**Recorded check:** The same test command was run locally on 12/07/2026 with the design settings (sweep every 10 s, threshold 30 s): **7 passed in 118.5 s** ([test_run_local.txt](evidence/test_run_local.txt)). The GitHub Actions run for the commit that adds this prototype is recorded in [Section 10](#10-testing-and-verification) under **CI result**.
 
 ## 10 Testing and verification
 
@@ -845,16 +893,16 @@ Every expected result below was written **before** the tests run. Status stays "
 
 | Test and requirement | Setup and procedure | Expected result | Status and evidence |
 |---|---|---|---|
-| **T1 normal operation** (F1, F2, F4) | Fresh database, all containers up. Send fixture F-A: S1 sends E1 10:00:00, E2 10:04:00, E3 10:08:00, all full-solution requests. Wait 5 s; query tables and load the dashboard. | 3 responses of 202. `events` 3 rows, `outbox` 3 rows with `published_at` set, `processed_events` 3 rows, `flags` 1 row (S1, trigger E3). Dashboard: 3 `analyzed`, 1 flag with the review sentence. | Planned until run |
-| **T2 correctness rule R1** (F3, C1) | Send F-A to F-E in order, then repeat with each student's events sent in reverse order, and with two workers. | Flags for S1 and S4 only: 2 flags. F-B (660 s span) and F-E (601 s span) give no flag; F-C (5 questions) gives no flag; F-D (exactly 600 s) gives a flag. Same result in every order and with two workers. | Planned until run |
-| **T3 retry after a lost reply** (C2, A3) | Send G003. Discard the 202 reply in the simulator, as if lost. Resend G003 with identical content 5 times. Then send G003 with different `text`. | First call 202; the 5 retries each return **200 with the saved outcome** (same `tutor_reply`); the changed one returns 409. Exactly 1 `events` row and 1 `outbox` row for G003. | Planned until run |
+| **T1 normal operation** (F1, F2, F4) | Fresh database, all containers up. Send fixture F-A: S1 sends E1 10:00:00, E2 10:04:00, E3 10:08:00, all full-solution requests. Wait 5 s; query tables and load the dashboard. | 3 responses of 202. `events` 3 rows, `outbox` 3 rows with `published_at` set, `processed_events` 3 rows, `flags` 1 row (S1, trigger E3). Dashboard: 3 `analyzed`, 1 flag with the review sentence. | **Passed** 12/07/2026 (local, 7 of 7 tests). Flag trigger was E1, not E3; see Actual results |
+| **T2 correctness rule R1** (F3, C1) | Send F-A to F-E in order, then repeat with each student's events sent in reverse order, and with two workers. | Flags for S1 and S4 only: 2 flags. F-B (660 s span) and F-E (601 s span) give no flag; F-C (5 questions) gives no flag; F-D (exactly 600 s) gives a flag. Same result in every order and with two workers. | **Partly run:** rule unit tests for F-A to F-E and order independence passed; full-system run with two workers not yet run |
+| **T3 retry after a lost reply** (C2, A3) | Send G003. Discard the 202 reply in the simulator, as if lost. Resend G003 with identical content 5 times. Then send G003 with different `text`. | First call 202; the 5 retries each return **200 with the saved outcome** (same `tutor_reply`); the changed one returns 409. Exactly 1 `events` row and 1 `outbox` row for G003. | **Passed** 12/07/2026 (local) |
 | T4 worker outage (Q2, A5) | Stop the worker container. Send F-A. Check dashboard. Start the worker. | While stopped: 3 accepted (202), 3 `pending analysis`, 0 flags. Within 60 s of restart: 3 `analyzed`, 1 flag. | Planned until run |
 | T5 crash after saving, before acknowledging (Q4, A2) | Send F-H with the worker's test hook set to exit after committing E17; restart the worker. Repeat with F-I (exit after E22). | F-H: 1 E17 row in `processed_events`, 1 flag for S6, queue empty. F-I: 2 rows, 0 flags. | Worker logic passed in E1 (simulated broker); full run planned |
 | T6 100-event reconciliation (Q1, A4) | Send F-G (100 IDs). Resend 10 IDs. Stop the worker 3 times and the publisher once at fixed points (seed 42). | 100 distinct events, 0 missing, 0 repeated, 5 flags. Outbox check: 0 events without an outbox row. | Planned until run |
 | T7 timing (Q3) | Send F-G with 10 concurrent senders; worker stopped for the first 50 events, running for the rest. Run on design B and baseline A. | Design B: 95th-percentile response ≤ 500 ms in both halves; acceptance-to-analyzed ≤ 5 s at the 95th percentile while the worker runs. Baseline A: reported for comparison. | Planned until run |
-| T8 invalid input and access (F5, M1, M2, A6) | Send events missing `event_id`, with a bad `event_type`, with 2,001 characters of text, with `occurred_at` 10 minutes ahead, with a 5 KB body, with a wrong token, and one valid event while PostgreSQL is stopped. | 400, 400, 400, 400, 413, 401, 503. 0 new rows in every case. | Planned until run |
+| T8 invalid input and access (F5, M1, M2, A6) | Send events missing `event_id`, with a bad `event_type`, with 2,001 characters of text, with `occurred_at` 10 minutes ahead, with a 5 KB body, with a wrong token, and one valid event while PostgreSQL is stopped. | 400, 400, 400, 400, 413, 401, 503. 0 new rows in every case. | **Partly run:** validation unit test passed (missing field, bad type, too long, bad time); HTTP-level cases not yet run |
 | T9 flag wording (C1) | After T1, read every `flags.reason`; request the dashboard without the instructor token. | Every reason contains "Review suggested. This is not a finding of misconduct." Dashboard without token returns 401. | Planned until run |
-| **T10 lost messages recovered (F6, Q5, A1, selected demonstration)** | Real RabbitMQ. Send F-J (100 events) with `DROP_IDS` set to the 10 lost IDs (including G003 and G008) and the 5 delayed IDs held for 45 s. Record state after the queue drains and again after 60 s. Repeat with the reconciler off (baseline). | **With reconciler:** after draining 90 `analyzed`, 10 pending, 3 flags; within 60 s of each drop, all 100 `analyzed`, 5 flags (G-S1 to G-S5), 0 duplicate rows, and the 5 late originals ignored. **Without reconciler:** 10 stay `pending analysis`, 3 flags. | Logic observed in E2 (10/10); full run with RabbitMQ planned |
+| **T10 lost messages recovered (F6, Q5, A1, selected demonstration)** | Real RabbitMQ. Send F-J (100 events) with `DROP_IDS` set to the 10 lost IDs (including G003 and G008) and the 5 delayed IDs held for 45 s. Record state after the queue drains and again after 60 s. Repeat with the reconciler off (baseline). | **With reconciler:** after draining 90 `analyzed`, 10 pending, 3 flags; within 60 s of each drop, all 100 `analyzed`, 5 flags (G-S1 to G-S5), 0 duplicate rows, and the 5 late originals ignored. **Without reconciler:** 10 stay `pending analysis`, 3 flags. | **Passed** 12/07/2026 (local, real RabbitMQ). Each student's third request is sent after the first two are analyzed; see Actual results |
 
 **Baseline and comparison question:**
 - **For recovery (T10):** does the reconciler find and recover every lost event that a **queue-only** design (same system, reconciler off) leaves unanalyzed, and how long does recovery take?
@@ -886,22 +934,102 @@ Both baselines run the same fixtures on the same machine, so the only difference
 | Accept response time | milliseconds, median and 95th percentile | Timed by the simulator per request | **All** requests, including 400, 401, 409, 413 and 503 |
 | Acceptance-to-analyzed delay | seconds, 95th percentile | `processed_at` minus `received_at` | Events analyzed while the worker runs |
 
-**Actual results:** None yet for T1 to T10. Experiments E1 and E2 (Section 9) tested the worker and reconciler logic with a simulated queue; the tests above repeat them on the full system with real RabbitMQ.
+**Actual results:** The local test run on 12/07/2026 passed all 7 tests ([test_run_local.txt](evidence/test_run_local.txt)): T1, T3, T10 and its queue-only baseline, plus three unit tests for rule R1 and input validation. Environment: one machine, Linux x86_64, 2 CPUs, Python 3.13.18, PostgreSQL 16.15, RabbitMQ 3.12.1. Database and queue were reset before every test.
 
-**Limits and next test:** Passing these tests on one laptop would not show behavior across separate machines, under much larger loads, or with real student text. Recovery times depend on the 30 s threshold, which T7's measured delays may change. The first test to run is T10's single-event version (G003 only) with real RabbitMQ, because it confirms the assumption every other recovery result depends on (A6).
+**Normal test: T1, normal operation** (F1, F2, F4)
+
+| Item | Record |
+|---|---|
+| Setup | Fresh database and queue; intake, worker, and dashboard running. Send F-A: S1 sends E1 10:00, E2 10:04, E3 10:08, all full-solution requests. |
+| Expected (written in Assignment 4) | 3 × 202; 3 `events`, 3 `outbox`, 3 `processed_events`; 1 flag for S1; dashboard 3 `analyzed` with the review sentence |
+| Observed | 3 × 202 with the fixed tutor reply; 3 `events`, 3 `outbox`, 3 `processed_events`; 1 flag for S1; dashboard 3 `analyzed` and the review sentence present; all 3 analyzed 1.03 s after the first request |
+| Difference from the plan | The Assignment 4 spec said the flag's trigger would be E3. The flag was triggered by **E1** (`ACK E1 processed, FLAGGED S1` in [normal_worker.log](evidence/logs/normal_worker.log)), because all three requests were already saved when E1 was analyzed and the two-sided R1 window saw them all. The flag itself is correct; only the "triggered by" label differs. Test and Section 6 now say "the first analyzed event that finds the rule met." |
+| Code revision | The commit that adds `Zhao_Jason/prototype/` (local run on the same files before committing; the CI run records the commit) |
+| Raw evidence | [T1_normal.json](evidence/T1_normal.json), [normal_intake.log](evidence/logs/normal_intake.log), [normal_worker.log](evidence/logs/normal_worker.log) |
+
+T3, retry after a lost reply, also passed: the first send returned 202, five identical retries each returned **200 with the same saved reply**, a retry with changed text returned 409, and there was exactly 1 `events` row and 1 `outbox` row ([T3_retry_lost_reply.json](evidence/T3_retry_lost_reply.json)).
+
+**Selected adverse test: T10, lost messages** (F6, Q5, scenario A1)
+
+| Item | Record |
+|---|---|
+| Setup | Real RabbitMQ. Fixture F-J: 100 events from 20 students. The worker drops the first delivery of 10 messages (G003, G008, G012, G027, G033, G041, G056, G064, G079, G095). Reconciler on, sweep every 10 s, threshold 30 s. Each flagged student's third request is sent after their first two are analyzed. |
+| Expected | After the queue drains: 90 `analyzed`, those 10 `pending analysis`, 3 flags (G-S1 and G-S2 missed). After recovery: 100 `analyzed`, 5 flags (G-S1 to G-S5), every lost event recovered within 60 s, no duplicate rows after a late copy of G003 arrives |
+| Observed: saved state after the drop | 100 accepted (all 202, which is what the sender saw); 90 `analyzed`; exactly the 10 dropped IDs `pending analysis`; 3 flags (G-S3, G-S4, G-S5); no error reported anywhere ([dashboard before recovery](evidence/dashboard_before_recovery.png)) |
+| Observed: recovery | The reconciler re-sent all 10 (`RESENT G003 (resend_count=1)` at 10:30:56.983). Afterward: 100 `analyzed`, 0 pending, 5 flags G-S1 to G-S5. Recovery time per lost event, from first publish to analyzed: **33.9 s** for G003 and G008, **37.0 s** for the other 8 (maximum 37.02 s, target 60 s) ([dashboard after recovery](evidence/dashboard_after_recovery.png)) |
+| Observed: late duplicate | A second copy of G003 was published to the queue: `ACK G003 DUPLICATE ignored`; still 100 `processed_events`, at most 1 row per event |
+| Baseline: reconciler off | Same setup, waited 60 s: still 90 `analyzed`, the same 10 pending, 3 flags, 0 re-sends. Without the reconciler the lost events never come back. |
+| Code revision | Same as T1 |
+| Raw evidence | [T10_lost_messages_with_reconciler.json](evidence/T10_lost_messages_with_reconciler.json), [T10_baseline_queue_only.json](evidence/T10_baseline_queue_only.json), [t10_sweep_intake.log](evidence/logs/t10_sweep_intake.log), [t10_sweep_worker.log](evidence/logs/t10_sweep_worker.log), [t10_baseline_intake.log](evidence/logs/t10_baseline_intake.log) |
+
+**What T10 changed in the design (an honest finding):** I also ran T10 with all 100 requests sent in one burst and the reconciler off ([T10_variant_burst.json](evidence/T10_variant_burst.json)). The 10 lost events still stayed `pending analysis`, but **all 5 students were flagged**. G-S1 was flagged by G001 (`ACK G001 processed, FLAGGED G-S1` in [t10_burst_variant_worker.log](evidence/logs/t10_burst_variant_worker.log)), because G003 was already saved when G001 was analyzed, and the two-sided R1 window counts saved events. So the Assignment 4 window change also reduces the harm of a lost message: a flag is missed only when a student's earlier requests are analyzed before the later ones arrive, which is the realistic timeline T10 now uses. The reconciler is still needed in both cases, to finish every event and to catch flags in the realistic case. Sections 6 and 7 are updated to match.
+
+**Benchmark: intake response time with the worker running and stopped** (Q3)
+
+| Item | Record |
+|---|---|
+| Question | Does intake keep answering quickly when analysis is down (the reason for Decision 1)? |
+| Workload | Fixture F-G, 100 events per run, 10 concurrent senders, 3 runs per condition (300 requests per condition), fresh database and queue each run |
+| Baseline | **Worker running**: the normal system. Compared with **worker stopped**: events wait in the queue; the worker starts after all 100 are accepted |
+| Method | The benchmark times every `POST /events` with a wall-clock timer around the full HTTP request, and counts every request including failures. Acceptance-to-analyzed delay = `processed_at − received_at` from the database. Raw data: [benchmark_requests.csv](evidence/benchmark_requests.csv); summary: [benchmark_summary.json](evidence/benchmark_summary.json); code: [`bench.py`](prototype/bench.py) |
+| Environment | Same machine as the tests: Linux x86_64, 2 CPUs, Python 3.13.18, PostgreSQL 16.15, RabbitMQ 3.12.1; senders, programs, and stores all on one machine |
+
+| Measured on 12/07/2026 | Worker running (baseline) | Worker stopped |
+|---|---|---|
+| Requests / unsuccessful | 300 / **0** | 300 / **0** |
+| Response time, median | **17.6 ms** | **19.2 ms** |
+| Response time, 95th percentile | **29.7 ms** | **35.9 ms** |
+| Response time, maximum | 43.2 ms | 52.5 ms |
+| 95th percentile per run | 32.2, 30.6, 28.0 ms | 27.2, 36.3, 41.0 ms |
+| Acceptance-to-analyzed delay | median 0.59 s, 95th percentile 0.63 s | Not applicable; all 100 analyzed within the 1.5 s the harness waits for the worker to start |
+| Events analyzed per run | 100, 100, 100 | 100, 100, 100 |
+
+**What the benchmark shows and does not show:**
+- With the worker stopped, intake still accepted all 300 requests, and its 95th-percentile response time was 35.9 ms, far under the **Q3 target of 500 ms**. That supports Decision 1: analysis being down did not stop or noticeably slow intake.
+- The two conditions differ by a few milliseconds, which is about the same as the run-to-run variation (27–41 ms). I do not claim the worker's state has no effect, only that any effect was small at this load.
+- The acceptance-to-analyzed median of 0.59 s is set mostly by the publisher's 1 s polling interval, not by the worker. It meets the Q3 target of 5 s.
+- Limits: one machine with 2 CPUs and a small load (100 events per run). It does not show behavior with separate machines, real network delay, or much larger loads. Baseline design A (single application) was not built, so this compares worker states, not designs A and B. The drain time with the worker stopped could not be measured precisely, because the harness's 1.5 s startup wait was longer than the drain.
+
+**Recovery time as a measurement (Q5):** the T10 run gives 10 measured recovery times between 33.9 s and 37.0 s, under the 60 s target. They match the design estimate (30 s threshold plus up to 10 s until the next sweep). It is one run with one setting; the 30 s threshold itself is still unconfirmed.
+
+**CI result:** Pending. The workflow [`lost-events-ci.yml`](../.github/workflows/lost-events-ci.yml) runs when the prototype commit is pushed. The run link, commit, pass/fail count, and duration will be recorded here, and its evidence files are kept as the run's `ci-evidence` artifact. Until then, the recorded check is the local run above.
+
+**Limits and next test:** T5 (crash after commit, before acknowledgement, on real RabbitMQ), T4 (worker outage with dashboard checks), T6 (100-event reconciliation with repeated stops), and two-worker runs are still to do. Measuring the queue's drain time properly needs a worker that reports when it is ready, instead of a fixed wait. The next test is T5, because it checks the last assumption about real RabbitMQ (A6): that an unacknowledged message is delivered again after a worker crash.
 
 ## 11 Operation maintenance and future work
 
-**Startup and diagnosis:** `docker compose up` starts the five containers in order: PostgreSQL and RabbitMQ first, then intake, worker, and dashboard. Healthy means intake answers on port 8000 and the dashboard on port 8080. Problems show up as:
+**Startup and diagnosis:** Start PostgreSQL and RabbitMQ, then the three programs in this order (full commands in [README.md](README.md)):
 
-| Sign | Likely cause | Where to look |
+```bash
+cd Zhao_Jason/prototype
+python -c "import stack; stack.reset_state()"   # only for a fresh start: recreates tables, empties the queue
+uvicorn intake:app --port 8000                   # intake API, publisher, reconciler
+python worker.py                                 # analysis worker
+uvicorn dashboard:app --port 8080                # dashboard
+```
+
+The system is healthy when `GET http://127.0.0.1:8000/health` returns `{"status":"ok","reconciler":true}` and the dashboard opens at `http://127.0.0.1:8080/dashboard?token=instructor-token`. Each program writes one line per action to its log, so problems can be traced:
+
+| Sign | Likely cause | What to check |
 |---|---|---|
-| Queue length keeps growing | Worker stopped or failing | Worker container log; RabbitMQ queue count |
-| Events stay `pending analysis` over 60 s | Lost messages not recovered, or reconciler stopped | Reconciler "re-sent" log lines; `outbox.resend_count` |
-| Events marked `stuck` on the dashboard | Re-sent 5 times without being analyzed | Dead-letter queue; worker errors for that `event_id` |
-| Intake returns 503 | PostgreSQL unavailable | PostgreSQL container log |
+| Intake log shows `PUBLISHER ERROR` or `RECONCILER ERROR` | RabbitMQ unreachable | `RABBITMQ_URL`; is RabbitMQ running? |
+| `POST /events` returns 503 | PostgreSQL unreachable | `DATABASE_URL`; is PostgreSQL running? |
+| Events stay `pending analysis` beyond 60 s | Worker stopped, or reconciler off | Worker log shows `STARTED`; `/health` shows `"reconciler": true`; intake log shows `RESENT` lines |
+| Intake log shows `RESENT` for many events | Worker down or messages being lost | Worker log for `ERROR` lines; the RabbitMQ queue length |
+| Dashboard shows `stuck` | Event re-sent 5 times without being analyzed | Worker log for that `event_id` |
 
-**Recovery:** restart the failed container. Preserved state: all PostgreSQL tables (`pgdata`) and persistent queue messages (`mqdata`). Recovery is verified when the queue is empty, no event is `pending analysis` or `stuck`, and the reconciliation query (events without a `processed_events` row) returns 0. A `stuck` event is investigated in the dead-letter queue, fixed, and released by setting `stuck = false` and `resend_count = 0`.
+**Recovery:**
+
+| Failure | Action | Preserved state | How to verify recovery |
+|---|---|---|---|
+| Worker stopped or crashed | Start `python worker.py` again | All saved events; unacknowledged messages stay in RabbitMQ | Dashboard shows no `pending analysis` within 60 s; worker log shows `ACK` lines |
+| Messages lost | None needed: the reconciler re-sends within about 30–40 s | `events` and `outbox` rows | Intake log shows `RESENT <id>`; the worker log shows `ACK <id> processed` (observed in T10: 34–37 s) |
+| Intake stopped | Start `uvicorn intake:app` again | All saved events; unsent outbox rows are sent on restart | `/health` returns ok; senders' retries with the same `event_id` return 200 |
+| RabbitMQ restarted | Restart it; intake and worker reconnect (the worker may need restarting) | Persistent messages; outbox rows not yet sent | Intake log stops showing `PUBLISHER ERROR` |
+| PostgreSQL stopped | Restart it | Everything committed before it stopped | `POST /events` returns 202 again |
+| An event marked `stuck` | Fix the cause in the worker log, then in SQL: `UPDATE outbox SET stuck=false, resend_count=0 WHERE event_id='...'` | The event row | The event becomes `analyzed` after the next sweep |
+
+To return to a clean state for a test (this deletes all data), run `python -c "import stack; stack.reset_state()"`.
 
 **One future change:** add an LLM-based analyzer as a second consumer of the same events.
 - **Components:** a new worker reading a separate queue bound to the same events.
@@ -909,7 +1037,7 @@ Both baselines run the same fixtures on the same machine, so the only difference
 - **Data:** a separate processed table such as `processed_llm`, so the reconciler can tell what each analyzer has finished; new `rule_id` values in `flags`.
 - **Tests:** T5 and T10 repeated for the new consumer, plus tests of the LLM's cost, delay and errors. Because an LLM call cannot share the database transaction, the new consumer needs its own duplicate key (Decision 2's revisit condition).
 
-**Update and rollback:** each service is a versioned container image. To update, change the image tag and run `docker compose up`. To roll back, restore the previous tag. Database changes are numbered migration scripts that only add tables or columns, so an older image still works after a rollback. Before an update, wait for the queue to drain and no events to be pending.
+**Update and rollback (planned; the container images and Compose file are not built yet, so today an update means stopping a program, pulling the new code, and starting it again):** each service is a versioned container image. To update, change the image tag and run `docker compose up`. To roll back, restore the previous tag. Database changes are numbered migration scripts that only add tables or columns, so an older image still works after a rollback. Before an update, wait for the queue to drain and no events to be pending.
 
 **Responsible design:**
 - **People:** flags say "review suggested," never a finding of misconduct, and show the rule behind them.
@@ -920,7 +1048,7 @@ Both baselines run the same fixtures on the same machine, so the only difference
 
 | Risk | Early sign | Response or fallback |
 |---|---|---|
-| Real RabbitMQ behaves differently from E1 and E2's simulation | E3 or T10 shows lost or duplicated results | Fix the worker or reconciler before building further; fallback is the database-polled queue |
+| Real RabbitMQ behaves differently from the simulations | T5 (crash redelivery) fails on real RabbitMQ | Fix the worker before building further. Lost-message recovery is already confirmed on real RabbitMQ (T10) |
 | The 30 s threshold is too short or too long | T7 shows normal delays near 30 s, or many needless re-sends in logs | Set the threshold from T7's 95th-percentile delay plus a margin; re-run T10 |
 | Running out of time to build both designs | Steps 1–4 not passing by the end of week 2 of Assignment 5 | Build design B only and report baseline A as future work |
 | Shared test token allows forged events (M1) | Not detectable in the prototype | Documented limitation; per-student authentication in Semester II |
@@ -943,23 +1071,26 @@ Both baselines run the same fixtures on the same machine, so the only difference
 |---|---|---|---|
 | Instructor, Assignment 1 written and presentation feedback (received by 11/21/2026) | Studies did not show why reliability matters to a stakeholder; connect it to an instructor task | Added the instructor review task and a table showing how a lost event hides a flag and a duplicate creates a false flag ([Section 1](#1-problem-research-and-scope)). E1 and E2 then demonstrated both harms ([Section 9](#9-implementation-and-feasibility)). | Addressed. Instructor need is still assumption A1; next: interview one instructor or TA. |
 | Instructor, Assignment 1 written and presentation feedback (received by 11/21/2026) | Scope combined too many success criteria; choose one path and one property | One path (intake → queue → worker → dashboard) and one property: no accepted event lost or counted twice. LLM tutoring, code evaluation, and learning claims deferred ([Section 1](#1-problem-research-and-scope), [Section 2](#2-requirements-and-system-specification), [Section 4](#4-architectural-design)). | Addressed |
-| Instructor, Assignment 1 written and presentation feedback (received by 11/21/2026) | Test a worker crash and retry with fake data (for example event E17), and measure lost and duplicate events | Fixture F-H with E17 and experiment E1 ([Section 9](#9-implementation-and-feasibility)); tests T5, T6, and T10 specified with exact expected counts, units, and a queue-only baseline ([Section 8](#8-failures-and-security), [Section 10](#10-testing-and-verification)). | Partial: worker logic tested with a simulated queue; full-system results due in Assignment 5. |
+| Instructor, Assignment 1 written and presentation feedback (received by 11/21/2026) | Test a worker crash and retry with fake data (for example event E17), and measure lost and duplicate events | Fixture F-H with E17 and experiment E1 ([Section 9](#9-implementation-and-feasibility)); tests T5, T6, and T10 specified with exact expected counts, units, and a queue-only baseline ([Section 8](#8-failures-and-security), [Section 10](#10-testing-and-verification)). | Partial: lost-message recovery measured on real RabbitMQ in T10, 10 of 10 recovered in 33.9–37.0 s with 0 duplicates ([Section 10](#10-testing-and-verification)). Remaining: run crash test T5 (E17) on real RabbitMQ. |
 | Instructor, Assignments 1 and 2 presentation feedback (received by 11/21/2026) | Lead with one event reaching the dashboard; separate "recorded correctly" from "analysis is accurate" | The main question is stated first and educational accuracy is out of scope ([Section 1](#1-problem-research-and-scope)); one event, G003, is traced through every view ([Section 4](#4-architectural-design), [Section 7](#7-algorithm-design-and-execution)). | Addressed; applied in the November 23 presentation. |
-| Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Explain why the workflow needs separate services | Separation is now justified only by keeping intake fast and available while analysis is down (Q3), because E1 showed duplicate safety does not depend on it ([Section 1](#1-problem-research-and-scope), [Section 3](#3-alternatives-and-selected-solution)). | Addressed; to be measured in T7 against baseline A. |
+| Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Explain why the workflow needs separate services | Separation is now justified only by keeping intake fast and available while analysis is down (Q3), because E1 showed duplicate safety does not depend on it ([Section 1](#1-problem-research-and-scope), [Section 3](#3-alternatives-and-selected-solution)). | Partly measured: with the worker stopped, intake accepted 300 of 300 requests, 95th percentile 35.9 ms ([Section 10](#10-testing-and-verification)). Remaining: build baseline A and compare in T7. |
 | Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Define an event contract and an exact rule for "repeated" so two implementers produce the same flag | Six-field event contract, definition of "accepted", and rule R1 with threshold, window, and inclusive boundary ([Section 2](#2-requirements-and-system-specification), [Section 5](#5-component-design-and-interfaces)). In Assignment 4, R1 became a two-sided window so the flag does not depend on processing order ([Section 7](#7-algorithm-design-and-execution)). | Addressed |
 | Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Replace qualitative goals with numerical targets and concrete fixtures, including recovery conditions | Q1–Q5 have numeric targets and fixtures F-A to F-J give exact counts ([Section 2](#2-requirements-and-system-specification)); every failure states what stays saved, what the caller sees, and how it recovers ([Section 7](#7-algorithm-design-and-execution), [Section 8](#8-failures-and-security)). | Addressed |
 | Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Comparison table was a placeholder; compare both approaches on the same requirements | Baseline and candidate compared on the same requirements, with choice, reasons, and two decision records ([Section 3](#3-alternatives-and-selected-solution)). | Addressed |
 | Instructor, Assignment 2 written and presentation feedback (received by 11/21/2026) | Stale metadata, unfinished references and revision record, overlong progress note | Header matches the current template; 100–150 word progress note; this record; references completed ([Section 12](#12-revision-history-and-references)). | Addressed |
-| Own open items from Assignment 3 (11/22/2026) | Interface details left open: meaning of identical content, retry limit, future timestamps, request size, stuck events | Resolved with `content_hash`, a 5-try retry with backoff, a 300 s future limit, a 4 KB limit, and a `stuck` marker after 5 re-sends ([Section 5](#5-component-design-and-interfaces), [Section 6](#6-data-structure-design), [Section 7](#7-algorithm-design-and-execution)). | Addressed; the 30 s sweep threshold stays open until T7. |
+| Own open items from Assignment 3 (11/22/2026) | Interface details left open: meaning of identical content, retry limit, future timestamps, request size, stuck events | Resolved with `content_hash`, a 5-try retry with backoff, a 300 s future limit, a 4 KB limit, and a `stuck` marker after 5 re-sends ([Section 5](#5-component-design-and-interfaces), [Section 6](#6-data-structure-design), [Section 7](#7-algorithm-design-and-execution)). | Addressed and built (`intake.py`, `schema.sql`). Normal acceptance-to-analyzed delay measured at 0.63 s (95th percentile), so 30 s is well above it; the threshold stays open until T7 under heavier load. |
 | Instructor, Assignment 3 feedback | No new written feedback received as of 11/29/2026 | — | Will be added to this record and the affected sections when received. |
+| Instructor, Assignment 4 feedback | No feedback received for Assignment 4 as of 12/07/2026 | — | Will be added to this record and the affected sections when received. |
+| Own findings from Assignment 5 testing (12/07/2026) | The flag can be triggered by an earlier request, and the two-sided R1 window already prevents most missed flags; the design still described E3 and five containers | Sections 4–8 now carry implementation-status notes; Section 7 redefines `trigger_event_id`; Section 10 reports the burst variant; T10 uses a realistic two-phase timeline ([Section 10](#10-testing-and-verification)). | Addressed |
 
 **Unresolved items and why**
  
 - **Instructor need (A1)** is unvalidated because I have not interviewed an instructor or TA yet. The flag rule and dashboard may change after that conversation.
-- **Real RabbitMQ behavior and real recovery time** are untested because E1 and E2 simulated the queue. E3 will test both.
-- **Approach A versus B on Q3** has no evidence yet. It needs both implementations (weeks 2 to 6).
-- **The 30 s sweep threshold** is a placeholder until T7 measures normal processing delays.
-- **Implementation evidence** for T1 to T10 is due in Assignment 5; only E1 and E2 have been run.
+- **Crash redelivery on real RabbitMQ (T5)** is not yet run. T10 confirmed lost-message recovery on real RabbitMQ, but not that an unacknowledged message comes back after a crash.
+- **Approach A versus B on Q3** has only one side measured: intake stayed fast with the worker stopped, but baseline A is not built.
+- **The 30 s sweep threshold** works at light load (normal delay 0.63 s) but is untested under heavier load (T7).
+- **CI evidence** is pending until the prototype commit is pushed and the GitHub Actions run is recorded in Section 10.
+- **Docker deployment** is blocked locally (no Docker daemon); the services ran as processes, and the Compose file is not written.
  
 ### Revision history
  
@@ -972,19 +1103,20 @@ Both baselines run the same fixtures on the same machine, so the only difference
 | 11/21/2026 | Removed the Katona and Gyonyoru review from the evidence | I could not find a verifiable link for that citation |
 | 11/22/2026 | Narrowed the project to one distributed-systems question: retrieving lost events. Rewrote Sections 1 and 2 (instructor task, concrete scenario, labeled evidence, event contract, rule R1, numeric targets, fixtures F-A to F-J, planned tests T1 to T10). Completed Section 3 (baseline and alternative compared, choice and reason, Decisions 1 and 2), Section 4 (context and deployment diagrams, main-parts table, responsibilities, communication, saved state, build/reuse/simulate), Section 5 (component table, `POST /events` and reconciliation sweep contracts), and Section 9 (minimal path, experiments E1 and E2). Reorganized to the official template and left Sections 6 to 8, 10, and 11 for later; removed the unverified Katona and Gyonyoru citation. | Assignment 1 and 2 feedback (response table above) and the course handbook. E1: guarded worker 60/60 correct, naive worker 0/40. E2: queue only 0/10 correct (10 events never analyzed, 2 flags missed); with the sweep, 10/10 correct. |
 | 11/29/2026 | Completed Section 6 (records, sample values, relationships, ownership, uniqueness rules), Section 7 (pseudocode for four operations, normal, lost-message, crash, and lost-reply sequences, overlap table, resource estimate), Section 8 (six adverse scenarios, two misuse cases, demonstration plan for the lost message), Section 10 (ten tests with expected results, baselines, workload, measurements), and Section 11 (operation, risks, milestones). Refined the Section 9 path with dependencies. Resolved Section 5's open details and changed R1 to a two-sided window. | Assignment 4 requirements; feedback record in Section 12; overlap analysis in Section 7 |
+| 12/07/2026 | Built the prototype (`prototype/`: intake with outbox publisher and reconciler, worker, dashboard, schema, 7 tests), [README.md](README.md), and the CI workflow. Updated Section 9 with implementation status and run instructions; reported T1, T10, its queue-only baseline, a burst variant, and an intake benchmark in Section 10; added implementation-status notes to Sections 4–8; drafted startup, diagnosis, and recovery in Section 11. | Assignment 5 requirements. Local run 7 of 7 passed; T10: 10 of 10 lost events recovered in 33.9–37.0 s versus 10 pending and 2 missed flags without the reconciler; intake 95th percentile 35.9 ms with the worker stopped ([evidence/](evidence/)). |
  
 ### Open questions
  
 | Open question | Why it matters | Next action |
 |---|---|---|
-| What sweep threshold and interval should be used, and when is an event declared stuck? | Too short re-sends slow events; too long delays recovery; an event re-sent forever hides a real fault | Choose from T7 timings; add a re-send limit and a dashboard warning |
-| Does real RabbitMQ redeliver an unacknowledged message after the worker container is killed, as E1 assumed? | E1's conclusion depends on it | Run E3 with RabbitMQ in Docker |
+| What sweep threshold and interval should be used, and when is an event declared stuck? | Too short re-sends slow events; too long delays recovery; an event re-sent forever hides a real fault | Re-send limit (5) and `stuck` marker are built; normal delay measured at 0.63 s. Next: choose the final value from T7 under load and add a dashboard warning for `stuck` |
+| Does real RabbitMQ redeliver an unacknowledged message after the worker is killed, as E1 assumed? | E1's conclusion depends on it. T10 confirmed lost-message recovery on real RabbitMQ, but not crash redelivery | Run T5 with `CRASH_AFTER_COMMIT` on real RabbitMQ |
 | Does Approach A already meet Q3? | If it does, the extra services are not justified for this workload | Build A and run T7 on both |
 | Is a dead-letter queue after 5 failed deliveries, plus `stuck` after 5 re-sends, enough to surface every problem event? | Without a limit, one bad message can loop; a bad limit can drop real events | Inject a failing message; choose a limit in week 5 |
 | Do instructors want R1 flags and this dashboard (A1)? | The instructor-task argument rests on it | Interview one instructor or TA |
 | Is 3 requests in 600 s a useful threshold? | It is a placeholder that makes the rule testable, not an educational finding | Ask in the same interview; rerun T2 if changed |
  
-**Assistance and reuse:** I used Claude (Anthropic) to help revise this document's wording, structure, and tables in response to instructor feedback, to draft the pseudocode, sequence diagrams, and Sections 6 to 8, 10, and 11, and to write and run the E1 and E2 experiment scripts. I reviewed the design and the experiment output and am responsible for both. Reused software: PostgreSQL 16, psycopg 3, and Mermaid (for diagrams). No code, images, or data from other projects are reused.
+**Assistance and reuse:** I used Claude (Anthropic) to help revise this document's wording, structure, and tables in response to instructor feedback, to draft the pseudocode, sequence diagrams, and Sections 6 to 8, 10, and 11, to write and run the E1 and E2 experiment scripts, and in Assignment 5 to write and run the prototype in `prototype/`, its tests, the benchmark, the CI workflow, and README.md. I reviewed the design, code, and output, rerun the tests myself, and am responsible for all of it. Reused software: PostgreSQL 16, RabbitMQ, FastAPI, uvicorn, psycopg 3, pika, pytest, and GitHub Actions. No code, images, or data from other projects are reused.
  
 ### References
  
@@ -1001,6 +1133,11 @@ Both baselines run the same fixtures on the same machine, so the only difference
 - Brown, Simon. [The C4 model: diagrams.](https://c4model.com/diagrams) Basis for the context and container views in Section 4.
 - Microsoft. [Architecture decision record.](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record) Azure Well-Architected Framework. Basis for the format of Decisions 1 and 2.
 - Featonby, Malcolm. [Making retries safe with idempotent APIs.](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) Amazon Builders' Library. Supports using `event_id` as a client-chosen duplicate key (Section 5, Decision 2).
+- FastAPI. [FastAPI documentation.](https://fastapi.tiangolo.com/) Web framework used for intake and the dashboard.
+- Pika. [Pika documentation.](https://pika.readthedocs.io/en/stable/) RabbitMQ client used for publisher confirms and manual acknowledgements.
+- RabbitMQ. [Consumer Acknowledgements and Publisher Confirms.](https://www.rabbitmq.com/docs/confirms) Supports the acknowledgement and confirm settings in `common.py` and `worker.py`.
+- GitHub. [Communicating with Docker service containers.](https://docs.github.com/en/actions/use-cases-and-examples/using-containerized-services/about-service-containers) Basis for running PostgreSQL and RabbitMQ in the CI workflow.
+- pytest. [pytest documentation.](https://docs.pytest.org/en/stable/) Test runner for T1, T3, and T10.
  
 ### Supporting media and evidence
  
@@ -1014,11 +1151,19 @@ Both baselines run the same fixtures on the same machine, so the only difference
 | Figure 5, data diagram (`assets/data.png`) | Section 6 | Records, sample values, and relationships |
 | Figures 6 to 9, sequence diagrams (`assets/seq_normal.png`, `assets/seq_lost.png`, `assets/seq_crash.png`, `assets/seq_retry.png`) | Section 7 | How one event moves through the parts and recovers |
 | E1 and E2 code, run instructions, full logs | [Appendix A](#appendix-a-experiments-e1-and-e2-code-and-evidence) | Reproduce and check experiment E1 |
+| Prototype code and tests | [prototype/](prototype/) | The working path in Section 9 |
+| Run instructions | [README.md](README.md) | Install, run, test, and benchmark |
+| CI workflow | [lost-events-ci.yml](../.github/workflows/lost-events-ci.yml) | Recorded check in Sections 9 and 10 |
+| Local test run | [test_run_local.txt](evidence/test_run_local.txt) | 7 of 7 tests passed |
+| T1, T3, T10 results | [T1_normal.json](evidence/T1_normal.json), [T3_retry_lost_reply.json](evidence/T3_retry_lost_reply.json), [T10_lost_messages_with_reconciler.json](evidence/T10_lost_messages_with_reconciler.json), [T10_baseline_queue_only.json](evidence/T10_baseline_queue_only.json), [T10_variant_burst.json](evidence/T10_variant_burst.json) | Raw evidence for Section 10 |
+| Benchmark | [benchmark_summary.json](evidence/benchmark_summary.json), [benchmark_requests.csv](evidence/benchmark_requests.csv), [benchmark_output.txt](evidence/benchmark_output.txt) | Measurement and baseline in Section 10 |
+| Program logs | [evidence/logs/](evidence/logs/) | Intake, worker, and dashboard logs for every run |
+| Dashboard screenshots | [before recovery](evidence/dashboard_before_recovery.png), [after recovery](evidence/dashboard_after_recovery.png) | G003 pending, then analyzed |
 
 ### Final document check
 
 - [x] Terms and examples make the project understandable to a beginner.
-- [ ] All twelve sections contain project-specific content.
+- [x] All twelve sections contain project-specific content.
 - [x] Requirements connect to design and tests.
 - [x] Architecture, components, data, and algorithms agree.
 - [x] Targets and plans are separate from observations.

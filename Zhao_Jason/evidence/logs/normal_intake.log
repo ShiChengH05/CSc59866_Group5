@@ -1,0 +1,29 @@
+2026-12-07T10:32:07.700 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-07T10:32:07.701 intake STARTED reconciler=True interval=10.0s threshold=30.0s
+2026-12-07T10:32:07.702 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=12, family=2, type=1, proto=6, laddr=('127.0.0.1', 46678), raddr=('127.0.0.1', 5672)>
+2026-12-07T10:32:07.702 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fdb772b4ad0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fdb772b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-07T10:32:07.705 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fdb772b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:07.705 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fdb772b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:07.705 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fdb772b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:07.705 pika.adapters.blocking_connection Created channel=1
+2026-12-07T10:32:10.111 intake ACCEPTED E1
+2026-12-07T10:32:10.116 intake ACCEPTED E2
+2026-12-07T10:32:10.121 intake ACCEPTED E3
+2026-12-07T10:32:10.717 intake PUBLISHED E1
+2026-12-07T10:32:10.720 intake PUBLISHED E2
+2026-12-07T10:32:10.722 intake PUBLISHED E3
+2026-12-07T10:32:11.901 intake STARTED reconciler=True interval=10.0s threshold=30.0s
+2026-12-07T10:32:11.901 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-07T10:32:11.901 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=12, family=2, type=1, proto=6, laddr=('127.0.0.1', 44908), raddr=('127.0.0.1', 5672)>
+2026-12-07T10:32:11.902 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f15fe2b4ad0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f15fe2b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-07T10:32:11.905 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f15fe2b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:11.905 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f15fe2b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:11.905 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f15fe2b4ad0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:32:11.905 pika.adapters.blocking_connection Created channel=1
+2026-12-07T10:32:14.325 intake ACCEPTED G003
+2026-12-07T10:32:14.329 intake REPEAT G003 -> 200 saved outcome
+2026-12-07T10:32:14.332 intake REPEAT G003 -> 200 saved outcome
+2026-12-07T10:32:14.335 intake REPEAT G003 -> 200 saved outcome
+2026-12-07T10:32:14.337 intake REPEAT G003 -> 200 saved outcome
+2026-12-07T10:32:14.340 intake REPEAT G003 -> 200 saved outcome
+2026-12-07T10:32:14.342 intake CONFLICT G003 -> 409

@@ -1,0 +1,30 @@
+{
+  "test": "T10_variant_burst_no_reconciler",
+  "recorded_utc": "2026-12-07T15:34:24+00:00",
+  "setup": "Same 10 dropped messages as T10, reconciler off, but all 100 requests sent in one burst (each student's requests are all saved before any is analyzed).",
+  "question": "Does losing the third request's message still hide the flag?",
+  "observed": {
+    "responses_202": 100,
+    "analyzed": 90,
+    "pending": [
+      "G003",
+      "G008",
+      "G012",
+      "G027",
+      "G033",
+      "G041",
+      "G056",
+      "G064",
+      "G079",
+      "G095"
+    ],
+    "flags": 5,
+    "flagged_students": [
+      "G-S1",
+      "G-S2",
+      "G-S3",
+      "G-S4",
+      "G-S5"
+    ]
+  }
+}

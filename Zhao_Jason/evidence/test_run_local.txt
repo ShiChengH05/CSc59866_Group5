@@ -1,0 +1,19 @@
+Local test run 2026-12-07T15:30:16Z
+Python 3.13.18, PostgreSQL 16.15, RabbitMQ 3.12.1 (Erlang/OTP 25), Linux x86_64, 2 CPUs, all processes on one machine
+Settings: T10 sweep every 10 s, threshold 30 s (design defaults)
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.3.4, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/a5/Zhao_Jason/prototype
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 7 items
+
+tests/test_lost_messages.py::test_t10_lost_messages_recovered PASSED     [ 14%]
+tests/test_lost_messages.py::test_t10_baseline_without_reconciler PASSED [ 28%]
+tests/test_normal.py::test_t1_normal_operation PASSED                    [ 42%]
+tests/test_normal.py::test_t3_retry_after_lost_reply PASSED              [ 57%]
+tests/test_rule_and_validation.py::test_r1_fixtures PASSED               [ 71%]
+tests/test_rule_and_validation.py::test_r1_order_independent PASSED      [ 85%]
+tests/test_rule_and_validation.py::test_validation_rejects_bad_input PASSED [100%]
+
+======================== 7 passed in 118.53s (0:01:58) =========================

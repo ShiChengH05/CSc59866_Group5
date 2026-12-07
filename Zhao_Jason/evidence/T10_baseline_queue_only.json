@@ -1,0 +1,44 @@
+{
+  "test": "T10_baseline_queue_only",
+  "recorded_utc": "2026-12-07T15:32:07+00:00",
+  "code_revision": "uncommitted",
+  "setup": "Same as T10 but reconciler off (queue-only baseline). Waited 60 s, longer than the reconciler run needed.",
+  "expected": {
+    "analyzed": 90,
+    "pending": [
+      "G003",
+      "G008",
+      "G012",
+      "G027",
+      "G033",
+      "G041",
+      "G056",
+      "G064",
+      "G079",
+      "G095"
+    ],
+    "flags": 3
+  },
+  "observed": {
+    "responses_202": 100,
+    "analyzed": 90,
+    "pending": [
+      "G003",
+      "G008",
+      "G012",
+      "G027",
+      "G033",
+      "G041",
+      "G056",
+      "G064",
+      "G079",
+      "G095"
+    ],
+    "flags": 3,
+    "flagged_students": [
+      "G-S3",
+      "G-S4",
+      "G-S5"
+    ]
+  }
+}

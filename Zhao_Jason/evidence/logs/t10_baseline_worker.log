@@ -1,0 +1,108 @@
+2026-12-07T10:31:02.006 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-07T10:31:02.006 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=7, family=2, type=1, proto=6, laddr=('127.0.0.1', 44280), raddr=('127.0.0.1', 5672)>
+2026-12-07T10:31:02.006 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f49023d4830>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f49023d4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-07T10:31:02.010 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f49023d4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:31:02.010 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f49023d4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:31:02.010 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f49023d4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-07T10:31:02.010 pika.adapters.blocking_connection Created channel=1
+2026-12-07T10:31:02.012 worker STARTED drop_ids=['G003', 'G008', 'G012', 'G027', 'G033', 'G041', 'G056', 'G064', 'G079', 'G095'] crash_after_commit=-
+2026-12-07T10:31:03.725 worker ACK G001 processed
+2026-12-07T10:31:03.729 worker ACK G002 processed
+2026-12-07T10:31:03.730 worker ACK G004 processed
+2026-12-07T10:31:04.732 worker ACK G005 processed
+2026-12-07T10:31:04.734 worker ACK G006 processed
+2026-12-07T10:31:04.737 worker ACK G007 processed
+2026-12-07T10:31:04.740 worker ACK G009 processed
+2026-12-07T10:31:04.742 worker ACK G010 processed
+2026-12-07T10:31:04.744 worker ACK G011 processed
+2026-12-07T10:31:04.745 worker DROPPED G012 (test hook: simulated lost message)
+2026-12-07T10:31:04.747 worker ACK G014 processed
+2026-12-07T10:31:04.749 worker ACK G015 processed
+2026-12-07T10:31:04.751 worker ACK G016 processed
+2026-12-07T10:31:04.753 worker ACK G017 processed
+2026-12-07T10:31:04.754 worker ACK G019 processed
+2026-12-07T10:31:04.755 worker ACK G020 processed
+2026-12-07T10:31:04.757 worker ACK G021 processed
+2026-12-07T10:31:04.758 worker ACK G022 processed
+2026-12-07T10:31:04.761 worker ACK G024 processed
+2026-12-07T10:31:04.762 worker ACK G025 processed
+2026-12-07T10:31:04.764 worker ACK G026 processed
+2026-12-07T10:31:04.764 worker DROPPED G027 (test hook: simulated lost message)
+2026-12-07T10:31:04.766 worker ACK G028 processed
+2026-12-07T10:31:04.768 worker ACK G029 processed
+2026-12-07T10:31:04.770 worker ACK G030 processed
+2026-12-07T10:31:04.771 worker ACK G031 processed
+2026-12-07T10:31:04.772 worker ACK G032 processed
+2026-12-07T10:31:04.773 worker DROPPED G033 (test hook: simulated lost message)
+2026-12-07T10:31:04.774 worker ACK G034 processed
+2026-12-07T10:31:04.776 worker ACK G035 processed
+2026-12-07T10:31:04.778 worker ACK G036 processed
+2026-12-07T10:31:04.779 worker ACK G037 processed
+2026-12-07T10:31:04.781 worker ACK G038 processed
+2026-12-07T10:31:04.782 worker ACK G039 processed
+2026-12-07T10:31:04.784 worker ACK G040 processed
+2026-12-07T10:31:04.784 worker DROPPED G041 (test hook: simulated lost message)
+2026-12-07T10:31:04.787 worker ACK G042 processed
+2026-12-07T10:31:04.788 worker ACK G043 processed
+2026-12-07T10:31:04.790 worker ACK G044 processed
+2026-12-07T10:31:04.791 worker ACK G045 processed
+2026-12-07T10:31:04.792 worker ACK G046 processed
+2026-12-07T10:31:04.793 worker ACK G047 processed
+2026-12-07T10:31:04.794 worker ACK G048 processed
+2026-12-07T10:31:04.796 worker ACK G049 processed
+2026-12-07T10:31:04.797 worker ACK G050 processed
+2026-12-07T10:31:04.798 worker ACK G051 processed
+2026-12-07T10:31:04.799 worker ACK G052 processed
+2026-12-07T10:31:04.800 worker ACK G053 processed
+2026-12-07T10:31:04.802 worker ACK G054 processed
+2026-12-07T10:31:04.803 worker ACK G055 processed
+2026-12-07T10:31:04.803 worker DROPPED G056 (test hook: simulated lost message)
+2026-12-07T10:31:04.804 worker ACK G057 processed
+2026-12-07T10:31:04.806 worker ACK G058 processed
+2026-12-07T10:31:04.808 worker ACK G059 processed
+2026-12-07T10:31:04.809 worker ACK G060 processed
+2026-12-07T10:31:04.810 worker ACK G061 processed
+2026-12-07T10:31:04.811 worker ACK G062 processed
+2026-12-07T10:31:04.813 worker ACK G063 processed
+2026-12-07T10:31:04.813 worker DROPPED G064 (test hook: simulated lost message)
+2026-12-07T10:31:04.814 worker ACK G065 processed
+2026-12-07T10:31:04.815 worker ACK G066 processed
+2026-12-07T10:31:04.817 worker ACK G067 processed
+2026-12-07T10:31:04.818 worker ACK G068 processed
+2026-12-07T10:31:04.819 worker ACK G069 processed
+2026-12-07T10:31:04.820 worker ACK G070 processed
+2026-12-07T10:31:04.821 worker ACK G071 processed
+2026-12-07T10:31:04.822 worker ACK G072 processed
+2026-12-07T10:31:04.824 worker ACK G073 processed
+2026-12-07T10:31:04.825 worker ACK G074 processed
+2026-12-07T10:31:04.826 worker ACK G075 processed
+2026-12-07T10:31:04.827 worker ACK G076 processed
+2026-12-07T10:31:04.829 worker ACK G077 processed
+2026-12-07T10:31:04.830 worker ACK G078 processed
+2026-12-07T10:31:04.830 worker DROPPED G079 (test hook: simulated lost message)
+2026-12-07T10:31:04.832 worker ACK G080 processed
+2026-12-07T10:31:04.833 worker ACK G081 processed
+2026-12-07T10:31:04.834 worker ACK G082 processed
+2026-12-07T10:31:04.836 worker ACK G083 processed
+2026-12-07T10:31:04.837 worker ACK G084 processed
+2026-12-07T10:31:04.838 worker ACK G085 processed
+2026-12-07T10:31:04.840 worker ACK G086 processed
+2026-12-07T10:31:04.841 worker ACK G087 processed
+2026-12-07T10:31:04.842 worker ACK G088 processed
+2026-12-07T10:31:04.843 worker ACK G089 processed
+2026-12-07T10:31:04.844 worker ACK G090 processed
+2026-12-07T10:31:04.845 worker ACK G091 processed
+2026-12-07T10:31:04.846 worker ACK G092 processed
+2026-12-07T10:31:04.846 worker ACK G093 processed
+2026-12-07T10:31:04.847 worker ACK G094 processed
+2026-12-07T10:31:04.847 worker DROPPED G095 (test hook: simulated lost message)
+2026-12-07T10:31:04.848 worker ACK G096 processed
+2026-12-07T10:31:04.849 worker ACK G097 processed
+2026-12-07T10:31:04.850 worker ACK G098 processed
+2026-12-07T10:31:04.851 worker ACK G099 processed
+2026-12-07T10:31:04.852 worker ACK G100 processed
+2026-12-07T10:31:07.848 worker DROPPED G003 (test hook: simulated lost message)
+2026-12-07T10:31:07.850 worker DROPPED G008 (test hook: simulated lost message)
+2026-12-07T10:31:07.856 worker ACK G013 processed, FLAGGED G-S3
+2026-12-07T10:31:07.857 worker ACK G018 processed, FLAGGED G-S4
+2026-12-07T10:31:07.859 worker ACK G023 processed, FLAGGED G-S5

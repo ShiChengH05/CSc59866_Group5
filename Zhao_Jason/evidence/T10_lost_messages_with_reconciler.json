@@ -1,0 +1,131 @@
+{
+  "test": "T10_lost_messages_with_reconciler",
+  "recorded_utc": "2026-12-07T15:31:01+00:00",
+  "code_revision": "uncommitted",
+  "setup": "Real RabbitMQ. F-J: 100 events from 20 students; worker drops the first delivery of ['G003', 'G008', 'G012', 'G027', 'G033', 'G041', 'G056', 'G064', 'G079', 'G095']. Reconciler on: sweep every 10 s, threshold 30 s. Each student's third request is sent after the first two are analyzed.",
+  "expected": {
+    "after_queue_drained": {
+      "analyzed": 90,
+      "pending": [
+        "G003",
+        "G008",
+        "G012",
+        "G027",
+        "G033",
+        "G041",
+        "G056",
+        "G064",
+        "G079",
+        "G095"
+      ],
+      "flags": 3
+    },
+    "after_recovery": {
+      "analyzed": 100,
+      "pending": [],
+      "flags": 5,
+      "flagged_students": [
+        "G-S1",
+        "G-S2",
+        "G-S3",
+        "G-S4",
+        "G-S5"
+      ]
+    },
+    "max_recovery_seconds": "<= 60.0",
+    "after_late_duplicate_of_G003": {
+      "processed_events": 100,
+      "max_rows_per_event": 1
+    }
+  },
+  "observed": {
+    "responses_202": 100,
+    "responses_other": 0,
+    "after_queue_drained": {
+      "analyzed": 90,
+      "pending": [
+        "G003",
+        "G008",
+        "G012",
+        "G027",
+        "G033",
+        "G041",
+        "G056",
+        "G064",
+        "G079",
+        "G095"
+      ],
+      "flags": 3,
+      "flagged_students": [
+        "G-S3",
+        "G-S4",
+        "G-S5"
+      ],
+      "seconds_since_start": 4.3
+    },
+    "after_recovery": {
+      "analyzed": 100,
+      "pending": [],
+      "flags": 5,
+      "flagged_students": [
+        "G-S1",
+        "G-S2",
+        "G-S3",
+        "G-S4",
+        "G-S5"
+      ],
+      "seconds_since_start": 38.6
+    },
+    "recovery_seconds_per_lost_event": {
+      "G003": {
+        "seconds": 33.86,
+        "resend_count": 1
+      },
+      "G008": {
+        "seconds": 33.87,
+        "resend_count": 1
+      },
+      "G012": {
+        "seconds": 37.0,
+        "resend_count": 1
+      },
+      "G027": {
+        "seconds": 37.01,
+        "resend_count": 1
+      },
+      "G033": {
+        "seconds": 37.01,
+        "resend_count": 1
+      },
+      "G041": {
+        "seconds": 37.01,
+        "resend_count": 1
+      },
+      "G056": {
+        "seconds": 37.01,
+        "resend_count": 1
+      },
+      "G064": {
+        "seconds": 37.01,
+        "resend_count": 1
+      },
+      "G079": {
+        "seconds": 37.02,
+        "resend_count": 1
+      },
+      "G095": {
+        "seconds": 37.02,
+        "resend_count": 1
+      }
+    },
+    "max_recovery_seconds": 37.02,
+    "after_late_duplicate_of_G003": {
+      "events": 100,
+      "outbox": 100,
+      "processed_events": 100,
+      "flags": 5,
+      "resent_total": 10,
+      "max_rows_per_event": 1
+    }
+  }
+}

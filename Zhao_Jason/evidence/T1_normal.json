@@ -1,0 +1,49 @@
+{
+  "test": "T1_normal",
+  "recorded_utc": "2026-12-07T15:32:11+00:00",
+  "code_revision": "uncommitted",
+  "setup": "Fresh database and queue; intake, worker, dashboard running. Send F-A: S1 sends E1 10:00, E2 10:04, E3 10:08 (full-solution requests).",
+  "expected": {
+    "responses": [
+      202,
+      202,
+      202
+    ],
+    "events": 3,
+    "outbox": 3,
+    "processed_events": 3,
+    "flags": 1,
+    "flagged_students": [
+      "S1"
+    ],
+    "dashboard_status": {
+      "analyzed": 3
+    }
+  },
+  "observed": {
+    "responses": [
+      202,
+      202,
+      202
+    ],
+    "reply_body": {
+      "event_id": "E1",
+      "status": "accepted",
+      "tutor_reply": "Try tracing the loop by hand first."
+    },
+    "events": 3,
+    "outbox": 3,
+    "processed_events": 3,
+    "flags": 1,
+    "resent_total": 0,
+    "max_rows_per_event": 1,
+    "flagged_students": [
+      "S1"
+    ],
+    "dashboard_status": {
+      "analyzed": 3
+    },
+    "seconds_to_all_analyzed": 1.034,
+    "dashboard_shows_review_sentence": true
+  }
+}
