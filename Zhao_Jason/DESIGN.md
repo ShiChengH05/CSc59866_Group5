@@ -934,7 +934,7 @@ Both baselines run the same fixtures on the same machine, so the only difference
 | Accept response time | milliseconds, median and 95th percentile | Timed by the simulator per request | **All** requests, including 400, 401, 409, 413 and 503 |
 | Acceptance-to-analyzed delay | seconds, 95th percentile | `processed_at` minus `received_at` | Events analyzed while the worker runs |
 
-**Actual results:** The local test run on 12/07/2026 passed all 7 tests ([test_run_local.txt](evidence/test_run_local.txt)): T1, T3, T10 and its queue-only baseline, plus three unit tests for rule R1 and input validation. Environment: one machine, Linux x86_64, 2 CPUs, Python 3.13.18, PostgreSQL 16.15, RabbitMQ 3.12.1. Database and queue were reset before every test.
+**Actual results:** The first test run on 12/07/2026, in Claude's Linux workspace (see Assistance and reuse in Section 12), passed all 7 tests ([test_run_local.txt](evidence/test_run_local.txt)): T1, T3, T10 and its queue-only baseline, plus three unit tests for rule R1 and input validation. Environment: one machine, Linux x86_64, 2 CPUs, Python 3.13.18, PostgreSQL 16.15, RabbitMQ 3.12.1. Database and queue were reset before every test.
 
 **Normal test: T1, normal operation** (F1, F2, F4)
 
@@ -1115,7 +1115,7 @@ To return to a clean state for a test (this deletes all data), run `python -c "i
 | Do instructors want R1 flags and this dashboard (A1)? | The instructor-task argument rests on it | Interview one instructor or TA |
 | Is 3 requests in 600 s a useful threshold? | It is a placeholder that makes the rule testable, not an educational finding | Ask in the same interview; rerun T2 if changed |
  
-**Assistance and reuse:** I used Claude (Anthropic) to help revise this document's wording, structure, and tables in response to instructor feedback, to draft the pseudocode, sequence diagrams, and Sections 6 to 8, 10, and 11, to write and run the E1 and E2 experiment scripts, and in Assignment 5 to write and run the prototype in `prototype/`, its tests, the benchmark, the CI workflow, and README.md. I reviewed the design, code, and output, rerun the tests myself, and am responsible for all of it. Reused software: PostgreSQL 16, RabbitMQ, FastAPI, uvicorn, psycopg 3, pika, pytest, and GitHub Actions. No code, images, or data from other projects are reused.
+**Assistance and reuse:** I used Claude (Anthropic) to help revise this document's wording, structure, and tables in response to instructor feedback, to draft the pseudocode, sequence diagrams, and Sections 6 to 8, 10, and 11, to write and run the E1 and E2 experiment scripts, and in Assignment 5 to write and run the prototype in `prototype/`, its tests, the benchmark, the CI workflow, and README.md. The tests and benchmark were run in Claude's Linux workspace and then again by GitHub Actions on the repository (Section 10); I have not yet rerun them on my own computer. I reviewed the design, code, and results, and I am responsible for all of it. Reused software: PostgreSQL 16, RabbitMQ, FastAPI, uvicorn, psycopg 3, pika, pytest, and GitHub Actions. No code, images, or data from other projects are reused.
  
 ### References
  
