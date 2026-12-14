@@ -1,0 +1,32 @@
+flowchart TB
+    SIM(["Laptop host: simulator + tests (Python)"])
+    BR(["Laptop host: browser"])
+    subgraph DC["DOCKER COMPOSE on the same laptop"]
+        INT["intake :8000<br/>(+ publisher, reconciler)"]
+        DASH["dashboard :8080"]
+        MQ[["rabbitmq :5672"]]
+        WRK["worker<br/>(stopped and restarted by tests)"]
+        PG[("postgres :5432")]
+    end
+    V1[("volume mqdata<br/>survives restart")]
+    V2[("volume pgdata<br/>survives restart")]
+
+    SIM -->|"HTTP POST /events"| INT
+    BR -->|"HTTP GET /dashboard"| DASH
+    INT -->|"publish"| MQ
+    MQ -->|"deliver"| WRK
+    INT -->|"SQL"| PG
+    WRK -->|"SQL"| PG
+    DASH -->|"SQL, read only"| PG
+    MQ -.- V1
+    PG -.- V2
+
+    classDef store fill:#E8F0FE,stroke:#1A56DB,stroke-width:2px,color:#0B1F44;
+    classDef service fill:#FFFFFF,stroke:#374151,stroke-width:1.5px,color:#111827;
+    classDef actor fill:#F3F4F6,stroke:#6B7280,stroke-width:1px,color:#111827;
+    classDef vol fill:#F9FAFB,stroke:#9CA3AF,stroke-width:1px,stroke-dasharray:4 4,color:#374151;
+    class MQ,PG store;
+    class INT,DASH,WRK service;
+    class SIM,BR actor;
+    class V1,V2 vol;
+    style DC fill:#F8FAFC,stroke:#6B7280,stroke-width:1.5px

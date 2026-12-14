@@ -14,9 +14,11 @@ EVIDENCE_DIR = pathlib.Path(os.environ.get("EVIDENCE_DIR", HERE.parent / "eviden
 
 
 def git_revision() -> str:
+    """Short commit ID; '+local-changes' if the working copy differs from that commit."""
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True,
-                              text=True, timeout=5).stdout.strip() or "uncommitted"
+        run = lambda *a: subprocess.run(["git", *a], cwd=HERE, capture_output=True, text=True, timeout=5).stdout.strip()
+        rev = run("rev-parse", "--short", "HEAD") or "uncommitted"
+        return rev + ("+local-changes" if run("status", "--porcelain", ".") else "")
     except Exception:
         return "uncommitted"
 
@@ -28,6 +30,6 @@ def record():
 
     def _record(name: str, data: dict):
         data = {"test": name, "recorded_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "code_revision": os.environ.get("GITHUB_SHA", git_revision())[:12], **data}
+                "code_revision": os.environ.get("GITHUB_SHA", "")[:12] or git_revision(), **data}
         (EVIDENCE_DIR / f"{name}.json").write_text(json.dumps(data, indent=2, default=str))
     return _record

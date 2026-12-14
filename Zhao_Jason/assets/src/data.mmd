@@ -1,0 +1,32 @@
+erDiagram
+    events ||--|| outbox : "has delivery state"
+    events ||--o| processed_events : "analyzed once"
+    events ||--o| flags : "triggers"
+    events {
+        text event_id PK "G003"
+        text student_id "G-S1"
+        text session_id "sess-1"
+        timestamptz occurred_at "10:08:00"
+        text event_type "full_solution_request"
+        text content_hash "SHA-256"
+        timestamptz received_at "10:08:01"
+    }
+    outbox {
+        text event_id PK "G003"
+        timestamptz published_at "10:08:02"
+        timestamptz last_sent_at "10:08:02"
+        int resend_count "1"
+        bool stuck "false"
+    }
+    processed_events {
+        text event_id PK "G003"
+        timestamptz processed_at "10:08:40"
+    }
+    flags {
+        bigint flag_id PK "1"
+        text student_id "G-S1"
+        text session_id "sess-1"
+        text rule_id "R1"
+        text trigger_event_id FK "G003"
+        text reason "Review suggested"
+    }

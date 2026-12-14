@@ -1,0 +1,70 @@
+# Docker Compose deployment of the prototype (Section 4, deployment view): five containers.
+#   docker compose up -d --build --wait      start everything (first start also creates the tables)
+#   docker compose stop worker               stop analysis; intake keeps accepting events
+#   docker compose down                      stop and remove containers, KEEP the data volumes
+#   docker compose down -v                   also delete all data (pgdata, mqdata)
+name: lost-events
+
+x-app: &app
+  build: ./prototype
+  restart: unless-stopped
+  environment:
+    DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+    RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2F
+  depends_on:
+    postgres: {condition: service_healthy}
+    rabbitmq: {condition: service_healthy}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./prototype/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro   # runs on first start only
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13
+    ports: ["5672:5672"]
+    volumes:
+      - mqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  intake:                       # POST /events, outbox publisher, reconciler
+    <<: *app
+    command: ["uvicorn", "intake:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:                       # analysis worker; tests stop and start only this container
+    <<: *app
+    command: ["python", "worker.py"]
+
+  dashboard:                    # read-only instructor view
+    <<: *app
+    command: ["uvicorn", "dashboard:app", "--host", "0.0.0.0", "--port", "8080"]
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/summary?token=instructor-token')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
+  mqdata:

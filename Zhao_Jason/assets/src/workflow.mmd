@@ -1,0 +1,31 @@
+flowchart TB
+    SIM(["Simulator<br/>(fictional students)"])
+    API["Intake API<br/>validate, save once,<br/>reply 202 or 200"]
+    DB[("PostgreSQL - source of truth<br/>events | outbox |<br/>processed_events | flags")]
+    PUB["Outbox publisher<br/>sends unsent events"]
+    MQ[["RabbitMQ queue<br/>events.to_analyze"]]
+    WRK["Analysis worker<br/>applies rule R1,<br/>ignores repeats"]
+    REC["Reconciler<br/>every 10 s: find saved events<br/>not analyzed after 30 s"]
+    DASH["Dashboard<br/>read only"]
+    INS(["Instructor"])
+
+    SIM -->|"1  POST /events"| API
+    API -->|"2  save event + outbox row<br/>(one transaction)"| DB
+    DB -->|"3a  read unsent rows"| PUB
+    PUB -->|"3b  publish event ID"| MQ
+    MQ -->|"4  deliver<br/>(may repeat)"| WRK
+    WRK -->|"5  save processed + flag<br/>(one transaction), then ack"| DB
+    INS -->|"6  open dashboard"| DASH
+    DASH -->|"7  read events,<br/>status, flags"| DB
+    DB -.->|"8a  find lost events"| REC
+    REC -.->|"8b  re-send lost event"| MQ
+
+    classDef store fill:#E8F0FE,stroke:#1A56DB,stroke-width:2px,color:#0B1F44;
+    classDef service fill:#FFFFFF,stroke:#374151,stroke-width:1.5px,color:#111827;
+    classDef recovery fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#451A03;
+    classDef actor fill:#F3F4F6,stroke:#6B7280,stroke-width:1px,color:#111827;
+    class DB,MQ store;
+    class API,PUB,WRK,DASH service;
+    class REC recovery;
+    class SIM,INS actor;
+    linkStyle 8,9 stroke:#B45309,stroke-width:2px;

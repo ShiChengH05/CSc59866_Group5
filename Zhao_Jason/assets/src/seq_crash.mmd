@@ -1,0 +1,15 @@
+sequenceDiagram
+    autonumber
+    participant Q as RabbitMQ
+    participant W as Worker
+    participant D as PostgreSQL
+    Q->>W: deliver G003
+    W->>D: INSERT processed_events + flag (one transaction)
+    Note over D: COMMIT done
+    Note over W: CRASH before ack
+    Note over Q: no ack, so redeliver
+    Q->>W: deliver G003 again
+    W->>D: INSERT processed_events
+    D-->>W: conflict, 0 rows: already processed
+    Note over W: ROLLBACK, write nothing
+    W->>Q: ack G003

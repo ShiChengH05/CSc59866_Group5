@@ -1,0 +1,21 @@
+flowchart TB
+    SIM(["Simulator script<br/>(stands in for students)"])
+    INS(["Instructor or TA<br/>(web browser)"])
+    SYS["MONITORING PROTOTYPE<br/>(system boundary)<br/><br/>accepts events, applies R1,<br/>re-sends lost events,<br/>shows review flags"]
+    LLM["LLM API<br/>(deferred)"]
+    CODE["Code evaluation<br/>(deferred)"]
+
+    SIM -->|"HTTP POST /events"| SYS
+    SYS -->|"202 + fixed reply"| SIM
+    INS -->|"HTTP GET /dashboard"| SYS
+    SYS -->|"events, status, flags"| INS
+    SYS -.->|"not connected<br/>in Semester I"| LLM
+    SYS -.->|"not connected<br/>in Semester I"| CODE
+
+    classDef system fill:#E8F0FE,stroke:#1A56DB,stroke-width:2px,color:#0B1F44;
+    classDef actor fill:#F3F4F6,stroke:#6B7280,stroke-width:1px,color:#111827;
+    classDef deferred fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,stroke-dasharray:5 5,color:#6B7280;
+    class SYS system;
+    class SIM,INS actor;
+    class LLM,CODE deferred;
+    linkStyle 4,5 stroke:#9CA3AF,stroke-width:1.5px;

@@ -22,6 +22,9 @@ THRESHOLD = 3
 MAX_BODY_BYTES = 4096
 FUTURE_LIMIT_SECONDS = 300
 RESEND_LIMIT = 5
+# Benchmark-only: extra CPU work per analyzed event (ms), standing in for a heavier analyzer.
+# Default 0. Used identically by the worker (design B) and baseline A, so both do the same work.
+ANALYSIS_CPU_MS = float(os.environ.get("ANALYSIS_CPU_MS", "0"))
 TUTOR_REPLY = "Try tracing the loop by hand first."
 REASON = ("Review suggested. This is not a finding of misconduct. "
           "Rule R1: 3 or more full-solution requests within 600 seconds.")
@@ -65,6 +68,17 @@ def content_hash(ev: dict, occurred: datetime) -> str:
                  "session_id": ev["session_id"], "occurred_at": occurred.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "event_type": ev["event_type"], "text": ev["text"]}
     return hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def simulated_analysis_cost() -> None:
+    """Busy-wait ANALYSIS_CPU_MS of pure-Python CPU work (holds the interpreter lock, like real analysis)."""
+    if ANALYSIS_CPU_MS <= 0:
+        return
+    import time
+    end = time.perf_counter() + ANALYSIS_CPU_MS / 1000
+    x = 0
+    while time.perf_counter() < end:
+        x += 1
 
 
 def r1_flag(times: list[datetime]) -> bool:

@@ -53,8 +53,8 @@ class Stack:
                                "--log-level", "warning"], self.intake_env)
         wait_http(f"{INTAKE}/health")
 
-    def start_worker(self):
-        self._start("worker", [sys.executable, "worker.py"], self.worker_env)
+    def start_worker(self, key="worker", extra_env=None):
+        self._start(key, [sys.executable, "worker.py"], {**self.worker_env, **(extra_env or {})})
         time.sleep(1.5)
 
     def start_dashboard(self):
@@ -78,6 +78,17 @@ class Stack:
             except subprocess.TimeoutExpired:
                 p.kill()
 
+    def kill(self, key):
+        """Hard stop (SIGKILL): no cleanup, like a crash or power loss."""
+        p = self.procs.pop(key, None)
+        if p and p.poll() is None:
+            p.kill()
+            p.wait(10)
+
+    def exited(self, key) -> bool:
+        p = self.procs.get(key)
+        return p is not None and p.poll() is not None
+
     def stop_all(self):
         for key in list(self.procs):
             self.stop(key)
@@ -97,6 +108,29 @@ def wait_http(url, headers=None, timeout=30):
 
 def send(ev) -> requests.Response:
     return requests.post(f"{INTAKE}/events", data=json.dumps(ev), headers=SENDER, timeout=10)
+
+
+def send_with_retry(ev, tries=5) -> int:
+    """The simulator's retry policy (Section 5): on no reply or 503, resend the SAME event_id,
+    waiting 1, 2, 4, 8 s. Returns the final HTTP status, or 0 if every try failed."""
+    for i in range(tries):
+        try:
+            r = send(ev)
+            if r.status_code != 503:
+                return r.status_code
+        except requests.RequestException:
+            pass
+        if i < tries - 1:
+            time.sleep(2 ** i)
+    return 0
+
+
+def queue_depth() -> int:
+    """Messages waiting in the queue (ready, not delivered to a connected worker)."""
+    conn = pika.BlockingConnection(pika.URLParameters(c.RABBITMQ_URL))
+    n = conn.channel().queue_declare(queue=c.QUEUE, durable=True, passive=True).method.message_count
+    conn.close()
+    return n
 
 
 def summary() -> dict:

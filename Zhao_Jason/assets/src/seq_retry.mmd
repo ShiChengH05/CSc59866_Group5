@@ -1,0 +1,14 @@
+sequenceDiagram
+    autonumber
+    participant S as Simulator
+    participant I as Intake API
+    participant D as PostgreSQL
+    S->>I: POST /events G003
+    I->>D: INSERT events + outbox
+    Note over D: COMMIT: G003 accepted
+    I--xS: 202 reply LOST
+    Note over S: timeout, outcome unknown
+    S->>I: POST /events G003 again (same event_id)
+    I->>D: INSERT ... ON CONFLICT DO NOTHING
+    D-->>I: 0 rows, same content hash
+    I-->>S: 200 OK + saved outcome

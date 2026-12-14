@@ -1,0 +1,13 @@
+flowchart LR
+    A(["1. Student asks<br/>the AI tutor for help"]) --> B["2. Request recorded<br/>as an event"]
+    B --> C["3. Analysis applies<br/>the review rule"]
+    C --> D(["4. Instructor reviews<br/>flags on the dashboard"])
+    B -. "event lost or counted twice" .-> X["Flag missed or false;<br/>no error reported"]
+    X -.-> D
+    classDef step fill:#FFFFFF,stroke:#374151,stroke-width:1.5px,color:#111827;
+    classDef person fill:#F3F4F6,stroke:#6B7280,stroke-width:1px,color:#111827;
+    classDef bad fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#451A03;
+    class B,C step;
+    class A,D person;
+    class X bad;
+    linkStyle 3,4 stroke:#B45309,stroke-width:2px;

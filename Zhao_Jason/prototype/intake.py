@@ -6,6 +6,7 @@ Settings (environment variables):
     SWEEP_INTERVAL_S     seconds between sweeps (default 10)
     SWEEP_THRESHOLD_S    re-send events last sent more than this many seconds ago (default 30)
     PUBLISH_INTERVAL_S   seconds between outbox publisher passes (default 1)
+    POOL_TIMEOUT_S       seconds a request waits for a database connection before 503 (default 5)
 """
 
 import json
@@ -28,6 +29,7 @@ RECONCILER_ENABLED = os.environ.get("RECONCILER_ENABLED", "1") == "1"
 SWEEP_INTERVAL = float(os.environ.get("SWEEP_INTERVAL_S", "10"))
 SWEEP_THRESHOLD = float(os.environ.get("SWEEP_THRESHOLD_S", "30"))
 PUBLISH_INTERVAL = float(os.environ.get("PUBLISH_INTERVAL_S", "1"))
+POOL_TIMEOUT = float(os.environ.get("POOL_TIMEOUT_S", "5"))
 
 pool: ConnectionPool | None = None
 stop = threading.Event()
@@ -139,7 +141,7 @@ def reconciler_loop() -> None:
 @asynccontextmanager
 async def lifespan(_app):
     global pool
-    pool = ConnectionPool(c.DATABASE_URL, min_size=2, max_size=12, open=True)
+    pool = ConnectionPool(c.DATABASE_URL, min_size=2, max_size=12, open=True, timeout=POOL_TIMEOUT)
     threads = [threading.Thread(target=publisher_loop, daemon=True)]
     if RECONCILER_ENABLED:
         threads.append(threading.Thread(target=reconciler_loop, daemon=True))

@@ -15,6 +15,21 @@ F_A = [event("E1", "S1", BASE), event("E2", "S1", BASE + timedelta(minutes=4)),
        event("E3", "S1", BASE + timedelta(minutes=8))]
 
 
+# F-B to F-E (rule R1 boundaries) and the crash fixtures F-H and F-I.
+def _at(*secs):
+    return [BASE + timedelta(seconds=x) for x in secs]
+
+
+F_B = [event(e, "S2", t) for e, t in zip(["E4", "E5", "E6"], _at(0, 300, 660))]          # 660 s: no flag
+F_C = [event(f"E{n}", "S3", t, "question", "Can you explain this loop?")
+       for n, t in zip(range(7, 12), _at(0, 120, 240, 360, 480))]                          # questions: no flag
+F_D = [event(e, "S4", t) for e, t in zip(["E12", "E13", "E14"], _at(0, 300, 600))]        # exactly 600 s: flag
+F_E = [event(e, "S5", t) for e, t in zip(["E15", "E16", "E18"], _at(0, 300, 601))]        # 601 s: no flag
+EXPECTED_FLAGS_FA_FE = ["S1", "S4"]
+F_H = [event(e, "S6", t) for e, t in zip(["E19", "E20", "E17"], _at(0, 240, 480))]        # crash on E17
+F_I = [event(e, "S7", t) for e, t in zip(["E21", "E22"], _at(0, 240))]                    # crash on E22
+
+
 def f_g():
     """F-G: 20 students x 5 events = 100. G-S1..G-S5 each send 3 full-solution requests
     4 minutes apart plus 2 questions (5 flags expected); the other 15 send only questions."""

@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    participant S as Simulator
+    participant I as Intake API
+    participant D as PostgreSQL
+    participant P as Publisher
+    participant Q as RabbitMQ
+    participant W as Worker
+    S->>I: POST /events G003
+    I->>D: INSERT events + outbox (one transaction)
+    Note over D: COMMIT: G003 accepted
+    I-->>S: 202 Accepted + tutor reply
+    P->>D: read unsent outbox rows
+    P->>Q: publish G003
+    P->>D: set published_at
+    Q->>W: deliver G003
+    W->>D: INSERT processed_events + flag G-S1 (one transaction)
+    W->>Q: ack G003

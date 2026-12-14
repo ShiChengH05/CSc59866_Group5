@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    participant S as Simulator
+    participant I as Intake API
+    participant D as PostgreSQL
+    participant P as Publisher
+    participant Q as RabbitMQ
+    participant W as Worker
+    participant R as Reconciler
+    S->>I: POST /events G003
+    I->>D: INSERT events + outbox (one transaction)
+    Note over D: COMMIT: G003 accepted
+    I-->>S: 202 Accepted + tutor reply
+    P->>Q: publish G003
+    Note over Q,W: message LOST: worker never sees G003
+    Note over D: G003 pending analysis, G-S1 not flagged
+    R->>D: every 10 s: find events with no processed row, last sent over 30 s ago
+    D-->>R: G003
+    R->>Q: re-publish G003
+    R->>D: last_sent_at = now, resend_count = 1
+    Q->>W: deliver G003
+    W->>D: INSERT processed_events + flag G-S1 (one transaction)
+    W->>Q: ack G003
+    Note over W: if the late original arrives, it is ignored
