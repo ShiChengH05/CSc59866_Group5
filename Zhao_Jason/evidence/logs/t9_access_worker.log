@@ -1,0 +1,11 @@
+2026-12-14T02:03:43.381 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-14T02:03:43.381 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=7, family=2, type=1, proto=6, laddr=('127.0.0.1', 37452), raddr=('127.0.0.1', 5672)>
+2026-12-14T02:03:43.382 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fcdb6bd0830>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fcdb6bd0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-14T02:03:43.384 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fcdb6bd0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:03:43.384 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fcdb6bd0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:03:43.384 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fcdb6bd0830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:03:43.384 pika.adapters.blocking_connection Created channel=1
+2026-12-14T02:03:43.385 worker STARTED drop_ids=[] crash_after_commit=- fail_ids=[]
+2026-12-14T02:03:45.262 worker ACK E1 processed, FLAGGED S1
+2026-12-14T02:03:45.265 worker ACK E2 processed
+2026-12-14T02:03:45.266 worker ACK E3 processed

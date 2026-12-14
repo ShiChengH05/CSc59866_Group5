@@ -1,0 +1,85 @@
+{
+  "test": "T8_invalid_input_and_access",
+  "recorded_utc": "2026-12-14T07:03:42+00:00",
+  "code_revision": "bc35780+local-changes",
+  "setup": "Send each invalid request to a running intake. For the database case, a second intake instance is started with DATABASE_URL pointing at a port where no database listens.",
+  "expected": {
+    "status": {
+      "missing event_id": 400,
+      "bad event_type": 400,
+      "text 2,001 characters": 400,
+      "occurred_at 10 minutes ahead": 400,
+      "5 KB body": 413,
+      "wrong token": 401,
+      "not JSON": 400,
+      "valid event, database unreachable": 503
+    },
+    "rows_stored": 0
+  },
+  "observed": {
+    "missing event_id": {
+      "status": 400,
+      "body": {
+        "status": "rejected",
+        "error": "missing_field",
+        "field": "event_id"
+      }
+    },
+    "bad event_type": {
+      "status": 400,
+      "body": {
+        "status": "rejected",
+        "error": "invalid_value",
+        "field": "event_type"
+      }
+    },
+    "text 2,001 characters": {
+      "status": 400,
+      "body": {
+        "status": "rejected",
+        "error": "too_long",
+        "field": "text"
+      }
+    },
+    "occurred_at 10 minutes ahead": {
+      "status": 400,
+      "body": {
+        "status": "rejected",
+        "error": "future_timestamp",
+        "field": "occurred_at"
+      }
+    },
+    "5 KB body": {
+      "status": 413,
+      "body": {
+        "status": "rejected",
+        "error": "body_too_large"
+      }
+    },
+    "wrong token": {
+      "status": 401,
+      "body": {
+        "status": "rejected",
+        "error": "unauthorized"
+      }
+    },
+    "not JSON": {
+      "status": 400,
+      "body": {
+        "status": "rejected",
+        "error": "invalid_json"
+      }
+    },
+    "valid event, database unreachable": {
+      "status": 503,
+      "body": {
+        "status": "rejected",
+        "error": "store_unavailable"
+      }
+    }
+  },
+  "rows_stored": {
+    "events": 0,
+    "outbox": 0
+  }
+}

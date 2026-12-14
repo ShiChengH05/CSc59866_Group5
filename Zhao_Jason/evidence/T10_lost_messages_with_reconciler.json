@@ -1,7 +1,7 @@
 {
   "test": "T10_lost_messages_with_reconciler",
-  "recorded_utc": "2026-12-07T15:31:01+00:00",
-  "code_revision": "uncommitted",
+  "recorded_utc": "2026-12-14T07:04:30+00:00",
+  "code_revision": "bc35780+local-changes",
   "setup": "Real RabbitMQ. F-J: 100 events from 20 students; worker drops the first delivery of ['G003', 'G008', 'G012', 'G027', 'G033', 'G041', 'G056', 'G064', 'G079', 'G095']. Reconciler on: sweep every 10 s, threshold 30 s. Each student's third request is sent after the first two are analyzed.",
   "expected": {
     "after_queue_drained": {
@@ -61,7 +61,7 @@
         "G-S4",
         "G-S5"
       ],
-      "seconds_since_start": 4.3
+      "seconds_since_start": 4.0
     },
     "after_recovery": {
       "analyzed": 100,
@@ -78,11 +78,11 @@
     },
     "recovery_seconds_per_lost_event": {
       "G003": {
-        "seconds": 33.86,
+        "seconds": 33.84,
         "resend_count": 1
       },
       "G008": {
-        "seconds": 33.87,
+        "seconds": 33.84,
         "resend_count": 1
       },
       "G012": {
@@ -110,7 +110,7 @@
         "resend_count": 1
       },
       "G079": {
-        "seconds": 37.02,
+        "seconds": 37.01,
         "resend_count": 1
       },
       "G095": {

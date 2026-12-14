@@ -1,0 +1,59 @@
+{
+  "test": "T4_worker_outage",
+  "recorded_utc": "2026-12-14T07:05:52+00:00",
+  "code_revision": "bc35780+local-changes",
+  "setup": "Stop the worker. Send F-A (E1, E2, E3 for S1). Check the dashboard. Start the worker.",
+  "expected": {
+    "responses": [
+      202,
+      202,
+      202
+    ],
+    "while_stopped": {
+      "status": {
+        "pending analysis": 3
+      },
+      "flags": 0
+    },
+    "after_restart": {
+      "status": {
+        "analyzed": 3
+      },
+      "flags": 1
+    },
+    "seconds": "<= 60"
+  },
+  "observed": {
+    "responses": [
+      202,
+      202,
+      202
+    ],
+    "while_stopped": {
+      "status": {
+        "pending analysis": 3
+      },
+      "flags": 0,
+      "messages_waiting": 3
+    },
+    "after_restart": {
+      "status": {
+        "analyzed": 3
+      },
+      "flags": 1,
+      "flagged_students": [
+        "S1"
+      ]
+    },
+    "seconds_from_restart_to_all_analyzed": 1.52,
+    "note": "includes the harness's fixed 1.5 s wait while the worker connects",
+    "counts": {
+      "events": 3,
+      "outbox": 3,
+      "processed_events": 3,
+      "flags": 1,
+      "resent_total": 0,
+      "max_rows_per_event": 1
+    }
+  }
+}

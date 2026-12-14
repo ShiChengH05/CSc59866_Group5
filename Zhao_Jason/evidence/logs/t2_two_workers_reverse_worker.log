@@ -1,0 +1,18 @@
+2026-12-14T02:06:33.050 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-14T02:06:33.050 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=7, family=2, type=1, proto=6, laddr=('127.0.0.1', 48944), raddr=('127.0.0.1', 5672)>
+2026-12-14T02:06:33.051 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fb17c3f4830>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fb17c3f4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-14T02:06:33.054 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fb17c3f4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:33.054 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fb17c3f4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:33.054 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7fb17c3f4830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:33.055 pika.adapters.blocking_connection Created channel=1
+2026-12-14T02:06:33.056 worker STARTED drop_ids=[] crash_after_commit=- fail_ids=[]
+2026-12-14T02:06:36.683 worker ACK E1 processed, FLAGGED S1
+2026-12-14T02:06:36.685 worker ACK E11 processed
+2026-12-14T02:06:36.689 worker ACK E12 processed, FLAGGED S4
+2026-12-14T02:06:36.692 worker ACK E14 processed
+2026-12-14T02:06:36.694 worker ACK E16 processed
+2026-12-14T02:06:36.698 worker ACK E18 processed
+2026-12-14T02:06:36.701 worker ACK E3 processed
+2026-12-14T02:06:36.703 worker ACK E5 processed
+2026-12-14T02:06:36.706 worker ACK E7 processed
+2026-12-14T02:06:36.709 worker ACK E8 processed

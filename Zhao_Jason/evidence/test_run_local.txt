@@ -1,19 +1,24 @@
-Local test run 2026-12-07T15:30:16Z
-Python 3.13.18, PostgreSQL 16.15, RabbitMQ 3.12.1 (Erlang/OTP 25), Linux x86_64, 2 CPUs, all processes on one machine
-Settings: T10 sweep every 10 s, threshold 30 s (design defaults)
-
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-8.3.4, pluggy-1.6.0 -- /usr/local/bin/python3
-rootdir: /home/claude/a5/Zhao_Jason/prototype
+rootdir: /home/claude/a6/repo/Zhao_Jason/prototype
 plugins: platformdirs-4.13.5, anyio-4.15.1
-collecting ... collected 7 items
-
-tests/test_lost_messages.py::test_t10_lost_messages_recovered PASSED     [ 14%]
-tests/test_lost_messages.py::test_t10_baseline_without_reconciler PASSED [ 28%]
-tests/test_normal.py::test_t1_normal_operation PASSED                    [ 42%]
-tests/test_normal.py::test_t3_retry_after_lost_reply PASSED              [ 57%]
-tests/test_rule_and_validation.py::test_r1_fixtures PASSED               [ 71%]
-tests/test_rule_and_validation.py::test_r1_order_independent PASSED      [ 85%]
-tests/test_rule_and_validation.py::test_validation_rejects_bad_input PASSED [100%]
-
-======================== 7 passed in 118.53s (0:01:58) =========================
+collecting ... collected 15 items
+tests/test_crash.py::test_t5_crash_after_commit_before_ack[FH-events0-E17-3-1] PASSED [  6%]
+tests/test_crash.py::test_t5_crash_after_commit_before_ack[FI-events1-E22-2-0] PASSED [ 13%]
+tests/test_input_and_access.py::test_t8_invalid_input_and_access PASSED  [ 20%]
+tests/test_input_and_access.py::test_t9_flag_wording_and_dashboard_access PASSED [ 26%]
+tests/test_lost_messages.py::test_t10_lost_messages_recovered PASSED     [ 33%]
+tests/test_lost_messages.py::test_t10_baseline_without_reconciler PASSED [ 40%]
+tests/test_normal.py::test_t1_normal_operation PASSED                    [ 46%]
+tests/test_normal.py::test_t3_retry_after_lost_reply PASSED              [ 53%]
+tests/test_outage.py::test_t4_worker_outage PASSED                       [ 60%]
+tests/test_poison.py::test_t11_failing_event_marked_stuck PASSED         [ 66%]
+tests/test_reconciliation_100.py::test_t6_reconciliation_100_events PASSED [ 73%]
+tests/test_rule_and_validation.py::test_r1_fixtures PASSED               [ 80%]
+tests/test_rule_and_validation.py::test_r1_order_independent PASSED      [ 86%]
+tests/test_rule_and_validation.py::test_validation_rejects_bad_input PASSED [ 93%]
+tests/test_two_workers.py::test_t2_rule_r1_with_two_workers PASSED       [100%]
+=============================== warnings summary ===============================
+../../../../../../usr/local/lib/python3.13/site-packages/requests/__init__.py:113
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 15 passed, 1 warning in 195.39s (0:03:15) ===================

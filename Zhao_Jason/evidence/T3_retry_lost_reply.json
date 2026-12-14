@@ -1,7 +1,7 @@
 {
   "test": "T3_retry_lost_reply",
-  "recorded_utc": "2026-12-07T15:32:14+00:00",
-  "code_revision": "uncommitted",
+  "recorded_utc": "2026-12-14T07:05:44+00:00",
+  "code_revision": "bc35780+local-changes",
   "setup": "Send G003, ignore the reply, resend identical G003 5 times, then send G003 with different text.",
   "expected": {
     "first": 202,

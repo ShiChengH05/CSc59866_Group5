@@ -1,7 +1,7 @@
 {
   "test": "T1_normal",
-  "recorded_utc": "2026-12-07T15:32:11+00:00",
-  "code_revision": "uncommitted",
+  "recorded_utc": "2026-12-14T07:05:40+00:00",
+  "code_revision": "bc35780+local-changes",
   "setup": "Fresh database and queue; intake, worker, dashboard running. Send F-A: S1 sends E1 10:00, E2 10:04, E3 10:08 (full-solution requests).",
   "expected": {
     "responses": [
@@ -43,7 +43,7 @@
     "dashboard_status": {
       "analyzed": 3
     },
-    "seconds_to_all_analyzed": 1.034,
+    "seconds_to_all_analyzed": 1.052,
     "dashboard_shows_review_sentence": true
   }
 }

@@ -1,0 +1,243 @@
+2026-12-14T02:06:15.595 intake STARTED reconciler=True interval=2.0s threshold=5.0s
+2026-12-14T02:06:15.596 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-14T02:06:15.596 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=14, family=2, type=1, proto=6, laddr=('127.0.0.1', 50816), raddr=('127.0.0.1', 5672)>
+2026-12-14T02:06:15.597 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a42990980>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a42990980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-14T02:06:15.606 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a42990980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:15.607 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a42990980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:15.607 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a42990980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:15.607 pika.adapters.blocking_connection Created channel=1
+2026-12-14T02:06:17.597 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-14T02:06:17.598 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=16, family=2, type=1, proto=6, laddr=('127.0.0.1', 46600), raddr=('127.0.0.1', 5672)>
+2026-12-14T02:06:17.599 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a4297efd0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a4297efd0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-14T02:06:17.603 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a4297efd0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:17.603 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a4297efd0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:17.603 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f8a4297efd0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:17.603 pika.adapters.blocking_connection Created channel=1
+2026-12-14T02:06:18.011 intake ACCEPTED G001
+2026-12-14T02:06:18.016 intake ACCEPTED G002
+2026-12-14T02:06:18.020 intake ACCEPTED G003
+2026-12-14T02:06:18.024 intake ACCEPTED G004
+2026-12-14T02:06:18.028 intake ACCEPTED G005
+2026-12-14T02:06:18.032 intake ACCEPTED G006
+2026-12-14T02:06:18.035 intake ACCEPTED G007
+2026-12-14T02:06:18.038 intake ACCEPTED G008
+2026-12-14T02:06:18.041 intake ACCEPTED G009
+2026-12-14T02:06:18.043 intake ACCEPTED G010
+2026-12-14T02:06:18.047 intake ACCEPTED G011
+2026-12-14T02:06:18.050 intake ACCEPTED G012
+2026-12-14T02:06:18.054 intake ACCEPTED G013
+2026-12-14T02:06:18.057 intake ACCEPTED G014
+2026-12-14T02:06:18.060 intake ACCEPTED G015
+2026-12-14T02:06:18.062 intake ACCEPTED G016
+2026-12-14T02:06:18.065 intake ACCEPTED G017
+2026-12-14T02:06:18.068 intake ACCEPTED G018
+2026-12-14T02:06:18.071 intake ACCEPTED G019
+2026-12-14T02:06:18.077 intake ACCEPTED G020
+2026-12-14T02:06:18.080 intake ACCEPTED G021
+2026-12-14T02:06:18.084 intake ACCEPTED G022
+2026-12-14T02:06:18.086 intake ACCEPTED G023
+2026-12-14T02:06:18.089 intake ACCEPTED G024
+2026-12-14T02:06:18.092 intake ACCEPTED G025
+2026-12-14T02:06:18.095 intake ACCEPTED G026
+2026-12-14T02:06:18.098 intake ACCEPTED G027
+2026-12-14T02:06:18.101 intake ACCEPTED G028
+2026-12-14T02:06:18.103 intake ACCEPTED G029
+2026-12-14T02:06:18.106 intake ACCEPTED G030
+2026-12-14T02:06:18.108 intake ACCEPTED G031
+2026-12-14T02:06:18.111 intake ACCEPTED G032
+2026-12-14T02:06:18.114 intake ACCEPTED G033
+2026-12-14T02:06:18.116 intake ACCEPTED G034
+2026-12-14T02:06:18.621 intake PUBLISHED G001
+2026-12-14T02:06:18.625 intake PUBLISHED G002
+2026-12-14T02:06:18.627 intake PUBLISHED G003
+2026-12-14T02:06:18.629 intake PUBLISHED G004
+2026-12-14T02:06:18.631 intake PUBLISHED G005
+2026-12-14T02:06:18.633 intake PUBLISHED G006
+2026-12-14T02:06:18.635 intake PUBLISHED G007
+2026-12-14T02:06:18.637 intake PUBLISHED G008
+2026-12-14T02:06:18.639 intake PUBLISHED G009
+2026-12-14T02:06:18.641 intake PUBLISHED G010
+2026-12-14T02:06:18.642 intake PUBLISHED G011
+2026-12-14T02:06:18.645 intake PUBLISHED G012
+2026-12-14T02:06:18.647 intake PUBLISHED G013
+2026-12-14T02:06:18.648 intake PUBLISHED G014
+2026-12-14T02:06:18.649 intake PUBLISHED G015
+2026-12-14T02:06:18.651 intake PUBLISHED G016
+2026-12-14T02:06:18.653 intake PUBLISHED G017
+2026-12-14T02:06:18.655 intake PUBLISHED G018
+2026-12-14T02:06:18.657 intake PUBLISHED G019
+2026-12-14T02:06:18.658 intake PUBLISHED G020
+2026-12-14T02:06:18.660 intake PUBLISHED G021
+2026-12-14T02:06:18.661 intake PUBLISHED G022
+2026-12-14T02:06:18.662 intake PUBLISHED G023
+2026-12-14T02:06:18.664 intake PUBLISHED G024
+2026-12-14T02:06:18.665 intake PUBLISHED G025
+2026-12-14T02:06:18.667 intake PUBLISHED G026
+2026-12-14T02:06:18.668 intake PUBLISHED G027
+2026-12-14T02:06:18.671 intake PUBLISHED G028
+2026-12-14T02:06:18.673 intake PUBLISHED G029
+2026-12-14T02:06:18.674 intake PUBLISHED G030
+2026-12-14T02:06:18.676 intake PUBLISHED G031
+2026-12-14T02:06:18.678 intake PUBLISHED G032
+2026-12-14T02:06:18.680 intake PUBLISHED G033
+2026-12-14T02:06:18.683 intake PUBLISHED G034
+2026-12-14T02:06:19.622 intake ACCEPTED G035
+2026-12-14T02:06:19.626 intake ACCEPTED G036
+2026-12-14T02:06:19.629 intake ACCEPTED G037
+2026-12-14T02:06:19.632 intake ACCEPTED G038
+2026-12-14T02:06:19.634 intake ACCEPTED G039
+2026-12-14T02:06:19.637 intake ACCEPTED G040
+2026-12-14T02:06:19.639 intake ACCEPTED G041
+2026-12-14T02:06:19.642 intake ACCEPTED G042
+2026-12-14T02:06:19.644 intake ACCEPTED G043
+2026-12-14T02:06:19.647 intake ACCEPTED G044
+2026-12-14T02:06:19.649 intake ACCEPTED G045
+2026-12-14T02:06:19.652 intake ACCEPTED G046
+2026-12-14T02:06:19.654 intake ACCEPTED G047
+2026-12-14T02:06:19.657 intake ACCEPTED G048
+2026-12-14T02:06:19.659 intake ACCEPTED G049
+2026-12-14T02:06:19.665 intake ACCEPTED G050
+2026-12-14T02:06:19.668 intake ACCEPTED G051
+2026-12-14T02:06:19.670 intake ACCEPTED G052
+2026-12-14T02:06:19.673 intake ACCEPTED G053
+2026-12-14T02:06:19.675 intake ACCEPTED G054
+2026-12-14T02:06:19.678 intake ACCEPTED G055
+2026-12-14T02:06:19.680 intake ACCEPTED G056
+2026-12-14T02:06:19.683 intake ACCEPTED G057
+2026-12-14T02:06:19.687 intake ACCEPTED G058
+2026-12-14T02:06:19.688 intake PUBLISHED G035
+2026-12-14T02:06:19.690 intake PUBLISHED G036
+2026-12-14T02:06:19.691 intake ACCEPTED G059
+2026-12-14T02:06:19.692 intake PUBLISHED G037
+2026-12-14T02:06:20.094 intake STARTED reconciler=True interval=2.0s threshold=5.0s
+2026-12-14T02:06:20.099 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-14T02:06:20.100 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=14, family=2, type=1, proto=6, laddr=('127.0.0.1', 46610), raddr=('127.0.0.1', 5672)>
+2026-12-14T02:06:20.101 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f6625188980>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f6625188980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-14T02:06:20.107 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f6625188980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:20.107 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f6625188980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:20.108 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f6625188980> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:20.108 pika.adapters.blocking_connection Created channel=1
+2026-12-14T02:06:20.114 intake PUBLISHED G035
+2026-12-14T02:06:20.115 intake PUBLISHED G036
+2026-12-14T02:06:20.116 intake PUBLISHED G037
+2026-12-14T02:06:20.116 intake PUBLISHED G038
+2026-12-14T02:06:20.117 intake PUBLISHED G039
+2026-12-14T02:06:20.118 intake PUBLISHED G040
+2026-12-14T02:06:20.118 intake PUBLISHED G041
+2026-12-14T02:06:20.119 intake PUBLISHED G042
+2026-12-14T02:06:20.120 intake PUBLISHED G043
+2026-12-14T02:06:20.120 intake PUBLISHED G044
+2026-12-14T02:06:20.121 intake PUBLISHED G045
+2026-12-14T02:06:20.121 intake PUBLISHED G046
+2026-12-14T02:06:20.122 intake PUBLISHED G047
+2026-12-14T02:06:20.122 intake PUBLISHED G048
+2026-12-14T02:06:20.123 intake PUBLISHED G049
+2026-12-14T02:06:20.123 intake PUBLISHED G050
+2026-12-14T02:06:20.124 intake PUBLISHED G051
+2026-12-14T02:06:20.124 intake PUBLISHED G052
+2026-12-14T02:06:20.125 intake PUBLISHED G053
+2026-12-14T02:06:20.125 intake PUBLISHED G054
+2026-12-14T02:06:20.126 intake PUBLISHED G055
+2026-12-14T02:06:20.126 intake PUBLISHED G056
+2026-12-14T02:06:20.127 intake PUBLISHED G057
+2026-12-14T02:06:20.128 intake PUBLISHED G058
+2026-12-14T02:06:20.128 intake PUBLISHED G059
+2026-12-14T02:06:20.323 intake ACCEPTED G060
+2026-12-14T02:06:20.328 intake ACCEPTED G061
+2026-12-14T02:06:20.331 intake ACCEPTED G062
+2026-12-14T02:06:20.335 intake ACCEPTED G063
+2026-12-14T02:06:20.337 intake ACCEPTED G064
+2026-12-14T02:06:21.132 intake PUBLISHED G060
+2026-12-14T02:06:21.134 intake PUBLISHED G061
+2026-12-14T02:06:21.135 intake PUBLISHED G062
+2026-12-14T02:06:21.137 intake PUBLISHED G063
+2026-12-14T02:06:21.138 intake PUBLISHED G064
+2026-12-14T02:06:21.843 intake ACCEPTED G065
+2026-12-14T02:06:21.846 intake ACCEPTED G066
+2026-12-14T02:06:21.850 intake ACCEPTED G067
+2026-12-14T02:06:21.856 intake ACCEPTED G068
+2026-12-14T02:06:21.861 intake ACCEPTED G069
+2026-12-14T02:06:21.865 intake ACCEPTED G070
+2026-12-14T02:06:21.868 intake ACCEPTED G071
+2026-12-14T02:06:21.872 intake ACCEPTED G072
+2026-12-14T02:06:21.875 intake ACCEPTED G073
+2026-12-14T02:06:21.879 intake ACCEPTED G074
+2026-12-14T02:06:21.882 intake ACCEPTED G075
+2026-12-14T02:06:21.886 intake ACCEPTED G076
+2026-12-14T02:06:21.889 intake ACCEPTED G077
+2026-12-14T02:06:21.892 intake ACCEPTED G078
+2026-12-14T02:06:21.899 intake ACCEPTED G079
+2026-12-14T02:06:21.907 intake ACCEPTED G080
+2026-12-14T02:06:21.910 intake ACCEPTED G081
+2026-12-14T02:06:21.913 intake ACCEPTED G082
+2026-12-14T02:06:21.917 intake ACCEPTED G083
+2026-12-14T02:06:21.921 intake ACCEPTED G084
+2026-12-14T02:06:21.924 intake ACCEPTED G085
+2026-12-14T02:06:21.927 intake ACCEPTED G086
+2026-12-14T02:06:21.931 intake ACCEPTED G087
+2026-12-14T02:06:21.934 intake ACCEPTED G088
+2026-12-14T02:06:21.937 intake ACCEPTED G089
+2026-12-14T02:06:21.940 intake ACCEPTED G090
+2026-12-14T02:06:21.943 intake ACCEPTED G091
+2026-12-14T02:06:21.946 intake ACCEPTED G092
+2026-12-14T02:06:21.949 intake ACCEPTED G093
+2026-12-14T02:06:21.952 intake ACCEPTED G094
+2026-12-14T02:06:22.094 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-14T02:06:22.096 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=16, family=2, type=1, proto=6, laddr=('127.0.0.1', 46616), raddr=('127.0.0.1', 5672)>
+2026-12-14T02:06:22.096 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f66251816d0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f66251816d0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-14T02:06:22.099 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f66251816d0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:22.099 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f66251816d0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:22.099 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f66251816d0> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:22.099 pika.adapters.blocking_connection Created channel=1
+2026-12-14T02:06:22.143 intake PUBLISHED G065
+2026-12-14T02:06:22.146 intake PUBLISHED G066
+2026-12-14T02:06:22.148 intake PUBLISHED G067
+2026-12-14T02:06:22.149 intake PUBLISHED G068
+2026-12-14T02:06:22.150 intake PUBLISHED G069
+2026-12-14T02:06:22.152 intake PUBLISHED G070
+2026-12-14T02:06:22.154 intake PUBLISHED G071
+2026-12-14T02:06:22.156 intake PUBLISHED G072
+2026-12-14T02:06:22.157 intake PUBLISHED G073
+2026-12-14T02:06:22.159 intake PUBLISHED G074
+2026-12-14T02:06:22.160 intake PUBLISHED G075
+2026-12-14T02:06:22.162 intake PUBLISHED G076
+2026-12-14T02:06:22.165 intake PUBLISHED G077
+2026-12-14T02:06:22.166 intake PUBLISHED G078
+2026-12-14T02:06:22.168 intake PUBLISHED G079
+2026-12-14T02:06:22.169 intake PUBLISHED G080
+2026-12-14T02:06:22.171 intake PUBLISHED G081
+2026-12-14T02:06:22.172 intake PUBLISHED G082
+2026-12-14T02:06:22.173 intake PUBLISHED G083
+2026-12-14T02:06:22.175 intake PUBLISHED G084
+2026-12-14T02:06:22.177 intake PUBLISHED G085
+2026-12-14T02:06:22.178 intake PUBLISHED G086
+2026-12-14T02:06:22.180 intake PUBLISHED G087
+2026-12-14T02:06:22.183 intake PUBLISHED G088
+2026-12-14T02:06:22.185 intake PUBLISHED G089
+2026-12-14T02:06:22.186 intake PUBLISHED G090
+2026-12-14T02:06:22.189 intake PUBLISHED G091
+2026-12-14T02:06:22.191 intake PUBLISHED G092
+2026-12-14T02:06:22.193 intake PUBLISHED G093
+2026-12-14T02:06:22.194 intake PUBLISHED G094
+2026-12-14T02:06:23.459 intake ACCEPTED G095
+2026-12-14T02:06:23.463 intake ACCEPTED G096
+2026-12-14T02:06:23.467 intake ACCEPTED G097
+2026-12-14T02:06:23.471 intake ACCEPTED G098
+2026-12-14T02:06:23.475 intake ACCEPTED G099
+2026-12-14T02:06:23.480 intake ACCEPTED G100
+2026-12-14T02:06:23.486 intake REPEAT G004 -> 200 saved outcome
+2026-12-14T02:06:23.490 intake REPEAT G014 -> 200 saved outcome
+2026-12-14T02:06:23.493 intake REPEAT G015 -> 200 saved outcome
+2026-12-14T02:06:23.497 intake REPEAT G018 -> 200 saved outcome
+2026-12-14T02:06:23.501 intake REPEAT G029 -> 200 saved outcome
+2026-12-14T02:06:23.505 intake REPEAT G032 -> 200 saved outcome
+2026-12-14T02:06:23.509 intake REPEAT G036 -> 200 saved outcome
+2026-12-14T02:06:23.512 intake REPEAT G082 -> 200 saved outcome
+2026-12-14T02:06:23.515 intake REPEAT G087 -> 200 saved outcome
+2026-12-14T02:06:23.519 intake REPEAT G095 -> 200 saved outcome
+2026-12-14T02:06:24.200 intake PUBLISHED G095
+2026-12-14T02:06:24.202 intake PUBLISHED G096
+2026-12-14T02:06:24.204 intake PUBLISHED G097
+2026-12-14T02:06:24.207 intake PUBLISHED G098
+2026-12-14T02:06:24.210 intake PUBLISHED G099
+2026-12-14T02:06:24.212 intake PUBLISHED G100

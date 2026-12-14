@@ -1,0 +1,233 @@
+{
+  "recorded_utc": "2026-12-14T07:09:20+00:00",
+  "workload": "F-G, 100 events per run, 10 concurrent senders, 20 events/s, 3 runs per cell",
+  "environment": {
+    "python": "3.13.18",
+    "postgresql": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+    "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "cpus": 2,
+    "note": "all processes on one machine"
+  },
+  "cells": {
+    "B_normal": {
+      "requests": 300,
+      "unsuccessful": 0,
+      "unsuccessful_per_run": [
+        0,
+        0,
+        0
+      ],
+      "response_ms_successful": {
+        "median": 4.9,
+        "p95": 6.8,
+        "max": 9.6
+      },
+      "per_run_p95_ms": [
+        7.4,
+        6.9,
+        6.0
+      ],
+      "accept_to_analyzed_s": {
+        "median": 0.55,
+        "p95": 0.98,
+        "max": 1.03
+      },
+      "accepted_per_run": [
+        100,
+        100,
+        100
+      ],
+      "accepted_not_analyzed_at_end": [
+        0,
+        0,
+        0
+      ],
+      "max_rows_per_event": 1
+    },
+    "A_normal": {
+      "requests": 300,
+      "unsuccessful": 0,
+      "unsuccessful_per_run": [
+        0,
+        0,
+        0
+      ],
+      "response_ms_successful": {
+        "median": 4.4,
+        "p95": 6.2,
+        "max": 14.2
+      },
+      "per_run_p95_ms": [
+        6.6,
+        6.3,
+        6.1
+      ],
+      "accept_to_analyzed_s": {
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.01
+      },
+      "accepted_per_run": [
+        100,
+        100,
+        100
+      ],
+      "accepted_not_analyzed_at_end": [
+        0,
+        0,
+        0
+      ],
+      "max_rows_per_event": 1
+    },
+    "B_heavy_analysis": {
+      "requests": 300,
+      "unsuccessful": 0,
+      "unsuccessful_per_run": [
+        0,
+        0,
+        0
+      ],
+      "response_ms_successful": {
+        "median": 4.3,
+        "p95": 7.6,
+        "max": 12.8
+      },
+      "per_run_p95_ms": [
+        8.7,
+        6.8,
+        7.5
+      ],
+      "accept_to_analyzed_s": {
+        "median": 1.09,
+        "p95": 1.19,
+        "max": 1.21
+      },
+      "accepted_per_run": [
+        100,
+        100,
+        100
+      ],
+      "accepted_not_analyzed_at_end": [
+        0,
+        0,
+        0
+      ],
+      "max_rows_per_event": 1
+    },
+    "A_heavy_analysis": {
+      "requests": 300,
+      "unsuccessful": 0,
+      "unsuccessful_per_run": [
+        0,
+        0,
+        0
+      ],
+      "response_ms_successful": {
+        "median": 55.4,
+        "p95": 96.8,
+        "max": 132.2
+      },
+      "per_run_p95_ms": [
+        96.6,
+        105.6,
+        89.4
+      ],
+      "accept_to_analyzed_s": {
+        "median": 0.12,
+        "p95": 0.26,
+        "max": 0.26
+      },
+      "accepted_per_run": [
+        100,
+        100,
+        100
+      ],
+      "accepted_not_analyzed_at_end": [
+        0,
+        0,
+        0
+      ],
+      "max_rows_per_event": 1
+    },
+    "B_analysis_crash": {
+      "requests": 300,
+      "unsuccessful": 0,
+      "unsuccessful_per_run": [
+        0,
+        0,
+        0
+      ],
+      "response_ms_successful": {
+        "median": 4.9,
+        "p95": 7.2,
+        "max": 24.6
+      },
+      "per_run_p95_ms": [
+        6.9,
+        7.8,
+        5.8
+      ],
+      "accept_to_analyzed_s": {
+        "median": 0.85,
+        "p95": 2.41,
+        "max": 2.67
+      },
+      "accepted_per_run": [
+        100,
+        100,
+        100
+      ],
+      "accepted_not_analyzed_at_end": [
+        0,
+        0,
+        0
+      ],
+      "max_rows_per_event": 1,
+      "recovery_after_restart_s": [
+        1.52,
+        1.51,
+        1.51
+      ]
+    },
+    "A_analysis_crash": {
+      "requests": 300,
+      "unsuccessful": 150,
+      "unsuccessful_per_run": [
+        50,
+        50,
+        50
+      ],
+      "response_ms_successful": {
+        "median": 4.4,
+        "p95": 6.6,
+        "max": 10.4
+      },
+      "per_run_p95_ms": [
+        6.5,
+        8.0,
+        6.0
+      ],
+      "accept_to_analyzed_s": {
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.01
+      },
+      "accepted_per_run": [
+        50,
+        50,
+        50
+      ],
+      "accepted_not_analyzed_at_end": [
+        0,
+        0,
+        0
+      ],
+      "max_rows_per_event": 1,
+      "recovery_after_restart_s": [
+        0.63,
+        0.33,
+        0.62
+      ]
+    }
+  }
+}

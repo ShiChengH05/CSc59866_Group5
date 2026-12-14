@@ -1,0 +1,31 @@
+{
+  "test": "T11_failing_event_stuck",
+  "recorded_utc": "2026-12-14T07:06:15+00:00",
+  "code_revision": "bc35780+local-changes",
+  "setup": "F-A with the worker's FAIL_IDS=E2 (analysis of E2 always fails). Sweep every 1 s, threshold 2 s, re-send limit 5.",
+  "expected": {
+    "event_status": {
+      "E1": "analyzed",
+      "E2": "stuck",
+      "E3": "analyzed"
+    },
+    "E2_resend_count": 5,
+    "worker_rejections_of_E2": 6,
+    "flags": 1
+  },
+  "observed": {
+    "event_status": {
+      "E1": "analyzed",
+      "E2": "stuck",
+      "E3": "analyzed"
+    },
+    "flags": 1,
+    "flagged_students": [
+      "S1"
+    ],
+    "E2_resend_count": 5,
+    "E2_stuck": true,
+    "worker_rejections_of_E2": 6,
+    "dashboard_shows_stuck": true
+  }
+}

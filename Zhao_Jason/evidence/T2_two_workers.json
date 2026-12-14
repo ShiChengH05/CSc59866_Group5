@@ -1,0 +1,52 @@
+{
+  "test": "T2_two_workers",
+  "recorded_utc": "2026-12-14T07:06:37+00:00",
+  "code_revision": "bc35780+local-changes",
+  "setup": "Two workers on one queue. F-A to F-E (17 events) sent in fixture order, then from a fresh start with each student's events reversed.",
+  "expected": {
+    "flagged_students": [
+      "S1",
+      "S4"
+    ],
+    "processed_events": 17,
+    "max_rows_per_event": 1
+  },
+  "observed": {
+    "forward": {
+      "sent": 17,
+      "responses_202": 17,
+      "events": 17,
+      "outbox": 17,
+      "processed_events": 17,
+      "flags": 2,
+      "resent_total": 0,
+      "max_rows_per_event": 1,
+      "flagged_students": [
+        "S1",
+        "S4"
+      ],
+      "acks_per_worker": {
+        "worker": 9,
+        "worker2": 8
+      }
+    },
+    "reverse": {
+      "sent": 17,
+      "responses_202": 17,
+      "events": 17,
+      "outbox": 17,
+      "processed_events": 17,
+      "flags": 2,
+      "resent_total": 0,
+      "max_rows_per_event": 1,
+      "flagged_students": [
+        "S1",
+        "S4"
+      ],
+      "acks_per_worker": {
+        "worker": 10,
+        "worker2": 7
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "test": "T9_flag_wording_and_access",
+  "recorded_utc": "2026-12-14T07:03:46+00:00",
+  "code_revision": "bc35780+local-changes",
+  "setup": "Run F-A, read every flags.reason, request the dashboard without, with a wrong, and with the instructor token, and search the program sources for judgment labels.",
+  "expected": {
+    "every_reason_has_sentence": true,
+    "no_token": 401,
+    "with_token": 200,
+    "label_hits": {}
+  },
+  "observed": {
+    "reasons": [
+      "Review suggested. This is not a finding of misconduct. Rule R1: 3 or more full-solution requests within 600 seconds."
+    ],
+    "every_reason_has_sentence": true,
+    "no_or_wrong_token": {
+      "dashboard": 401,
+      "api_summary": 401,
+      "wrong_token": 401
+    },
+    "with_token": 200,
+    "label_hits": {}
+  }
+}

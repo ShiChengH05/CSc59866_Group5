@@ -1,0 +1,49 @@
+{
+  "test": "T5_crash_FI",
+  "recorded_utc": "2026-12-14T07:03:37+00:00",
+  "code_revision": "bc35780+local-changes",
+  "setup": "Real RabbitMQ. Fixture F-I; the worker exits right after committing E22 and before acknowledging it. The worker is then restarted with the same hook.",
+  "observed": {
+    "responses": [
+      202,
+      202
+    ],
+    "worker_exited_with_crash": true,
+    "state_at_crash": {
+      "events": 2,
+      "outbox": 2,
+      "processed_events": 2,
+      "flags": 0,
+      "resent_total": 0,
+      "max_rows_per_event": 1,
+      "crashed_event_rows": 1,
+      "messages_waiting_in_queue": 1
+    },
+    "state_after_restart": {
+      "events": 2,
+      "outbox": 2,
+      "processed_events": 2,
+      "flags": 0,
+      "resent_total": 0,
+      "max_rows_per_event": 1,
+      "crashed_event_rows": 1,
+      "messages_waiting_in_queue": 0,
+      "flagged_students": []
+    },
+    "seconds_from_crash_to_redelivery_handled": 1.53,
+    "settled": true,
+    "worker_log": [
+      "STARTED drop_ids=[] crash_after_commit=E22 fail_ids=[]",
+      "CRASH after commit, before ack: E22",
+      "STARTED drop_ids=[] crash_after_commit=E22 fail_ids=[]",
+      "ACK E22 DUPLICATE ignored"
+    ],
+    "expected": {
+      "crashed_event_rows": 1,
+      "processed_events": 2,
+      "flags": 0,
+      "messages_waiting_in_queue": 0,
+      "max_rows_per_event": 1
+    }
+  }
+}

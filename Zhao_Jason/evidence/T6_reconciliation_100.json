@@ -1,0 +1,76 @@
+{
+  "test": "T6_reconciliation_100",
+  "recorded_utc": "2026-12-14T07:06:26+00:00",
+  "code_revision": "bc35780+local-changes",
+  "setup": "F-G (100 events, 20 students); 10 IDs resent (seed 42); worker stopped 3 times and intake killed once at fixed points; senders retry with the same event_id. Sweep every 2 s, threshold 5 s.",
+  "expected": {
+    "events": 100,
+    "processed_events": 100,
+    "missing": [],
+    "max_rows_per_event": 1,
+    "events_without_outbox_row": 0,
+    "flagged_students": [
+      "G-S1",
+      "G-S2",
+      "G-S3",
+      "G-S4",
+      "G-S5"
+    ],
+    "resend_status": "200 for every resent ID"
+  },
+  "observed": {
+    "first_send_status_counts": {
+      "202": 100
+    },
+    "resent_ids": [
+      "G004",
+      "G014",
+      "G015",
+      "G018",
+      "G029",
+      "G032",
+      "G036",
+      "G082",
+      "G087",
+      "G095"
+    ],
+    "resend_status": {
+      "G004": 200,
+      "G014": 200,
+      "G015": 200,
+      "G018": 200,
+      "G029": 200,
+      "G032": 200,
+      "G036": 200,
+      "G082": 200,
+      "G087": 200,
+      "G095": 200
+    },
+    "missing": [],
+    "accepted_not_sent": [],
+    "events_without_outbox_row": 0,
+    "events": 100,
+    "outbox": 100,
+    "processed_events": 100,
+    "flags": 5,
+    "resent_total": 0,
+    "max_rows_per_event": 1,
+    "flagged_students": [
+      "G-S1",
+      "G-S2",
+      "G-S3",
+      "G-S4",
+      "G-S5"
+    ],
+    "fault_log": [
+      "worker stopped before G020",
+      "worker started before G035",
+      "worker stopped before G050",
+      "intake (with publisher) killed before G060",
+      "intake restarted",
+      "worker started before G065",
+      "worker stopped before G080",
+      "worker started before G095"
+    ]
+  }
+}

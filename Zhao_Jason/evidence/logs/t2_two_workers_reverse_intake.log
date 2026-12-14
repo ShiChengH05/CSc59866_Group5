@@ -1,0 +1,42 @@
+2026-12-14T02:06:32.639 pika.adapters.utils.connection_workflow Pika version 1.3.2 connecting to ('127.0.0.1', 5672)
+2026-12-14T02:06:32.639 pika.adapters.utils.io_services_utils Socket connected: <socket.socket fd=13, family=2, type=1, proto=6, laddr=('127.0.0.1', 48930), raddr=('127.0.0.1', 5672)>
+2026-12-14T02:06:32.640 pika.adapters.utils.connection_workflow Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f33f5888830>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f33f5888830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>).
+2026-12-14T02:06:32.642 intake STARTED reconciler=True interval=10.0s threshold=30.0s
+2026-12-14T02:06:32.645 pika.adapters.utils.connection_workflow AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f33f5888830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:32.645 pika.adapters.utils.connection_workflow AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f33f5888830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:32.645 pika.adapters.blocking_connection Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f33f5888830> params=<URLParameters host=127.0.0.1 port=5672 virtual_host=/ ssl=False>>
+2026-12-14T02:06:32.645 pika.adapters.blocking_connection Created channel=1
+2026-12-14T02:06:36.537 intake ACCEPTED E3
+2026-12-14T02:06:36.541 intake ACCEPTED E2
+2026-12-14T02:06:36.544 intake ACCEPTED E1
+2026-12-14T02:06:36.547 intake ACCEPTED E6
+2026-12-14T02:06:36.550 intake ACCEPTED E5
+2026-12-14T02:06:36.552 intake ACCEPTED E4
+2026-12-14T02:06:36.555 intake ACCEPTED E11
+2026-12-14T02:06:36.557 intake ACCEPTED E10
+2026-12-14T02:06:36.560 intake ACCEPTED E9
+2026-12-14T02:06:36.562 intake ACCEPTED E8
+2026-12-14T02:06:36.564 intake ACCEPTED E7
+2026-12-14T02:06:36.567 intake ACCEPTED E14
+2026-12-14T02:06:36.569 intake ACCEPTED E13
+2026-12-14T02:06:36.571 intake ACCEPTED E12
+2026-12-14T02:06:36.574 intake ACCEPTED E18
+2026-12-14T02:06:36.576 intake ACCEPTED E16
+2026-12-14T02:06:36.579 intake ACCEPTED E15
+2026-12-14T02:06:36.679 intake PUBLISHED E1
+2026-12-14T02:06:36.681 intake PUBLISHED E10
+2026-12-14T02:06:36.684 intake PUBLISHED E11
+2026-12-14T02:06:36.685 intake PUBLISHED E12
+2026-12-14T02:06:36.687 intake PUBLISHED E13
+2026-12-14T02:06:36.689 intake PUBLISHED E14
+2026-12-14T02:06:36.692 intake PUBLISHED E15
+2026-12-14T02:06:36.693 intake PUBLISHED E16
+2026-12-14T02:06:36.695 intake PUBLISHED E18
+2026-12-14T02:06:36.697 intake PUBLISHED E2
+2026-12-14T02:06:36.699 intake PUBLISHED E3
+2026-12-14T02:06:36.701 intake PUBLISHED E4
+2026-12-14T02:06:36.702 intake PUBLISHED E5
+2026-12-14T02:06:36.703 intake PUBLISHED E6
+2026-12-14T02:06:36.705 intake PUBLISHED E7
+2026-12-14T02:06:36.706 intake PUBLISHED E8
+2026-12-14T02:06:36.708 intake PUBLISHED E9
