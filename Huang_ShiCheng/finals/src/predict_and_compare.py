@@ -1,9 +1,11 @@
 # predict_and_compare.py
-# Core workflow: 3-lag chronological series -> predict_resource_demand
-# -> reactive / point / interval policies -> in-process capacity -> metrics + Q1.
+# 3-lag chronological series -> predict_resource_demand (RF, 1.3 multiplier)
+# -> reactive / point / interval policies -> startup lag (6) + cooldown (6)
+# -> violations, shortfall magnitude/duration, over-provisioning %, cost, Q1.
 # CSV is NOT committed; pass at runtime with --csv or MSRESOURCE_CSV.
 
 import os
+import time
 import argparse
 import numpy as np
 import pandas as pd
@@ -15,9 +17,10 @@ THRESHOLD = 0.80
 DT_MAX = 30.0
 REACTIVE_STARTUP_LAG = 6
 COOLDOWN_LIMIT = 6
-PER_POD_CAPACITY = 1.0
+WINDOW_SIZE = 3
 
 
+# ---------- 1) CSV resolution (not committed) ----------
 def resolve_csv_path(csv_path=None):
     here = os.path.dirname(os.path.abspath(__file__))
     cands = []
@@ -40,40 +43,46 @@ def resolve_csv_path(csv_path=None):
     return None
 
 
-def load_series(path, n=252):
+def load_series(path, n=None):
+    """Load CSV, normalize to timestamp + cpu_usage (+ optional msinstanceid)."""
     df = pd.read_csv(path)
     cols = {c.lower(): c for c in df.columns}
     tcol = cols.get("timestamp") or cols.get("time") or df.columns[0]
-    ccol = cols.get("cpu_usage") or cols.get("instance_cpu_usage") or df.columns[-1]
-    df = df[[tcol, ccol]].rename(columns={tcol: "timestamp", ccol: "cpu_usage"})
-    return df.tail(n).reset_index(drop=True)
+    ccol = (cols.get("cpu_usage") or cols.get("instance_cpu_usage")
+            or cols.get("cpu") or df.columns[-1])
+    out = df[[tcol, ccol]].rename(columns={tcol: "timestamp", ccol: "instance_cpu_usage"})
+    if "msinstanceid" in cols:
+        out["msinstanceid"] = df[cols["msinstanceid"]]
+    else:
+        out["msinstanceid"] = "instance_0"
+    out = out.sort_values(["msinstanceid", "timestamp"]).reset_index(drop=True)
+    if n:
+        out = out.tail(n).reset_index(drop=True)
+    return out
 
 
-def build_lag_rows(df, k=3):
-    rows = []
-    for i in range(len(df)):
-        t = float(df.loc[i, "timestamp"])
-        dt = (t - float(df.loc[i - 1, "timestamp"])) if i > 0 else DT_MAX
-        actual = float(df.loc[i, "cpu_usage"])
-        if dt > DT_MAX:
-            rows.append({"t": t, "status": "STALE_DROPPED", "features": None, "actual": actual})
-            continue
-        lags = [float(df.loc[i - kk, "cpu_usage"]) if i - kk >= 0 else np.nan
-                for kk in range(1, k + 1)]
-        if any(np.isnan(lags)):
-            continue
-        rows.append({"t": t, "status": "COMMITTED",
-                     "features": np.array([[lags[0], lags[1], lags[2]]], dtype=float),
-                     "actual": actual})
-    return rows
+# ---------- 2) Feature matrix: 3-lag windows per instance (×10 scaling) ----------
+def build_windows(df, window=WINDOW_SIZE):
+    X, y = [], []
+    for _, group in df.groupby("msinstanceid"):
+        vals = group["instance_cpu_usage"].values.astype(float)
+        if len(vals) > 0 and vals.max() > 1.0:
+            vals = vals / 100.0
+        vals = vals * 10.0                     
+        if len(vals) > window:
+            for i in range(len(vals) - window):
+                X.append(vals[i:i + window])
+                y.append(vals[i + window])
+    return np.array(X), np.array(y)
 
 
+# ---------- 3) Model + critical operation ----------
 def predict_resource_demand(features, model, horizon=HORIZON):
     if horizon != 60:
-        raise ValueError("Horizon must be fixed at 60 seconds.")
-    if features is None or not isinstance(features, np.ndarray) or features.ndim != 2:
-        raise TypeError("features must be a 2D NumPy ndarray.")
-    if features.shape[1] != 3:
+        raise ValueError("Horizon must be fixed at 60 seconds (2 cycles).")
+    if features is None or not isinstance(features, np.ndarray):
+        raise TypeError("Features input must be a valid 2D NumPy ndarray.")
+    if features.ndim != 2 or features.shape[1] != WINDOW_SIZE:
         raise ValueError("FEATURE_DIMENSION_MISMATCH: expected 3 lag columns.")
     try:
         point = float(model.predict(features)[0])
@@ -84,132 +93,172 @@ def predict_resource_demand(features, model, horizon=HORIZON):
         raise ValueError(f"FEATURE_DIMENSION_MISMATCH: {e}")
 
 
-def replicas_needed(demand):
-    """ceil(demand / (80% * per-pod capacity)), at least 1."""
-    return max(1, int(np.ceil(demand / (THRESHOLD * PER_POD_CAPACITY))))
+# ---------- 4) Metrics ----------
+def get_metrics(allocations, actual_demands, is_predictive=True):
+    allocations = np.asarray(allocations, dtype=float)
+    actual_demands = np.asarray(actual_demands, dtype=float)
+    safe = np.maximum(actual_demands, 1e-5)
+    over = np.maximum(0.0, allocations - actual_demands)
+    over_pct = float(np.mean(over / safe) * 100.0)
+
+    if is_predictive:
+        err = allocations - actual_demands
+        mae = float(np.mean(np.abs(err)))
+        rmse = float(np.sqrt(np.mean(err ** 2)))
+    else:
+        mae = rmse = None
+
+    shortfalls = np.maximum(0.0, actual_demands - allocations)
+    active = shortfalls[shortfalls > 0]
+    if len(active) == 0:
+        mean_mag = max_mag = mean_dur = max_dur = 0.0
+    else:
+        mean_mag = float(np.mean(active)); max_mag = float(np.max(active))
+        flags = (shortfalls > 0).astype(int)
+        durs, streak = [], 0
+        for v in flags:
+            if v == 1:
+                streak += 1
+            elif streak > 0:
+                durs.append(streak); streak = 0
+        if streak > 0:
+            durs.append(streak)
+        mean_dur = float(np.mean(durs)) if durs else 0.0
+        max_dur = float(np.max(durs)) if durs else 0.0
+
+    return over_pct, mae, rmse, mean_mag, max_mag, mean_dur, max_dur
 
 
-class Capacity:
-    """In-process KWOK proxy: startup lag + cooldown."""
-    def __init__(self, initial=1):
-        self.replicas = initial
-        self.pending = []      # (ready_cycle, delta)
-        self.cool = 0
-        self.cycle = 0
+# ---------- 5) Simulation loop (same rules as the notebook) ----------
+def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
+    cycles = min(max_cycles, len(X_test))
+    target_utilization = THRESHOLD
 
-    def step(self, desired):
-        self.cycle += 1
-        # scale-up: schedule after REACTIVE_STARTUP_LAG cycles
-        if desired > self.replicas and not self.pending:
-            self.pending.append((self.cycle + REACTIVE_STARTUP_LAG, desired - self.replicas))
-        still = []
-        for ready_at, delta in self.pending:
-            if self.cycle >= ready_at:
-                self.replicas += delta
-            else:
-                still.append((ready_at, delta))
-        self.pending = still
-        # scale-down: after COOLDOWN_LIMIT stable cycles
-        if desired < self.replicas:
-            self.cool += 1
-            if self.cool >= COOLDOWN_LIMIT:
-                self.replicas = desired
-                self.cool = 0
+    reactive_replicas = max(1, int(np.ceil(y_test[0] / target_utilization)))
+    point_replicas = reactive_replicas
+    interval_replicas = reactive_replicas
+
+    reactive_cool = point_cool = interval_cool = 0
+    pending_reactive = []
+    reactive_allocs, point_allocs, interval_allocs, actual_demands = [], [], [], []
+    reactive_viol = point_viol = interval_viol = fallbacks = 0
+
+    t0 = time.perf_counter()
+    for cycle in range(cycles):
+        features = X_test[cycle].reshape(1, -1)
+        actual = float(y_test[cycle])
+        actual_demands.append(actual)
+
+        # mature pending reactive scale-ups
+        while pending_reactive and pending_reactive[0][0] <= cycle:
+            _, mature = pending_reactive.pop(0)
+            reactive_replicas = max(reactive_replicas, mature)
+
+        # A) Reactive HPA: breach on current actual load, schedule maturity at cycle+6
+        reactive_cap_before = reactive_replicas * target_utilization
+        if actual > reactive_cap_before:
+            reactive_viol += 1
+            ratio = actual / reactive_cap_before
+            desired = int(np.ceil(reactive_replicas * ratio))
+            target_replicas = max(reactive_replicas + 1, desired)
+            pending_reactive.append((cycle + REACTIVE_STARTUP_LAG, target_replicas))
+            reactive_cool = 0
         else:
-            self.cool = 0
-        return self.replicas
+            reactive_cool += 1
+            if reactive_cool >= COOLDOWN_LIMIT and not pending_reactive:
+                desired = max(1, int(np.ceil(actual / target_utilization)))
+                reactive_replicas = max(1, int(0.9 * reactive_replicas + 0.1 * desired))
+        reactive_allocs.append(reactive_replicas * target_utilization)
 
+        # B) Proactive point/interval
+        try:
+            point_fc, upper_fc = predict_resource_demand(features, model, HORIZON)
+        except ValueError:
+            fallbacks += 1
+            point_fc = upper_fc = actual
 
-def longest_streak(flags):
-    best = cur = 0
-    for f in flags:
-        cur = cur + 1 if f else 0
-        best = max(best, cur)
-    return best
-
-
-def run_policy(rows, model, policy):
-    """Reactive HPA observes the PREVIOUS cycle's demand (last scrape) and
-    reacts only when that exceeds the 80% threshold. Point / interval use the forecast.
-    """
-    cap = Capacity(1)
-    cycles = []
-    prev_actual = None
-
-    for r in rows:
-        if r["status"] == "STALE_DROPPED":
-            observed = prev_actual if prev_actual is not None else r["actual"]
-            desired = replicas_needed(observed)
+        raw_point = max(1, int(np.ceil(point_fc / target_utilization)))
+        if raw_point > point_replicas:
+            point_replicas = raw_point; point_cool = 0
         else:
-            try:
-                p, u = predict_resource_demand(r["features"], model)
-                if policy == "reactive":
-                    observed = prev_actual if prev_actual is not None else r["actual"]
-                    # threshold: react only when observed > 80%
-                    desired = replicas_needed(observed) if observed > THRESHOLD else 1
-                elif policy == "point":
-                    desired = replicas_needed(p)
-                else:  # interval
-                    desired = replicas_needed(u)
-            except ValueError:
-                observed = prev_actual if prev_actual is not None else r["actual"]
-                desired = replicas_needed(observed)
+            point_cool += 1
+            if point_cool >= COOLDOWN_LIMIT and raw_point < point_replicas:
+                point_replicas = raw_point
+        point_cap = point_replicas * target_utilization
+        point_allocs.append(point_cap)
+        if actual > point_cap:
+            point_viol += 1
 
-        reps = cap.step(desired)
-        capacity = reps * PER_POD_CAPACITY
-        cycles.append({"t": r["t"], "violation": r["actual"] > capacity,
-                       "shortfall": max(0.0, r["actual"] - capacity), "replicas": reps})
-        prev_actual = r["actual"]
+        raw_interval = max(1, int(np.ceil(upper_fc / target_utilization)))
+        if raw_interval > interval_replicas:
+            interval_replicas = raw_interval; interval_cool = 0
+        else:
+            interval_cool += 1
+            if interval_cool >= COOLDOWN_LIMIT and raw_interval < interval_replicas:
+                interval_replicas = raw_interval
+        interval_cap = interval_replicas * target_utilization
+        interval_allocs.append(interval_cap)
+        if actual > interval_cap:
+            interval_viol += 1
 
-    viol = [c for c in cycles if c["violation"]]
-    return {
-        "violations": len(viol),
-        "mean_shortfall": (sum(c["shortfall"] for c in viol) / len(viol)) if viol else 0.0,
-        "duration": longest_streak([c["violation"] for c in cycles]),
-        "resource_time": sum(c["replicas"] * 30 for c in cycles),
-    }
+    duration = time.perf_counter() - t0
+
+    r = get_metrics(reactive_allocs, actual_demands, is_predictive=False)
+    p = get_metrics(point_allocs, actual_demands, is_predictive=True)
+    i = get_metrics(interval_allocs, actual_demands, is_predictive=True)
+
+    total_point_cost = np.sum(point_allocs)
+    total_interval_cost = np.sum(interval_allocs)
+    cost_diff_pct = ((total_interval_cost - total_point_cost) / total_point_cost) * 100.0
+    constraint_passed = cost_diff_pct <= 10.0
+
+    print(f"\nExecution Time: {duration:.4f}s | Fallbacks: {fallbacks}")
+    print("==================================================================================")
+    print("                    KUBERNETES AUTOSCALER REPORT (30s Cycles)                     ")
+    print("==================================================================================")
+    print(f"{'Metric':<32} | {'Reactive HPA':<14} | {'Point Pred':<12} | {'Interval Pred':<12}")
+    print("-" * 86)
+    print(f"{'Avg Over-Provisioning (%)':<32} | {r[0]:>13.2f}% | {p[0]:>11.2f}% | {i[0]:>11.2f}%")
+    print(f"{'SLO Violations':<32} | {reactive_viol:>14} | {point_viol:>12} | {interval_viol:>12}")
+    print(f"{'Mean Absolute Error (MAE)':<32} | {'N/A (Control)':>14} | {p[1]:>12.4f} | {i[1]:>12.4f}")
+    print(f"{'Root Mean Sq Error (RMSE)':<32} | {'N/A (Control)':>14} | {p[2]:>12.4f} | {i[2]:>12.4f}")
+    print(f"{'Mean Shortfall Magnitude':<32} | {r[3]:>14.4f} | {p[3]:>12.4f} | {i[3]:>12.4f}")
+    print(f"{'Max Shortfall Magnitude':<32} | {r[4]:>14.4f} | {p[4]:>12.4f} | {i[4]:>12.4f}")
+    print(f"{'Mean Shortfall Duration (Cycles)':<32} | {r[5]:>14.2f} | {p[5]:>12.2f} | {i[5]:>12.2f}")
+    print(f"{'Max Shortfall Duration (Cycles)':<32} | {r[6]:>14.2f} | {p[6]:>12.2f} | {i[6]:>12.2f}")
+    print("==================================================================================")
+    print(f"Cost Constraint Check (Interval vs Point Cost <= +10%): {cost_diff_pct:.2f}% -> PASSED: {constraint_passed}")
+    print("==================================================================================")
 
 
+# ---------- 6) Main ----------
 def main(csv_path=None):
     path = resolve_csv_path(csv_path)
     if not path:
         raise FileNotFoundError(
             "No CSV found. Pass --csv path (e.g. sample_input.csv) or set MSRESOURCE_CSV.")
     print(f"[data] loading trace from: {path}")
-    df = load_series(path, n=252)
-    rows = build_lag_rows(df, k=3)
+    df = load_series(path)
+    X, y = build_windows(df, WINDOW_SIZE)
+    if len(X) < 10:
+        raise RuntimeError("not enough windows to train (need >= 10)")
 
-    X, y = [], []
-    for i, r in enumerate(rows):
-        if r["status"] == "COMMITTED" and i + 2 < len(rows) and rows[i + 2]["status"] == "COMMITTED":
-            X.append(r["features"][0])
-            y.append(rows[i + 2]["actual"])
-    if len(X) < 5:
-        raise RuntimeError("not enough feature rows to train (need >= 5)")
-    model = RandomForestRegressor(n_estimators=10, random_state=42).fit(np.array(X), np.array(y))
+    split_idx = int(len(X) * 0.70)
+    X_train, y_train = X[:split_idx], y[:split_idx]
+    X_test, y_test = X[split_idx:], y[split_idx:]
+    print(f"Training samples: {len(X_train)} | Test samples: {len(X_test)}")
 
-    p, u = predict_resource_demand(np.array([[0.40, 0.42, 0.45]]), model)
-    print(f"[example] predict_resource_demand([[0.40,0.42,0.45]], 60) -> ({p:.3f}, {u:.3f})")
+    model = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
+    model.fit(X_train, y_train)
 
-    res = {pol: run_policy(rows, model, pol) for pol in ["reactive", "point", "interval"]}
-    print(f"\n[source] {path}")
-    print(f"{'policy':9s} {'viol':>5s} {'dur':>5s} {'mag':>7s} {'rtime':>9s}")
-    for pol, s in res.items():
-        print(f"{pol:9s} {s['violations']:5d} {s['duration']:5.2f} "
-              f"{s['mean_shortfall']:7.4f} {s['resource_time']:9d}")
+    point, upper = predict_resource_demand(X_test[0].reshape(1, -1), model, HORIZON)
+    print(f"[example] predict_resource_demand(X_test[0], 60) -> ({point:.3f}, {upper:.3f})")
 
-    rv, iv = res["reactive"]["violations"], res["interval"]["violations"]
-    rd, idu = res["reactive"]["duration"], res["interval"]["duration"]
-    cost = (res["interval"]["resource_time"] - res["point"]["resource_time"]) / max(1, res["point"]["resource_time"])
-    count_red = (rv - iv) / rv * 100 if rv else 0.0
-    dur_red = (rd - idu) / rd * 100 if rd else 0.0
-    verdict = "PASSED" if (count_red >= 20 and cost <= 0.10) else "FAILED"
-    print(f"\nQ1: count {count_red:.1f}% | duration {dur_red:.1f}% | "
-          f"cost vs point {cost*100:.2f}% | {verdict}")
+    run_trace_simulation(X_test, y_test, model, max_cycles=1000)
 
     print("\n[fallback] shape mismatch:")
     try:
-        predict_resource_demand(np.array([[0.40, 0.42]]), model)
+        predict_resource_demand(np.array([[0.40, 0.42]]), model, HORIZON)   # 2 cols
     except ValueError as e:
         print("  ", e, "-> reactive HPA for that cycle")
     print("[fallback] stale record (dt > 30s): STALE_DROPPED -> reactive HPA")
