@@ -1,6 +1,7 @@
 # predict_and_compare.py
 # Core workflow: 3-lag chronological series -> predict_resource_demand
 # -> reactive / point / interval policies -> in-process capacity -> metrics + Q1.
+# CSV is NOT committed; pass at runtime with --csv or MSRESOURCE_CSV.
 
 import os
 import argparse
@@ -18,14 +19,21 @@ PER_POD_CAPACITY = 1.0
 
 
 def resolve_csv_path(csv_path=None):
+    here = os.path.dirname(os.path.abspath(__file__))
     cands = []
     if csv_path:
         cands.append(csv_path)
     env = os.environ.get("MSRESOURCE_CSV")
     if env:
         cands.append(env)
-    cands += ["data/sample_input.csv", "MSResource_0.csv",
-              "/content/MSResource_0.csv", "data/MSResource_0.csv"]
+    cands += [
+        os.path.join(here, "sample_input.csv"),
+        os.path.join(here, "data", "sample_input.csv"),
+        "sample_input.csv",
+        "data/sample_input.csv",
+        "MSResource_0.csv",
+        "/content/MSResource_0.csv",
+    ]
     for c in cands:
         if c and os.path.exists(c):
             return c
@@ -76,20 +84,22 @@ def predict_resource_demand(features, model, horizon=HORIZON):
         raise ValueError(f"FEATURE_DIMENSION_MISMATCH: {e}")
 
 
-def replicas_for(policy, point, upper, current):
-    d = current if policy == "reactive" else (point if policy == "point" else upper)
-    return max(1, int(np.ceil(d / (THRESHOLD * PER_POD_CAPACITY))))
+def replicas_needed(demand):
+    """ceil(demand / (80% * per-pod capacity)), at least 1."""
+    return max(1, int(np.ceil(demand / (THRESHOLD * PER_POD_CAPACITY))))
 
 
 class Capacity:
+    """In-process KWOK proxy: startup lag + cooldown."""
     def __init__(self, initial=1):
         self.replicas = initial
-        self.pending = []
+        self.pending = []      # (ready_cycle, delta)
         self.cool = 0
         self.cycle = 0
 
     def step(self, desired):
         self.cycle += 1
+        # scale-up: schedule after REACTIVE_STARTUP_LAG cycles
         if desired > self.replicas and not self.pending:
             self.pending.append((self.cycle + REACTIVE_STARTUP_LAG, desired - self.replicas))
         still = []
@@ -99,6 +109,7 @@ class Capacity:
             else:
                 still.append((ready_at, delta))
         self.pending = still
+        # scale-down: after COOLDOWN_LIMIT stable cycles
         if desired < self.replicas:
             self.cool += 1
             if self.cool >= COOLDOWN_LIMIT:
@@ -118,21 +129,38 @@ def longest_streak(flags):
 
 
 def run_policy(rows, model, policy):
+    """Reactive HPA observes the PREVIOUS cycle's demand (last scrape) and
+    reacts only when that exceeds the 80% threshold. Point / interval use the forecast.
+    """
     cap = Capacity(1)
     cycles = []
+    prev_actual = None
+
     for r in rows:
         if r["status"] == "STALE_DROPPED":
-            desired = replicas_for("reactive", None, None, r["actual"])
+            observed = prev_actual if prev_actual is not None else r["actual"]
+            desired = replicas_needed(observed)
         else:
             try:
                 p, u = predict_resource_demand(r["features"], model)
-                desired = replicas_for(policy, p, u, r["actual"])
+                if policy == "reactive":
+                    observed = prev_actual if prev_actual is not None else r["actual"]
+                    # threshold: react only when observed > 80%
+                    desired = replicas_needed(observed) if observed > THRESHOLD else 1
+                elif policy == "point":
+                    desired = replicas_needed(p)
+                else:  # interval
+                    desired = replicas_needed(u)
             except ValueError:
-                desired = replicas_for("reactive", None, None, r["actual"])
+                observed = prev_actual if prev_actual is not None else r["actual"]
+                desired = replicas_needed(observed)
+
         reps = cap.step(desired)
         capacity = reps * PER_POD_CAPACITY
         cycles.append({"t": r["t"], "violation": r["actual"] > capacity,
                        "shortfall": max(0.0, r["actual"] - capacity), "replicas": reps})
+        prev_actual = r["actual"]
+
     viol = [c for c in cycles if c["violation"]]
     return {
         "violations": len(viol),
@@ -146,7 +174,7 @@ def main(csv_path=None):
     path = resolve_csv_path(csv_path)
     if not path:
         raise FileNotFoundError(
-            "No CSV found. Pass --csv path (e.g. data/sample_input.csv) or set MSRESOURCE_CSV.")
+            "No CSV found. Pass --csv path (e.g. sample_input.csv) or set MSRESOURCE_CSV.")
     print(f"[data] loading trace from: {path}")
     df = load_series(path, n=252)
     rows = build_lag_rows(df, k=3)
@@ -189,6 +217,6 @@ def main(csv_path=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--csv", default=None, help="path to CSV (e.g. data/sample_input.csv)")
+    ap.add_argument("--csv", default=None, help="path to CSV (e.g. sample_input.csv)")
     args = ap.parse_args()
     main(args.csv)
