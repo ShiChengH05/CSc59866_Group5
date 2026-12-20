@@ -3,7 +3,6 @@
 # 3-lag chronological series -> predict_resource_demand (RF, 1.3 multiplier)
 # -> reactive / point / interval policies -> startup lag (6) + cooldown (6)
 # -> violations, shortfall magnitude/duration, over-provisioning %, cost, Q1.
-# CSV is NOT committed; pass at runtime with --csv or MSRESOURCE_CSV.
 
 import os
 import time
@@ -21,7 +20,6 @@ COOLDOWN_LIMIT = 6
 WINDOW_SIZE = 3
 
 
-# ---------- 1) CSV resolution (not committed) ----------
 def resolve_csv_path(csv_path=None):
     here = os.path.dirname(os.path.abspath(__file__))
     cands = []
@@ -61,15 +59,12 @@ def load_series(path, n=None):
     return out
 
 
-# ---------- 2) Feature matrix: 3-lag windows, CPU utilization fraction (0..1) ----------
 def build_windows(df, window=WINDOW_SIZE):
     X, y = [], []
     for _, group in df.groupby("msinstanceid"):
         vals = group["instance_cpu_usage"].values.astype(float)
-        # If the source is in percent (0..100), normalize to 0..1.
         if len(vals) > 0 and vals.max() > 1.0:
             vals = vals / 100.0
-        # NO x10 scaling — keep CPU utilization fraction (0..1).
         if len(vals) > window:
             for i in range(len(vals) - window):
                 X.append(vals[i:i + window])
@@ -77,7 +72,6 @@ def build_windows(df, window=WINDOW_SIZE):
     return np.array(X), np.array(y)
 
 
-# ---------- 3) Model + critical operation ----------
 def predict_resource_demand(features, model, horizon=HORIZON):
     if horizon != 60:
         raise ValueError("Horizon must be fixed at 60 seconds (2 cycles).")
@@ -94,7 +88,6 @@ def predict_resource_demand(features, model, horizon=HORIZON):
         raise ValueError(f"FEATURE_DIMENSION_MISMATCH: {e}")
 
 
-# ---------- 4) Metrics ----------
 def get_metrics(allocations, actual_demands, is_predictive=True):
     allocations = np.asarray(allocations, dtype=float)
     actual_demands = np.asarray(actual_demands, dtype=float)
@@ -132,14 +125,18 @@ def get_metrics(allocations, actual_demands, is_predictive=True):
     return over_pct, mae, rmse, mean_mag, max_mag, mean_dur, max_dur
 
 
-# ---------- 5) Simulation loop ----------
 def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
     cycles = min(max_cycles, len(X_test))
     target_utilization = THRESHOLD
 
-    reactive_replicas = max(1, int(np.ceil(y_test[0] / target_utilization)))
+    baseline = float(min(y_test[:min(3, len(y_test))]))
+    reactive_replicas = max(1, int(np.ceil(baseline / target_utilization)))
     point_replicas = reactive_replicas
     interval_replicas = reactive_replicas
+
+    print(f"[debug] baseline={baseline:.3f} | initial replicas={reactive_replicas} "
+          f"| initial reactive capacity={reactive_replicas * target_utilization:.3f} "
+          f"| max test demand={max(y_test):.3f}")
 
     reactive_cool = point_cool = interval_cool = 0
     pending_reactive = []
@@ -156,7 +153,7 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
             _, mature = pending_reactive.pop(0)
             reactive_replicas = max(reactive_replicas, mature)
 
-        # A) Reactive HPA: breach on current actual load, scale-up matures at cycle+6
+        # A) Reactive HPA
         reactive_cap_before = reactive_replicas * target_utilization
         if actual > reactive_cap_before:
             reactive_viol += 1
@@ -172,7 +169,7 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
                 reactive_replicas = max(1, int(0.9 * reactive_replicas + 0.1 * desired))
         reactive_allocs.append(reactive_replicas * target_utilization)
 
-        # B) Proactive point / interval
+        # B) Point / interval
         try:
             point_fc, upper_fc = predict_resource_demand(features, model, HORIZON)
         except ValueError:
@@ -234,14 +231,12 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
     print(f"Cost Constraint Check (Interval vs Point Cost <= +10%): {cost_diff_pct:.2f}% -> PASSED: {constraint_passed}")
     print("==================================================================================")
 
-    # Q1 verdict line (optional but explicit)
     count_red = (reactive_viol - interval_viol) / reactive_viol * 100 if reactive_viol else 0.0
     dur_red = (r[5] - i[5]) / r[5] * 100 if r[5] else 0.0
     q1 = "PASSED" if (count_red >= 20 and cost_diff_pct <= 10.0) else "FAILED"
     print(f"Q1: count {count_red:.1f}% | duration {dur_red:.1f}% | cost vs point {cost_diff_pct:.2f}% | {q1}")
 
 
-# ---------- 6) Main ----------
 def main(csv_path=None):
     path = resolve_csv_path(csv_path)
     if not path:
