@@ -3,6 +3,7 @@
 # 3-lag chronological series -> predict_resource_demand (RF, 1.3 multiplier)
 # -> reactive / point / interval policies -> startup lag (6) + cooldown (6)
 # -> violations, shortfall magnitude/duration, over-provisioning %, cost, Q1.
+# Also enforces F4 freshness (dt > 30s -> STALE_DROPPED) and demonstrates both fallbacks.
 
 import os
 import time
@@ -59,7 +60,22 @@ def load_series(path, n=None):
     return out
 
 
+# ---------- F4 freshness guard ----------
+def check_freshness(df, max_dt=DT_MAX):
+    """Per row: COMMITTED if dt <= 30s, else STALE_DROPPED (first row of a series is COMMITTED).
+    Enforces F4: reject stale metric data (dt > 30.0s)."""
+    df = df.sort_values(["msinstanceid", "timestamp"]).copy()
+    df["dt"] = df.groupby("msinstanceid")["timestamp"].diff()
+    df["status"] = np.where(
+        (df["dt"].isna()) | (df["dt"] <= max_dt), "COMMITTED", "STALE_DROPPED")
+    return df
+
+
 def build_windows(df, window=WINDOW_SIZE):
+    """Drop STALE_DROPPED rows (F4), then build 3-lag windows."""
+    df = check_freshness(df)
+    df = df[df["status"] == "COMMITTED"].reset_index(drop=True)
+
     X, y = [], []
     for _, group in df.groupby("msinstanceid"):
         vals = group["instance_cpu_usage"].values.astype(float)
@@ -244,6 +260,11 @@ def main(csv_path=None):
             "No CSV found. Pass --csv path (e.g. sample_input.csv) or set MSRESOURCE_CSV.")
     print(f"[data] loading trace from: {path}")
     df = load_series(path)
+
+    fresh = check_freshness(df)
+    n_stale = int((fresh["status"] == "STALE_DROPPED").sum())
+    print(f"[freshness] rows={len(fresh)} | STALE_DROPPED={n_stale} | COMMITTED={len(fresh) - n_stale}")
+
     X, y = build_windows(df, WINDOW_SIZE)
     if len(X) < 10:
         raise RuntimeError("not enough windows to train (need >= 10)")
@@ -261,12 +282,27 @@ def main(csv_path=None):
 
     run_trace_simulation(X_test, y_test, model, max_cycles=1000)
 
+    # ---- Fallback 1: shape mismatch (real test) ----
     print("\n[fallback] shape mismatch:")
     try:
         predict_resource_demand(np.array([[0.40, 0.42]]), model, HORIZON)
     except ValueError as e:
         print("  ", e, "-> reactive HPA for that cycle")
-    print("[fallback] stale record (dt > 30s): STALE_DROPPED -> reactive HPA")
+
+    # ---- Fallback 2: stale record (REAL test — feed a 45 s gap) ----
+    print("\n[fallback] stale record (dt > 30s):")
+    stale_df = pd.DataFrame({
+        "timestamp": [0.0, 30.0, 75.0],          # dt = 30 (ok) then 45 (stale)
+        "instance_cpu_usage": [0.45, 0.46, 0.50],
+        "msinstanceid": ["instance_0"] * 3,
+    })
+    stale_checked = check_freshness(stale_df)
+    print(stale_checked[["timestamp", "dt", "status"]].to_string(index=False))
+    stale_rows = stale_checked[stale_checked["status"] == "STALE_DROPPED"]
+    if len(stale_rows):
+        print(f"  -> {len(stale_rows)} row(s) STALE_DROPPED -> reactive HPA for that cycle")
+    else:
+        print("  -> no stale row detected")
 
 
 if __name__ == "__main__":
