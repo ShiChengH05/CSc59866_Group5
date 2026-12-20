@@ -1,4 +1,5 @@
 # predict_and_compare.py
+# Core workflow (CPU utilization fraction, 0..1 units):
 # 3-lag chronological series -> predict_resource_demand (RF, 1.3 multiplier)
 # -> reactive / point / interval policies -> startup lag (6) + cooldown (6)
 # -> violations, shortfall magnitude/duration, over-provisioning %, cost, Q1.
@@ -44,7 +45,6 @@ def resolve_csv_path(csv_path=None):
 
 
 def load_series(path, n=None):
-    """Load CSV, normalize to timestamp + cpu_usage (+ optional msinstanceid)."""
     df = pd.read_csv(path)
     cols = {c.lower(): c for c in df.columns}
     tcol = cols.get("timestamp") or cols.get("time") or df.columns[0]
@@ -61,14 +61,15 @@ def load_series(path, n=None):
     return out
 
 
-# ---------- 2) Feature matrix: 3-lag windows per instance (×10 scaling) ----------
+# ---------- 2) Feature matrix: 3-lag windows, CPU utilization fraction (0..1) ----------
 def build_windows(df, window=WINDOW_SIZE):
     X, y = [], []
     for _, group in df.groupby("msinstanceid"):
         vals = group["instance_cpu_usage"].values.astype(float)
+        # If the source is in percent (0..100), normalize to 0..1.
         if len(vals) > 0 and vals.max() > 1.0:
             vals = vals / 100.0
-        vals = vals * 10.0                     
+        # NO x10 scaling — keep CPU utilization fraction (0..1).
         if len(vals) > window:
             for i in range(len(vals) - window):
                 X.append(vals[i:i + window])
@@ -113,14 +114,16 @@ def get_metrics(allocations, actual_demands, is_predictive=True):
     if len(active) == 0:
         mean_mag = max_mag = mean_dur = max_dur = 0.0
     else:
-        mean_mag = float(np.mean(active)); max_mag = float(np.max(active))
+        mean_mag = float(np.mean(active))
+        max_mag = float(np.max(active))
         flags = (shortfalls > 0).astype(int)
         durs, streak = [], 0
         for v in flags:
             if v == 1:
                 streak += 1
             elif streak > 0:
-                durs.append(streak); streak = 0
+                durs.append(streak)
+                streak = 0
         if streak > 0:
             durs.append(streak)
         mean_dur = float(np.mean(durs)) if durs else 0.0
@@ -129,7 +132,7 @@ def get_metrics(allocations, actual_demands, is_predictive=True):
     return over_pct, mae, rmse, mean_mag, max_mag, mean_dur, max_dur
 
 
-# ---------- 5) Simulation loop (same rules as the notebook) ----------
+# ---------- 5) Simulation loop ----------
 def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
     cycles = min(max_cycles, len(X_test))
     target_utilization = THRESHOLD
@@ -149,12 +152,11 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
         actual = float(y_test[cycle])
         actual_demands.append(actual)
 
-        # mature pending reactive scale-ups
         while pending_reactive and pending_reactive[0][0] <= cycle:
             _, mature = pending_reactive.pop(0)
             reactive_replicas = max(reactive_replicas, mature)
 
-        # A) Reactive HPA: breach on current actual load, schedule maturity at cycle+6
+        # A) Reactive HPA: breach on current actual load, scale-up matures at cycle+6
         reactive_cap_before = reactive_replicas * target_utilization
         if actual > reactive_cap_before:
             reactive_viol += 1
@@ -170,7 +172,7 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
                 reactive_replicas = max(1, int(0.9 * reactive_replicas + 0.1 * desired))
         reactive_allocs.append(reactive_replicas * target_utilization)
 
-        # B) Proactive point/interval
+        # B) Proactive point / interval
         try:
             point_fc, upper_fc = predict_resource_demand(features, model, HORIZON)
         except ValueError:
@@ -179,7 +181,8 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
 
         raw_point = max(1, int(np.ceil(point_fc / target_utilization)))
         if raw_point > point_replicas:
-            point_replicas = raw_point; point_cool = 0
+            point_replicas = raw_point
+            point_cool = 0
         else:
             point_cool += 1
             if point_cool >= COOLDOWN_LIMIT and raw_point < point_replicas:
@@ -191,7 +194,8 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
 
         raw_interval = max(1, int(np.ceil(upper_fc / target_utilization)))
         if raw_interval > interval_replicas:
-            interval_replicas = raw_interval; interval_cool = 0
+            interval_replicas = raw_interval
+            interval_cool = 0
         else:
             interval_cool += 1
             if interval_cool >= COOLDOWN_LIMIT and raw_interval < interval_replicas:
@@ -230,6 +234,12 @@ def run_trace_simulation(X_test, y_test, model, max_cycles=1000):
     print(f"Cost Constraint Check (Interval vs Point Cost <= +10%): {cost_diff_pct:.2f}% -> PASSED: {constraint_passed}")
     print("==================================================================================")
 
+    # Q1 verdict line (optional but explicit)
+    count_red = (reactive_viol - interval_viol) / reactive_viol * 100 if reactive_viol else 0.0
+    dur_red = (r[5] - i[5]) / r[5] * 100 if r[5] else 0.0
+    q1 = "PASSED" if (count_red >= 20 and cost_diff_pct <= 10.0) else "FAILED"
+    print(f"Q1: count {count_red:.1f}% | duration {dur_red:.1f}% | cost vs point {cost_diff_pct:.2f}% | {q1}")
+
 
 # ---------- 6) Main ----------
 def main(csv_path=None):
@@ -258,7 +268,7 @@ def main(csv_path=None):
 
     print("\n[fallback] shape mismatch:")
     try:
-        predict_resource_demand(np.array([[0.40, 0.42]]), model, HORIZON)   # 2 cols
+        predict_resource_demand(np.array([[0.40, 0.42]]), model, HORIZON)
     except ValueError as e:
         print("  ", e, "-> reactive HPA for that cycle")
     print("[fallback] stale record (dt > 30s): STALE_DROPPED -> reactive HPA")
