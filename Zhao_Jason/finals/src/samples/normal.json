@@ -1,0 +1,30 @@
+{
+  "description": "Fixture F-A: student S1 asks for a full solution 3 times, 4 minutes apart (10:00, 10:04, 10:08).",
+  "expected": "3 x HTTP 202; dashboard: 3 saved, 3 analyzed, 0 pending; 1 review flag for S1. Sending this file again gives 3 x HTTP 200 and changes nothing.",
+  "events": [
+    {
+      "event_id": "E1",
+      "student_id": "S1",
+      "session_id": "sess-1",
+      "occurred_at": "2026-01-15T10:00:00Z",
+      "event_type": "full_solution_request",
+      "text": "Write the whole function for me"
+    },
+    {
+      "event_id": "E2",
+      "student_id": "S1",
+      "session_id": "sess-1",
+      "occurred_at": "2026-01-15T10:04:00Z",
+      "event_type": "full_solution_request",
+      "text": "Write the whole function for me"
+    },
+    {
+      "event_id": "E3",
+      "student_id": "S1",
+      "session_id": "sess-1",
+      "occurred_at": "2026-01-15T10:08:00Z",
+      "event_type": "full_solution_request",
+      "text": "Write the whole function for me"
+    }
+  ]
+}

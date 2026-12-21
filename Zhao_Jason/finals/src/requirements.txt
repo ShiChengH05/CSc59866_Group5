@@ -1,0 +1,2 @@
+# No third-party packages are needed. The demo uses only the Python standard library.
+# Requires Python 3.10 or later (Windows, macOS, or Linux).

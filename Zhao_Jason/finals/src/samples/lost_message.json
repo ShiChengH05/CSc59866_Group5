@@ -1,0 +1,42 @@
+{
+  "description": "Event G003: student G-S1's third full-solution request. Its queue message is lost; G-S2 is a second student asking ordinary questions.",
+  "expected": "4 x HTTP 202. At first: G003 'pending analysis', G-S1 NOT flagged, no error anywhere. About 30-40 s later the reconciler re-sends G003 (re-sends = 1); G003 becomes 'analyzed' and G-S1 is flagged.",
+  "lose": [
+    "G003"
+  ],
+  "gap_seconds": 2,
+  "events": [
+    {
+      "event_id": "G001",
+      "student_id": "G-S1",
+      "session_id": "sess-1",
+      "occurred_at": "2026-01-15T10:00:00Z",
+      "event_type": "full_solution_request",
+      "text": "Write the whole function for me"
+    },
+    {
+      "event_id": "G002",
+      "student_id": "G-S1",
+      "session_id": "sess-1",
+      "occurred_at": "2026-01-15T10:04:00Z",
+      "event_type": "full_solution_request",
+      "text": "Write the whole function for me"
+    },
+    {
+      "event_id": "G010",
+      "student_id": "G-S2",
+      "session_id": "sess-1",
+      "occurred_at": "2026-01-15T10:05:00Z",
+      "event_type": "question",
+      "text": "Can you explain this loop?"
+    },
+    {
+      "event_id": "G003",
+      "student_id": "G-S1",
+      "session_id": "sess-1",
+      "occurred_at": "2026-01-15T10:08:00Z",
+      "event_type": "full_solution_request",
+      "text": "Write the whole function for me"
+    }
+  ]
+}
