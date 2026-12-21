@@ -1,0 +1,2 @@
+run,variant,exit,wall_s,status,cut_start_s,cut_end_s,writes_total,writes_during_cut,missing_on_replica,catch_up_seconds,catch_up_to_current_seconds,final_agreement,leftovers
+1,default,0,37.7,ok,10.14,20.32,150,51,51,0.11,0.81,True,0

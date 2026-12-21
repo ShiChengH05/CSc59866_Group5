@@ -1,0 +1,12 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest   # has Docker and Compose; gives a Linux data point for assumption A2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyyaml
+      - run: docker version && docker compose version
+      - run: sh ci/check.sh

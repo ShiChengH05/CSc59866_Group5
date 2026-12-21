@@ -1,0 +1,30 @@
+sequenceDiagram
+  actor U as Student
+  participant R as Runner
+  participant D as Docker and Compose
+  participant P as primary
+  participant T as replica1 (target)
+  U->>R: runner run lab.yaml
+  R->>R: take lock, validate lab file
+  R->>D: compose down -v (clean start)
+  R->>D: compose up --wait
+  D-->>R: all healthy
+  loop 5 writes per second
+    R->>P: write value
+    P-->>R: acknowledged with seq
+    P->>T: push entries in order
+  end
+  Note over R: at start_after_seconds
+  R->>D: disconnect replica1 (at start_after_seconds)
+  Note over T: cannot reach primary
+  R->>P: read applied (primary_at_reconnect)
+  R->>T: read applied (missing = primary - target)
+  Note over R: after duration_seconds
+  R->>D: connect replica1 (after duration_seconds)
+  loop until target applied >= primary_at_reconnect
+    R->>T: read applied
+  end
+  R->>P: read final counts of all nodes
+  R->>R: write results file (temp file, then rename)
+  R->>D: compose down -v
+  R->>R: release lock, exit 0

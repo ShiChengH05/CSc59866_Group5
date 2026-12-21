@@ -1,0 +1,16 @@
+flowchart LR
+  user([Student or instructor]) -- "1 run: runner lab.yaml" --> runner
+  author([Lab author]) -- "writes" --> labfiles[(lab.yaml + compose.yaml)]
+  subgraph laptop [Student laptop]
+    labfiles -- "2 read and validate" --> runner[Runner]
+    runner -- "3 compose up --wait / down -v; network disconnect, connect" --> docker[Docker Engine]
+    docker -- "starts, cuts, restores" --> primary
+    subgraph labnet [Lab network - containers]
+      primary[primary] -- "replicate log entries" --> replica1[replica1]
+      primary -- "replicate log entries" --> replica2[replica2]
+    end
+    runner -- "4 write values, 5 read state" --> primary
+    runner -- "5 read state (docker exec)" --> replica1
+    runner -- "5 read state (docker exec)" --> replica2
+    runner -- "6 write" --> results[(results/*.json)]
+  end

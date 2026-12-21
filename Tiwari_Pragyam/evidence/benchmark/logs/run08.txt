@@ -1,0 +1,11 @@
+[   0.65s] run 20261221T065236Z-512c lab=replicated-kv project=lab-replicated-kv images=python:3.12-alpine
+[   0.69s] compose up --wait
+[   4.24s] all services healthy after 3.5 s
+[   4.40s] initial applied counts (expect all 0): {'primary': 0, 'replica1': 0, 'replica2': 0}
+[   4.40s] workload started
+[  14.60s] CUT: replica1 disconnected at 10.2 s
+[  24.78s] RESTORED: replica1 reconnected at 20.38 s (primary applied 102, replica1 applied 51)
+[  24.88s] replica1 caught up to 102 after 0.1 s
+[  34.20s] workload finished
+[  35.42s] results written to /Users/pragyamtiwari/submission/5/evidence/benchmark/results/replicated-kv-20261221T065236Z-512c.json
+[  38.22s] cleanup done

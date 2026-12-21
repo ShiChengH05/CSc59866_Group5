@@ -1,0 +1,14 @@
+lab: replicated-kv
+compose: compose.yaml
+services:
+  primary:  {role: primary}
+  replica1: {role: replica}
+  replica2: {role: replica}
+workload: {write_service: primary, write_path: /put, state_path: /, state_field: applied, writes_per_second: 5, total_seconds: 30}
+failure:
+  type: network_cut
+  target: replica1
+  start_after_seconds: 10
+  duration_seconds: 10
+measure: [writes_during_cut, missing_on_replica, catch_up_seconds, final_agreement]
+cleanup: {remove_volumes: true}

@@ -1,0 +1,13 @@
+trial,mode,cut_at_s,cut_len_s,replica1_alive,replica2_alive,writes_total,writes_during_cut,missing_on_replica1_at_cut_end,catch_up_to_value_at_reconnect_s,catch_up_to_current_primary_s,final_agreement,final_applied
+1,ready,4,10.3,True,True,97,49,50,0.4,0.9,True,"[97, 97, 97]"
+2,ready,4,10.2,True,True,97,49,50,0.1,0.9,True,"[97, 97, 97]"
+3,ready,4,10.3,True,True,97,49,50,0.1,0.9,True,"[97, 97, 97]"
+4,ready,4,10.3,True,True,97,49,50,0.4,0.9,True,"[97, 97, 97]"
+5,ready,8.2,10.3,True,True,97,49,49,0.2,0.9,True,"[97, 97, 97]"
+6,ready,4.7,10.3,True,True,97,49,49,0.2,0.2,True,"[97, 97, 97]"
+7,ready,8.8,10.3,True,True,96,49,50,0.4,0.6,True,"[96, 96, 96]"
+8,ready,5.2,10.3,True,True,96,50,49,0.4,1.2,True,"[96, 96, 96]"
+9,naive,4,10.2,False,False,97,49,,,,False,"[97, None, None]"
+10,naive,4,10.1,False,False,97,48,,,,False,"[97, None, None]"
+11,naive,4,10.2,False,False,97,49,,,,False,"[97, None, None]"
+12,naive,4,10.1,False,False,96,48,,,,False,"[96, None, None]"

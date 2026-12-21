@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="sans-serif" font-size="13">
+<rect width="900" height="330" fill="#fff"/>
+<text x="10" y="22" font-weight="bold" font-size="15">Today (manual)</text>
+<g fill="#fde8e8" stroke="#b33" stroke-width="1.5">
+<rect x="10" y="35" width="150" height="60" rx="6"/><rect x="190" y="35" width="150" height="60" rx="6"/><rect x="370" y="35" width="150" height="60" rx="6"/><rect x="550" y="35" width="150" height="60" rx="6"/><rect x="730" y="35" width="150" height="60" rx="6"/></g>
+<g text-anchor="middle">
+<text x="85" y="62">1. Start services</text><text x="85" y="80">by hand / Compose</text>
+<text x="265" y="62">2. Guess when</text><text x="265" y="80">ready (may be early)</text>
+<text x="445" y="62">3. Type cut command</text><text x="445" y="80">(timing varies)</text>
+<text x="625" y="62">4. Read logs,</text><text x="625" y="80">decide what happened</text>
+<text x="805" y="62">5. Remove containers</text><text x="805" y="80">(old data may stay)</text></g>
+<g stroke="#333" stroke-width="1.5" fill="none"><path d="M160 65h30M340 65h30M520 65h30M700 65h30"/></g>
+<text x="10" y="165" font-weight="bold" font-size="15">Proposed (runner + YAML lab file)</text>
+<g fill="#e6f4ea" stroke="#2a7a3b" stroke-width="1.5">
+<rect x="10" y="180" width="120" height="70" rx="6"/><rect x="150" y="180" width="120" height="70" rx="6"/><rect x="290" y="180" width="120" height="70" rx="6"/><rect x="430" y="180" width="140" height="70" rx="6"/><rect x="590" y="180" width="140" height="70" rx="6"/><rect x="750" y="180" width="140" height="70" rx="6"/></g>
+<g text-anchor="middle">
+<text x="70" y="210">Read YAML</text><text x="70" y="228">lab file</text>
+<text x="210" y="210">Start services</text><text x="210" y="228">(fixed config)</text>
+<text x="350" y="210">Wait for</text><text x="350" y="228">health checks</text>
+<text x="500" y="210">Cut link on schedule</text><text x="500" y="228">(e.g. 10 s)</text>
+<text x="660" y="210">Save results</text><text x="660" y="228">to a file</text>
+<text x="820" y="210">Clean up</text><text x="820" y="228">(incl. volumes)</text></g>
+<g stroke="#333" stroke-width="1.5" fill="none"><path d="M130 215h20M270 215h20M410 215h20M570 215h20M730 215h20"/></g>
+<text x="10" y="290" fill="#555">Same lab file gives the same steps for every student; a new lab means a new YAML file, not new tooling.</text>
+</svg>

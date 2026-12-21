@@ -1,0 +1,11 @@
+runs: 20; valid: 20; unsuccessful: 0
+run time s (command start to exit): min 37.6 / median 37.8 / max 38.4 (n=20)
+ready s: min 3.3 / median 3.5 / max 3.6 (n=20)
+cut start s: min 10.10 / median 10.14 / max 10.20 (n=20)
+cut length s: min 10.13 / median 10.17 / max 10.20 (n=20)
+writes during cut: min 51 / median 51 / max 51 (n=20)
+missing on replica1 at reconnect: min 50 / median 51 / max 52 (n=20)
+catch-up s: min 0.09 / median 0.33 / max 0.37 (n=20)
+final agreement true: 20 of 20
+runs with 0 leftovers: 20 of 20
+run pairs meeting all Q1 conditions: 190 of 190

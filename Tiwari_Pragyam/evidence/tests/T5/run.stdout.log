@@ -1,0 +1,12 @@
+[   0.38s] run 20261221T062904Z-0ce9 lab=replicated-kv project=lab-replicated-kv images=python:3.12-alpine
+[   0.43s] compose up --wait
+[   4.05s] all services healthy after 3.6 s
+[   4.21s] initial applied counts (expect all 0): {'primary': 0, 'replica1': 0, 'replica2': 0}
+[   4.21s] workload started
+[  14.37s] CUT: replica1 disconnected at 10.16 s
+[  24.53s] connect attempt 1 failed: simulated failure
+[  25.06s] connect attempt 2 failed: simulated failure
+[  25.59s] connect attempt 3 failed: simulated failure
+[  26.18s] target reconnected during cleanup
+[  26.18s] results written to /Users/pragyamtiwari/submission/5/evidence/tests/T5/results/replicated-kv-20261221T062904Z-0ce9.json
+[  28.88s] cleanup done

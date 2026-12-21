@@ -1,0 +1,8 @@
+missing duration_seconds: exit 2: error: failure.duration_seconds: required field is missing
+unknown target: exit 2: error: failure.target: 'replica9' is not a listed service
+target is the primary: exit 2: error: failure.target: 'primary' must have role 'replica'
+start+duration+5 > total: exit 2: error: workload.total_seconds: must be at least start_after_seconds + duration_seconds + 5
+privileged: exit 2: error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmps62uvqrj/lab/compose.yaml: service primary: 'privileged: true' is not allowed
+host network: exit 2: error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpq_p0ropb/lab/compose.yaml: service primary: 'network_mode: host' is not allowed
+bind mount outside lab: exit 2: error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp9vigwbh_/lab/compose.yaml: service primary: bind mount '/Users' is outside the lab folder
+bind mount of ..: exit 2: error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp7jmgfzpb/lab/compose.yaml: service primary: bind mount '../' is outside the lab folder

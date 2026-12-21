@@ -1,0 +1,4 @@
+[   0.26s] run 20261221T183045Z-b15a lab=replicated-kv project=lab-replicated-kv images=python:3.12-alpine
+[   0.33s] compose up --wait
+[   5.93s] results written to evidence/ci/run/T4/results/replicated-kv-20261221T183045Z-b15a.json
+[   8.73s] cleanup done

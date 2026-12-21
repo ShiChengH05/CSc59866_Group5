@@ -1,0 +1,42 @@
+{
+  "lab": "replicated-kv",
+  "run_id": "20261221T063050Z-2939",
+  "run_started": "2026-12-21T06:30:50+00:00",
+  "run_finished": "2026-12-21T06:31:25+00:00",
+  "status": "invalid",
+  "cut_scheduled_s": 10,
+  "cut_start_s": 10.15,
+  "cut_end_s": null,
+  "writes_total": 150,
+  "writes_unconfirmed": 0,
+  "writes_during_cut": 99,
+  "missing_on_replica": 51,
+  "catch_up_seconds": null,
+  "catch_up_to_current_seconds": null,
+  "initial_applied": {
+    "primary": 0,
+    "replica1": 0,
+    "replica2": 0
+  },
+  "final_applied": {
+    "primary": 150,
+    "replica1": 51,
+    "replica2": 150
+  },
+  "final_agreement": false,
+  "valid": false,
+  "invalid_reasons": [
+    "cut_not_restored"
+  ],
+  "test_hooks": [
+    "skip_restore"
+  ],
+  "tool_versions": {
+    "docker": "29.2.1",
+    "compose": "5.0.2",
+    "runner": "0.1+c5e04296"
+  },
+  "notes": [
+    "replica1 did not reach 102 within 5 s"
+  ]
+}

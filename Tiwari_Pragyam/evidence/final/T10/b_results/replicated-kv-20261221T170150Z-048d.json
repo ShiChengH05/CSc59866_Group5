@@ -1,0 +1,44 @@
+{
+  "lab": "replicated-kv",
+  "run_id": "20261221T170150Z-048d",
+  "run_started": "2026-12-21T17:01:50+00:00",
+  "run_finished": "2026-12-21T17:02:25+00:00",
+  "status": "invalid",
+  "cut_scheduled_s": 10,
+  "cut_start_s": 10.17,
+  "cut_end_s": 20.39,
+  "writes_total": 150,
+  "writes_unconfirmed": 1,
+  "writes_during_cut": 51,
+  "missing_on_replica": 51,
+  "catch_up_seconds": 0.32,
+  "catch_up_to_current_seconds": 0.32,
+  "initial_applied": {
+    "primary": 1,
+    "replica1": 1,
+    "replica2": 1
+  },
+  "final_applied": {
+    "primary": 151,
+    "replica1": 151,
+    "replica2": 151
+  },
+  "final_agreement": true,
+  "sample_count": 9,
+  "applied_decreased": [],
+  "valid": false,
+  "invalid_reasons": [
+    "not_clean_start"
+  ],
+  "test_hooks": [
+    "seed_leftover"
+  ],
+  "tool_versions": {
+    "docker": "29.2.1",
+    "compose": "5.0.2",
+    "runner": "0.1+3c1da482"
+  },
+  "notes": [
+    "a node held data before the workload started (not a clean start)"
+  ]
+}

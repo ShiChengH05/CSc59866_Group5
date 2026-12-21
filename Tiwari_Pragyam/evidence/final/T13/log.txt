@@ -1,0 +1,3 @@
+trial 1: applied after `down` and `up`: 3
+trial 2: applied after `down` and `up`: 3
+trial 3: applied after `down` and `up`: 3

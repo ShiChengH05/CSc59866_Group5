@@ -1,0 +1,12 @@
+run,variant,exit,wall_s,status,cut_start_s,cut_end_s,writes_total,writes_during_cut,missing_on_replica,catch_up_seconds,catch_up_to_current_seconds,final_agreement,leftovers
+1,default,0,37.7,ok,10.16,20.28,150,51,51,0.33,1.82,True,0
+2,default,0,37.8,ok,10.14,20.27,150,51,51,0.36,1.33,True,0
+3,default,0,38.4,ok,10.16,20.34,150,51,51,0.1,0.85,True,0
+4,default,0,37.7,ok,10.16,20.32,150,51,51,0.38,1.41,True,0
+5,default,0,38.0,ok,10.15,20.38,150,51,52,0.1,0.1,True,0
+6,default,0,38.1,ok,10.15,20.32,150,51,51,0.11,0.63,True,0
+7,default,0,37.7,ok,10.13,20.28,150,51,50,0.36,0.87,True,0
+8,default,0,37.8,ok,10.13,20.31,150,51,51,0.35,0.6,True,0
+9,default,0,37.9,ok,10.14,20.29,150,51,50,0.35,1.11,True,0
+10,default,0,37.8,ok,10.16,20.28,150,51,51,0.36,1.64,True,0
+11,duration5,0,37.9,ok,10.16,15.35,150,26,27,0.09,1.57,True,0

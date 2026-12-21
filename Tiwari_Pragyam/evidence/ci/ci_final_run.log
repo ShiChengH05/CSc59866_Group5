@@ -1,0 +1,173 @@
+runner version: 0.1+3c1da482
+test_decrease_is_reported_per_service (test_loader.DecreasingCountTests.test_decrease_is_reported_per_service) ... ok
+test_decrease_makes_run_invalid (test_loader.DecreasingCountTests.test_decrease_makes_run_invalid) ... ok
+test_failed_reads_are_ignored_and_order_is_by_time (test_loader.DecreasingCountTests.test_failed_reads_are_ignored_and_order_is_by_time) ... ok
+test_monotonic_samples_pass (test_loader.DecreasingCountTests.test_monotonic_samples_pass) ... ok
+test_bind_mounts_outside_lab (test_loader.LoaderTests.test_bind_mounts_outside_lab) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpbkaxv7fi/lab/compose.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpbkaxv7fi/lab/compose.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp_gs235sq/lab/compose.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp_gs235sq/lab/compose.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_compose_denylist (test_loader.LoaderTests.test_compose_denylist) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpwhm6c4q8/lab/compose.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpwhm6c4q8/lab/compose.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp_nv9bnh0/lab/compose.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp_nv9bnh0/lab/compose.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpxizwat4_/lab/compose.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpxizwat4_/lab/compose.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpf9q_y6nu/lab/compose.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpf9q_y6nu/lab/compose.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_compose_path_must_stay_inside_lab (test_loader.LoaderTests.test_compose_path_must_stay_inside_lab) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpa2h3s1oh/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpa2h3s1oh/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_required_fields (test_loader.LoaderTests.test_missing_required_fields) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpidxvpj84/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpidxvpj84/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpcinhd05o/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpcinhd05o/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_names (test_loader.LoaderTests.test_names) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpcen2dkxb/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpcen2dkxb/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_ranges (test_loader.LoaderTests.test_ranges) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp6kt803vz/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp6kt803vz/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpb729hg1c/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpb729hg1c/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp64zncnb8/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp64zncnb8/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_service_missing_from_compose (test_loader.LoaderTests.test_service_missing_from_compose) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpac3tjlfk/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpac3tjlfk/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_target_rules (test_loader.LoaderTests.test_target_rules) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp7nbod2tb/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp7nbod2tb/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmprk8t568f/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmprk8t568f/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unsupported_failure_type (test_loader.LoaderTests.test_unsupported_failure_type) ... /Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpgcqagkb6/lab/lab.yaml' mode='r' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/tests/test_loader.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpgcqagkb6/lab/lab.yaml' mode='w' encoding='utf-8'>
+  p = os.path.join(d, name); text = open(p).read(); open(p, "w").write(edit(text))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_valid_lab_loads_with_defaults (test_loader.LoaderTests.test_valid_lab_loads_with_defaults) ... ok
+test_ok_stays_ok (test_loader.ResultCheckTests.test_ok_stays_ok) ... ok
+test_ok_with_null_measure_becomes_error (test_loader.ResultCheckTests.test_ok_with_null_measure_becomes_error) ... ok
+test_blank_lines_are_skipped (test_node.LogFileTests.test_blank_lines_are_skipped) ... /Users/pragyamtiwari/submission/6/tests/test_node.py:36: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpdnslo1hz/log.jsonl' mode='w' encoding='utf-8'>
+  p = os.path.join(d, "log.jsonl"); open(p, "w").write('1\n\n"two"\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/pragyamtiwari/submission/6/labs/replicated-kv/node.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpdnslo1hz/log.jsonl' mode='r' encoding='utf-8'>
+  return [json.loads(l) for l in open(path) if l.strip()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_file_is_empty (test_node.LogFileTests.test_missing_file_is_empty) ... ok
+test_empty_volume_starts_at_zero (test_node.PrimaryProcessTests.test_empty_volume_starts_at_zero) ... ok
+test_sequence_numbers_are_consecutive_and_survive_restart (test_node.PrimaryProcessTests.test_sequence_numbers_are_consecutive_and_survive_restart) ... ok
+test_duplicate_is_ignored (test_node.ReplicaRuleTests.test_duplicate_is_ignored) ... ok
+test_gap_is_refused (test_node.ReplicaRuleTests.test_gap_is_refused) ... ok
+test_in_order_stream_with_repeats_applies_each_entry_once (test_node.ReplicaRuleTests.test_in_order_stream_with_repeats_applies_each_entry_once) ... ok
+test_next_entry_is_applied (test_node.ReplicaRuleTests.test_next_entry_is_applied) ... ok
+test_cut_too_long_or_too_short (test_node.ValidityRuleTests.test_cut_too_long_or_too_short) ... ok
+test_late_cut (test_node.ValidityRuleTests.test_late_cut) ... ok
+test_normal_run_is_valid (test_node.ValidityRuleTests.test_normal_run_is_valid) ... ok
+test_not_restored (test_node.ValidityRuleTests.test_not_restored) ... ok
+test_old_data_at_start (test_node.ValidityRuleTests.test_old_data_at_start) ... ok
+test_several_reasons_are_all_listed (test_node.ValidityRuleTests.test_several_reasons_are_all_listed) ... ok
+test_tolerance_edges_are_inclusive (test_node.ValidityRuleTests.test_tolerance_edges_are_inclusive) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.374s
+
+OK
+=== T7
+PASS T7 rejected before any container starts: missing duration_seconds  [error: failure.duration_seconds: required field is missing]
+PASS T7 rejected before any container starts: unknown target  [error: failure.target: 'replica9' is not a listed service]
+PASS T7 rejected before any container starts: target is the primary  [error: failure.target: 'primary' must have role 'replica']
+PASS T7 rejected before any container starts: start+duration+5 > total  [error: workload.total_seconds: must be at least start_after_seconds + duration_seconds + 5]
+PASS T7 rejected before any container starts: privileged  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpurd2lmrf/lab/compose.yaml: service primary: 'privileg]
+PASS T7 rejected before any container starts: host network  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpq20m3toc/lab/compose.yaml: service primary: 'network_]
+PASS T7 rejected before any container starts: bind mount outside lab  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpo2edadfm/lab/compose.yaml: service primary: bind moun]
+PASS T7 rejected before any container starts: bind mount of ..  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpief5y1fh/lab/compose.yaml: service primary: bind moun]
+PASS T7 M2: foreign container with the project label -> exit 6, container untouched  [exit=6 running=true]
+=== T11
+PASS T11: exit 4, message names docker, no results file, no lock  [error: docker (or docker compose) is not running: failed to connect to the docker API at unix:///non]
+PASS T11: nothing created  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T4
+PASS T4: exit 3 within about 10-25 s  [exit=3 wall=9s]
+PASS T4: status not_ready, measures null, reason names replica1  [['replica1 not healthy after 10 s: container lab-replicated-kv-replica2-1 is unhealthy']]
+PASS T4: no failure injected, nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T8
+PASS T8: exit 8, status invalid, valid false, reason timing_out_of_tolerance only  [exit=8 ['timing_out_of_tolerance']]
+PASS T8: cut start is about 13 s (10 s + 3 s), hook recorded, measures still taken  [start=13.15]
+PASS T8: nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T1
+PASS T1 run 1: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 2 (duration 5): exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 F1: primary healthy before replica1 and replica2 start  [healthy=1797872227 starts=1797872228,1797872228]
+
+20 of 20 checks passed
+exit 0

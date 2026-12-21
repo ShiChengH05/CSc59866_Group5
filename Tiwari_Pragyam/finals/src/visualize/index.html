@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reproducible lab runner: run replay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#667085;--line:#d9dde4;--ok:#1a7f4b;--bad:#b42318;--cut:#d92d20;--pri:#2457c5;--rep:#0e8a7d;--warn:#b54708}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:18px 28px 8px}
+  h1{font-size:22px;margin:0 0 2px}
+  header p{margin:0;color:var(--mute)}
+  main{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;padding:8px 28px 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+  .phases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .ph{padding:4px 10px;border-radius:999px;background:#eef0f4;color:var(--mute);font-size:13px}
+  .ph.on{background:var(--ink);color:#fff}
+  .ph.cutp.on{background:var(--cut)}
+  svg{width:100%;height:auto;display:block}
+  .node rect{fill:#fff;stroke-width:2.5}
+  .node text{font:600 15px -apple-system,sans-serif;fill:var(--ink)}
+  .node .cnt{font:700 30px ui-monospace,Menlo,monospace}
+  .node .sub{font:12px -apple-system,sans-serif;fill:var(--mute);font-weight:400}
+  .link{stroke-width:4;stroke:#98a2b3}
+  .link.cut{stroke:var(--cut);stroke-dasharray:6 7}
+  .controls{display:flex;align-items:center;gap:10px;margin-top:8px}
+  button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  input[type=range]{flex:1}
+  .clock{font:600 16px ui-monospace,Menlo,monospace;min-width:80px;text-align:right}
+  #chartwrap{margin-top:6px}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:4px}
+  .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  #log{font:12.5px/1.6 ui-monospace,Menlo,monospace;max-height:330px;overflow:auto}
+  #log div{padding:1px 6px;border-radius:4px;color:#98a2b3}
+  #log div.seen{color:var(--ink)}
+  #log div.now{background:#fff4d6}
+  #log div.k-cut{color:var(--cut);font-weight:700}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td.v{font-family:ui-monospace,Menlo,monospace}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+  .tag.pend{background:#eef0f4;color:var(--mute)}
+  .tag.ok{background:#d1fadf;color:var(--ok)}
+  .tag.bad{background:#fee4e2;color:var(--bad)}
+  .note{font-size:12.5px;color:var(--mute);margin-top:8px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .span2{grid-column:1 / -1}
+  .verdict{font-size:15px;margin:0 0 8px}
+  .big{font:700 26px ui-monospace,Menlo,monospace}
+  .bars{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:14px}
+  .bar{height:16px;border-radius:4px;background:#eef0f4;overflow:hidden}
+  .bar b{display:block;height:100%}
+  @media(max-width:980px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reproducible lab runner: one run, replayed</h1>
+  <p>Lab <code>replicated-kv</code>: three containers, replica1 cut off the network at 10 s for 10 s, then restored. Replay of real run <code>20261221T171548Z-4438</code> (runner revision 0.1+3c1da482, macOS, Docker 29.2.1).</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Input &rarr; actions &rarr; outcome</h2>
+    <div class="phases" id="phases"></div>
+    <svg viewBox="0 0 760 330" role="img" aria-label="Primary and two replicas; the link to replica1 turns red and dashed while it is cut off">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#98a2b3"/></marker></defs>
+      <!-- runner / workload -->
+      <g class="node"><rect x="290" y="12" width="180" height="52" rx="10" stroke="#667085"/><text x="380" y="35" text-anchor="middle">runner + workload</text><text class="sub" x="380" y="54" text-anchor="middle" id="wlsub">5 writes / s</text></g>
+      <line class="link" x1="380" y1="64" x2="380" y2="118" marker-end="url(#ar)"/>
+      <!-- primary -->
+      <g class="node"><rect id="pbox" x="270" y="120" width="220" height="86" rx="12" stroke="var(--pri)"/><text x="380" y="146" text-anchor="middle">primary</text><text class="cnt" id="pc" x="380" y="184" text-anchor="middle">0</text><text class="sub" id="pst" x="380" y="200" text-anchor="middle">not started</text></g>
+      <!-- links -->
+      <line class="link" id="l1" x1="320" y1="206" x2="180" y2="256"/>
+      <line class="link" id="l2" x1="440" y1="206" x2="580" y2="256"/>
+      <text id="cuttxt" x="170" y="222" fill="var(--cut)" font-weight="700" font-size="14" text-anchor="middle"></text>
+      <!-- replicas -->
+      <g class="node"><rect id="r1box" x="50" y="250" width="220" height="72" rx="12" stroke="var(--rep)"/><text x="160" y="272" text-anchor="middle">replica1 (target)</text><text class="cnt" id="r1c" x="160" y="304" text-anchor="middle">0</text><text class="sub" id="r1st" x="260" y="268" text-anchor="end"></text></g>
+      <g class="node"><rect x="490" y="250" width="220" height="72" rx="12" stroke="var(--rep)"/><text x="600" y="272" text-anchor="middle">replica2</text><text class="cnt" id="r2c" x="600" y="304" text-anchor="middle">0</text></g>
+    </svg>
+    <div class="controls">
+      <button class="primary" id="play">Play</button>
+      <button id="restart">Restart</button>
+      <input type="range" id="scrub" min="0" max="38" step="0.05" value="0" aria-label="time">
+      <select id="speed" aria-label="speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option></select>
+      <div class="clock" id="clock">0.0 s</div>
+    </div>
+    <div id="chartwrap">
+      <svg id="chart" viewBox="0 0 760 190" role="img" aria-label="Applied count over time for primary, replica1 and replica2"></svg>
+      <div class="legend"><span><i style="background:var(--pri)"></i>primary</span><span><i style="background:var(--rep)"></i>replica1</span><span><i style="background:#98a2b3"></i>replica2 (same as primary)</span><span><i style="background:rgba(217,45,32,.25);height:10px"></i>cut window</span></div>
+    </div>
+    <p class="note">Event times (healthy, cut, restore, catch-up, finish, cleanup) are the recorded log of this run. Counts between those events are drawn from the 5 writes/s schedule and the recorded counts (51 on replica1 at the cut, 102 on the primary at reconnect, 150 at the end), so the curves are a reconstruction, not a sampled trace.</p>
+  </section>
+
+  <aside style="display:grid;gap:16px;align-content:start">
+    <section class="card">
+      <h2>Runner log (recorded)</h2>
+      <div id="log"></div>
+    </section>
+    <section class="card">
+      <h2>Expected vs observed</h2>
+      <table><thead><tr><th>Check</th><th>Expected</th><th>Observed</th><th></th></tr></thead><tbody id="checks"></tbody></table>
+      <p class="note">A check turns green only when the replay reaches the moment it is measured.</p>
+    </section>
+  </aside>
+
+  <section class="card span2">
+    <div class="tabs"><button class="on" data-t="b">Runner vs scripted baseline</button><button data-t="f">What happens when the run is not valid</button></div>
+    <div id="tab-b">
+      <p class="verdict">Why it matters: two runs of the same procedure should be comparable (Q1). Across 20 consecutive runner runs, <b>190 of 190</b> run pairs were comparable. For the scripted manual baseline, only <b>10 of 28</b> were.</p>
+      <div class="bars">
+        <span>Runner (20 runs)</span><div class="bar"><b style="width:100%;background:var(--ok)"></b></div><span class="big">190/190</span>
+        <span>Scripted baseline (8 runs, primary first)</span><div class="bar"><b style="width:35.7%;background:var(--warn)"></b></div><span class="big">10/28</span>
+      </div>
+      <table style="margin-top:12px"><thead><tr><th>Quantity</th><th>Runner (20 runs)</th><th>Baseline, primary first (8 runs)</th></tr></thead><tbody>
+        <tr><td>Cut start (intended: runner 10 s, baseline 4 s)</td><td class="v">10.10 to 10.20 s</td><td class="v">4.0 to 8.8 s</td></tr>
+        <tr><td>Runs where every node started</td><td class="v">20 of 20</td><td class="v">8 of 8; 0 of 4 when replicas started first</td></tr>
+        <tr><td>Wall time per run</td><td class="v">37.6 to 38.4 s (limit 180 s)</td><td class="v">not recorded</td></tr>
+        <tr><td>Containers, networks, volumes left behind</td><td class="v">0 of 20 runs</td><td class="v">not checked</td></tr>
+      </tbody></table>
+      <p class="note">One laptop, my own lab code. The baseline's random 0 to 5 s delay is an assumption, and a hand-run baseline has not been done. Catch-up spread is no smaller for the runner (0.28 s against 0.30 s).</p>
+    </div>
+    <div id="tab-f" hidden>
+      <p class="verdict">A run is <b>valid</b> only if the cut starts within 1 s of schedule, lasts the requested length &plusmn; 0.5 s, is restored, every node starts empty, and no applied count ever goes down. Otherwise the runner exits 8 and says why. Observed in the tests:</p>
+      <table><thead><tr><th>Test</th><th>What was done</th><th>Result observed</th></tr></thead><tbody>
+        <tr><td>T8 late cut</td><td>cut command issued 3 s late</td><td class="v">exit 8, invalid: timing_out_of_tolerance (cut at 13.16 s)</td></tr>
+        <tr><td>T9 never restored</td><td>reconnect skipped</td><td class="v">exit 8, invalid: cut_not_restored; replica1 stuck at 51, final_agreement false</td></tr>
+        <tr><td>T10 leftover data</td><td>old volume kept from an earlier run</td><td class="v">exit 8, invalid: not_clean_start (initial count 1, not 0)</td></tr>
+        <tr><td>T3 killed mid-cut</td><td>kill -9 3 s into the cut</td><td class="v">replica1 left disconnected, stale lock; next run replaced the lock and ended valid</td></tr>
+        <tr><td>T4 never healthy</td><td>replica health check always fails</td><td class="v">exit 3 after about 10 s, no cut issued, nothing left over</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---- recorded data of run 20261221T171548Z-4438 (runner clock, seconds) ----
+const T_END = 38, WL0 = 3.95, WL_RATE = 5, TOTAL = 150;
+const CUT = 14.11, RESTORE = 24.23, CAUGHT = 24.57, CAUGHT_CUR = 24.23 + 1.82, WL_END = 33.76, RESULTS = 34.99, CLEAN = 37.67;
+const R1_AT_CUT = 51, P_AT_RESTORE = 102;
+const LOG = [
+  [0.23, "run 20261221T171548Z-4438 lab=replicated-kv images=python:3.12-alpine"],
+  [0.27, "compose up --wait"],
+  [3.80, "all services healthy after 3.5 s"],
+  [3.95, "initial applied counts (expect all 0): primary 0, replica1 0, replica2 0"],
+  [3.95, "workload started"],
+  [14.11, "CUT: replica1 disconnected at 10.16 s", "k-cut"],
+  [24.23, "RESTORED: replica1 reconnected at 20.28 s (primary applied 102, replica1 applied 51)", "k-cut"],
+  [24.57, "replica1 caught up to 102 after 0.33 s"],
+  [33.76, "workload finished"],
+  [34.99, "results written"],
+  [37.67, "cleanup done"],
+];
+const PHASES = [["validate", 0, 0.27], ["start + health wait", 0.27, 3.95], ["workload", 3.95, CUT], ["CUT", CUT, RESTORE], ["restore + catch-up", RESTORE, CAUGHT_CUR], ["workload ends", CAUGHT_CUR, WL_END], ["results + cleanup", WL_END, T_END + 1]];
+
+function primary(t){ return t < WL0 ? 0 : Math.min(TOTAL, Math.floor(WL_RATE * (t - WL0))); }
+function replica1(t){
+  const p = primary(t);
+  if (t < CUT) return p;                       // follows the primary
+  if (t < RESTORE) return R1_AT_CUT;           // frozen while cut off
+  if (t >= CAUGHT_CUR) return p;
+  const f = (t - RESTORE) / (CAUGHT_CUR - RESTORE);   // reconstructed linear catch-up
+  return Math.min(p, Math.round(R1_AT_CUT + f * (p - R1_AT_CUT)));
+}
+const replica2 = primary;
+
+// ---- checks, revealed when the replay reaches the moment they are measured ----
+const CHECKS = [
+  ["All nodes healthy before the workload", "yes", "after 3.5 s; primary first", 3.80],
+  ["Clean start (initial counts)", "all 0", "0 / 0 / 0", 3.95],
+  ["Cut start", "10 &plusmn; 1 s", "10.16 s", CUT],
+  ["Cut length", "10 &plusmn; 0.5 s", "10.12 s", RESTORE],
+  ["Writes during the cut", "45 to 55", "51", RESTORE],
+  ["Missing on replica1 at reconnect", "45 to 55", "51", RESTORE],
+  ["Catch-up time", "&le; 1 s", "0.33 s", CAUGHT],
+  ["All three nodes equal at end", "true", "150 / 150 / 150", WL_END + 1],
+  ["No applied count decreased", "none", "none (21 reads)", WL_END + 1],
+  ["Run valid", "true", "valid, exit 0", RESULTS],
+  ["Left over after cleanup", "0 objects", "0 containers, networks, volumes", CLEAN],
+];
+
+const $ = id => document.getElementById(id);
+$("phases").innerHTML = PHASES.map((p, i) => `<span class="ph ${p[0]==='CUT'?'cutp':''}" id="ph${i}">${p[0]}</span>`).join("");
+$("log").innerHTML = LOG.map((l, i) => `<div id="lg${i}" class="${l[2]||''}">[${l[0].toFixed(2).padStart(6)}s] ${l[1]}</div>`).join("");
+$("checks").innerHTML = CHECKS.map((c, i) => `<tr id="ck${i}"><td>${c[0]}</td><td class="v">${c[1]}</td><td class="v" id="ckv${i}">&ndash;</td><td id="ckt${i}"><span class="tag pend">pending</span></td></tr>`).join("");
+
+// ---- chart ----
+const CW = 760, CH = 190, ML = 40, MR = 10, MT = 10, MB = 24;
+const X = t => ML + (t / T_END) * (CW - ML - MR), Y = v => CH - MB - (v / TOTAL) * (CH - MT - MB);
+(function drawChart(){
+  let s = `<rect x="${X(CUT)}" y="${MT}" width="${X(RESTORE)-X(CUT)}" height="${CH-MT-MB}" fill="rgba(217,45,32,.12)"/>`;
+  for (const v of [0, 50, 100, 150]) s += `<line x1="${ML}" x2="${CW-MR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4e7ec"/><text x="${ML-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#667085">${v}</text>`;
+  for (let t = 0; t <= 36; t += 6) s += `<text x="${X(t)}" y="${CH-6}" font-size="11" text-anchor="middle" fill="#667085">${t}s</text>`;
+  s += `<text x="${(X(CUT)+X(RESTORE))/2}" y="${MT+14}" font-size="12" text-anchor="middle" fill="#d92d20" font-weight="700">replica1 cut off</text>`;
+  s += `<polyline id="lp" fill="none" stroke="#98a2b3" stroke-width="2.5" stroke-dasharray="2 4"/><polyline id="lpp" fill="none" stroke="#2457c5" stroke-width="2.5"/><polyline id="lr" fill="none" stroke="#0e8a7d" stroke-width="2.5"/>`;
+  s += `<line id="cur" y1="${MT}" y2="${CH-MB}" stroke="#1c2430" stroke-width="1.5"/>`;
+  $("chart").innerHTML = s;
+})();
+function pts(fn, upto){ const a = []; for (let t = 0; t <= upto + 1e-9; t += 0.25) a.push(`${X(t).toFixed(1)},${Y(fn(t)).toFixed(1)}`); a.push(`${X(upto).toFixed(1)},${Y(fn(upto)).toFixed(1)}`); return a.join(" "); }
+
+// ---- render ----
+let now = 0, playing = false, last = 0;
+function render(){
+  const t = now;
+  $("clock").textContent = t.toFixed(1) + " s";
+  $("scrub").value = t;
+  const p = primary(t), r1 = replica1(t), r2 = replica2(t);
+  $("pc").textContent = p; $("r1c").textContent = r1; $("r2c").textContent = r2;
+  $("pst").textContent = t < 3.80 ? (t < 0.27 ? "not started" : "starting") : (t < CLEAN ? "healthy" : "removed");
+  const cut = t >= CUT && t < RESTORE;
+  $("l1").setAttribute("class", "link" + (cut ? " cut" : ""));
+  $("r1box").setAttribute("stroke", cut ? "#d92d20" : "#0e8a7d");
+  $("cuttxt").textContent = cut ? "network cut" : "";
+  $("r1st").textContent = cut ? "frozen: missing " + (p - r1) : (t >= RESTORE && r1 < p ? "catching up" : "");
+  $("r1st").setAttribute("fill", cut ? "#d92d20" : "#667085");
+  $("wlsub").textContent = t < WL0 ? "waiting for health" : (t < WL_END ? "5 writes / s, " + Math.min(TOTAL, Math.floor(WL_RATE*(t-WL0))) + " sent" : "finished: 150 sent");
+  PHASES.forEach((ph, i) => $("ph"+i).classList.toggle("on", t >= ph[1] && t < ph[2] || (i === PHASES.length-1 && t >= ph[1])));
+  LOG.forEach((l, i) => { const e = $("lg"+i); const seen = t >= l[0]; e.classList.toggle("seen", seen); });
+  const lastSeen = LOG.reduce((a, l, i) => t >= l[0] ? i : a, -1);
+  LOG.forEach((l, i) => $("lg"+i).classList.toggle("now", i === lastSeen));
+  CHECKS.forEach((c, i) => {
+    const done = t >= c[3];
+    $("ckv"+i).innerHTML = done ? c[2] : "&ndash;";
+    $("ckt"+i).innerHTML = done ? '<span class="tag ok">OK</span>' : '<span class="tag pend">pending</span>';
+  });
+  $("lp").setAttribute("points", pts(replica2, t)); $("lpp").setAttribute("points", pts(primary, t)); $("lr").setAttribute("points", pts(replica1, t));
+  $("cur").setAttribute("x1", X(t)); $("cur").setAttribute("x2", X(t));
+}
+function tick(ts){
+  if (playing){
+    now = Math.min(T_END, now + (ts - last) / 1000 * parseFloat($("speed").value));
+    if (now >= T_END) { playing = false; $("play").textContent = "Replay"; }
+    render();
+  }
+  last = ts; requestAnimationFrame(tick);
+}
+$("play").onclick = () => { if (now >= T_END) now = 0; playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
+$("restart").onclick = () => { now = 0; playing = true; $("play").textContent = "Pause"; render(); };
+$("scrub").oninput = e => { now = parseFloat(e.target.value); render(); };
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("tab-b").hidden = b.dataset.t !== "b"; $("tab-f").hidden = b.dataset.t !== "f";
+});
+render(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

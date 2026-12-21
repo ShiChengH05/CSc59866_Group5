@@ -1,0 +1,64 @@
+Excerpt of the hosted GitHub Actions log (ubuntu-latest, Linux), step "Run sh ci/check.sh", runner revision 0.1+c5e04296.
+Python ResourceWarning lines (unclosed file handles in the unit tests, printed between test names) are omitted; everything else is as printed.
+The commit identifier and the Actions run page are not part of the pasted log; they are supplied through the course channel.
+
+runner version: 0.1+c5e04296
+test_bind_mounts_outside_lab ... ok
+test_compose_denylist ... ok
+test_compose_path_must_stay_inside_lab ... ok
+test_missing_required_fields ... ok
+test_names ... ok
+test_ranges ... ok
+test_service_missing_from_compose ... ok
+test_target_rules ... ok
+test_unsupported_failure_type ... ok
+test_valid_lab_loads_with_defaults ... ok
+test_ok_stays_ok ... ok
+test_ok_with_null_measure_becomes_error ... ok
+test_blank_lines_are_skipped ... ok
+test_missing_file_is_empty ... ok
+test_empty_volume_starts_at_zero ... ok
+test_sequence_numbers_are_consecutive_and_survive_restart ... ok
+test_duplicate_is_ignored ... ok
+test_gap_is_refused ... ok
+test_in_order_stream_with_repeats_applies_each_entry_once ... ok
+test_next_entry_is_applied ... ok
+test_cut_too_long_or_too_short ... ok
+test_late_cut ... ok
+test_normal_run_is_valid ... ok
+test_not_restored ... ok
+test_old_data_at_start ... ok
+test_several_reasons_are_all_listed ... ok
+test_tolerance_edges_are_inclusive ... ok
+
+Ran 27 tests in 0.426s
+
+OK
+=== T7
+PASS T7 rejected before any container starts: missing duration_seconds
+PASS T7 rejected before any container starts: unknown target
+PASS T7 rejected before any container starts: target is the primary
+PASS T7 rejected before any container starts: start+duration+5 > total
+PASS T7 rejected before any container starts: privileged
+PASS T7 rejected before any container starts: host network
+PASS T7 rejected before any container starts: bind mount outside lab
+PASS T7 rejected before any container starts: bind mount of ..
+PASS T7 M2: foreign container with the project label -> exit 6, container untouched  [exit=6 running=true]
+=== T11
+PASS T11: exit 4, message names docker, no results file, no lock
+PASS T11: nothing created  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T4
+PASS T4: exit 3 within about 10-25 s  [exit=3 wall=27s]
+PASS T4: status not_ready, measures null, reason names replica1
+PASS T4: no failure injected, nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T8
+PASS T8: exit 8, status invalid, valid false, reason timing_out_of_tolerance only  [exit=8 ['timing_out_of_tolerance']]
+PASS T8: cut start is about 13 s (10 s + 3 s), hook recorded, measures still taken  [start=13.08]
+PASS T8: nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T1
+PASS T1 run 1: exit 0 and all tolerances  [exit=0 wall=56s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+FAIL T1 run 2 (duration 5): exit 0 and all tolerances  [exit=0 wall=56s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=['catch up <= 1 s']]
+PASS T1 F1: primary healthy before replica1 and replica2 start  [healthy=1797877215 starts=1797877216,1797877216]
+
+19 of 20 checks passed
+Error: Process completed with exit code 1.

@@ -1,0 +1,85 @@
+=== T7
+PASS T7 rejected before any container starts: missing duration_seconds  [error: failure.duration_seconds: required field is missing]
+PASS T7 rejected before any container starts: unknown target  [error: failure.target: 'replica9' is not a listed service]
+PASS T7 rejected before any container starts: target is the primary  [error: failure.target: 'primary' must have role 'replica']
+PASS T7 rejected before any container starts: start+duration+5 > total  [error: workload.total_seconds: must be at least start_after_seconds + duration_seconds + 5]
+PASS T7 rejected before any container starts: privileged  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmps62uvqrj/lab/compose.yaml: service primary: 'privileg]
+PASS T7 rejected before any container starts: host network  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmpq_p0ropb/lab/compose.yaml: service primary: 'network_]
+PASS T7 rejected before any container starts: bind mount outside lab  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp9vigwbh_/lab/compose.yaml: service primary: bind moun]
+PASS T7 rejected before any container starts: bind mount of ..  [error: /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/T/tmp7jmgfzpb/lab/compose.yaml: service primary: bind moun]
+PASS T7 M2: foreign container with the project label -> exit 6, container untouched  [exit=6 running=true]
+=== T11
+PASS T11: exit 4, message names docker, no results file, no lock  [error: docker (or docker compose) is not running: failed to connect to the docker API at unix:///non]
+PASS T11: nothing created  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T4
+PASS T4: exit 3 within about 10-25 s  [exit=3 wall=9s]
+PASS T4: status not_ready, measures null, reason names replica1  [['replica1 not healthy after 10 s: container lab-replicated-kv-replica1-1 is unhealthy']]
+PASS T4: no failure injected, nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T5
+PASS T5: exit 5, status fault_error, three failed connect attempts logged  [exit=5]
+PASS T5: cleanup ran, nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T6
+PASS T6: exit 7, JSON printed to stderr, no partial file  [exit=7 files=[]]
+PASS T6: cleanup ran, nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T8
+PASS T8: exit 8, status invalid, valid false, reason timing_out_of_tolerance only  [exit=8 ['timing_out_of_tolerance']]
+PASS T8: cut start is about 13 s (10 s + 3 s), hook recorded, measures still taken  [start=13.14]
+PASS T8: nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T9
+PASS T9: exit 8, invalid, reason cut_not_restored  [exit=8 ['cut_not_restored']]
+PASS T9: final_agreement false, catch-up null, cut end null, target behind  [{'primary': 150, 'replica1': 50, 'replica2': 150}]
+PASS T9: nothing left over (cleanup reconnects and removes)  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T10
+PASS T10a: seeded old entry removed: exit 0, valid, initial counts all 0, final counts all 150  [{'primary': 0, 'replica1': 0, 'replica2': 0} {'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T10a: nothing left over  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+PASS T10b control: without volume removal the old entry is seen: exit 8, not_clean_start, primary initial count 1  [{'primary': 1, 'replica1': 1, 'replica2': 1}]
+=== T12
+PASS T12: second run exits 6 naming the lock, writes nothing  [error: another run is in progress (lock file /private/var/folders/n2/d0z1994j5dq4ldgt60q601780000gn/]
+PASS T12: first run still ends ok and valid, nothing left over  [exit=0]
+=== T13
+PASS T13: after plain `down` the 3 written entries are still there in 3 of 3 trials  [[3, 3, 3]]
+PASS T13: `down -v` leaves nothing  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T3
+PASS T3a trial 1: Ctrl-C during the cut -> exit 130, interrupted, not valid  [exit=130]
+PASS T3a trial 1: nothing left over, no lock  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+PASS T3a trial 1: the next run is valid  [exit=0]
+PASS T3a trial 2: Ctrl-C during the cut -> exit 130, interrupted, not valid  [exit=130]
+PASS T3a trial 2: nothing left over, no lock  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+PASS T3a trial 2: the next run is valid  [exit=0]
+PASS T3a trial 3: Ctrl-C during the cut -> exit 130, interrupted, not valid  [exit=130]
+PASS T3a trial 3: nothing left over, no lock  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+PASS T3a trial 3: the next run is valid  [exit=0]
+PASS T3b: after kill -9: replica1 is off the lab network, containers remain, stale lock, no results file  [{"containers_on_lab_network": ["lab-replicated-kv-primary-1", "lab-replicated-kv-replica2-1"], "objects": {"containers": 3, "networks": 1, "volumes": 1}, "lock_exists": true, "lock": {"run_id": "20261221T170637Z-11db", "pid": 54968, "project": "lab-replicated-kv", "started": "2026-12-21T17:06:38.314]
+PASS T3b: second run replaces the stale lock and finishes ok  [exit=0]
+PASS T3b: second run started empty (initial counts 0)  [{'primary': 0, 'replica1': 0, 'replica2': 0}]
+PASS T3b: nothing left over afterwards, no lock  [{'containers': 0, 'networks': 0, 'volumes': 0}]
+=== T2
+PASS T2 cut at 3 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 6 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 9 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 12 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 3 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 6 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 9 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 12 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 3 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 6 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 9 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 12 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 sensitivity: stopping replica2 is reported as disagreement  [{'primary': 150, 'replica1': 150, 'replica2': None}]
+=== T1
+PASS T1 run 1: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 2: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 3: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 4: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 5: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 6: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 7: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 8: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 9: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 10: exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 run 11 (duration 5): exit 0 and all tolerances  [exit=0 wall=38s leftovers={'containers': 0, 'networks': 0, 'volumes': 0} failed=[]]
+PASS T1 F1: primary healthy before replica1 and replica2 start  [healthy=1797873350 starts=1797873350,1797873350]
+
+69 of 69 checks passed
+exit 0

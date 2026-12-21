@@ -1,0 +1,18 @@
+name: kvfeas
+services:
+  primary:
+    image: python:3.12-alpine
+    command: python /node.py
+    environment: {ROLE: primary, REPLICAS: "replica1,replica2"}
+    volumes: ["./node.py:/node.py:ro", "primary-data:/data"]
+    healthcheck: {test: ["CMD", "wget", "-qO-", "-T", "1", "http://127.0.0.1:8080/"], interval: 1s, timeout: 2s, retries: 30}
+  replica1: &replica
+    image: python:3.12-alpine
+    command: python /node.py
+    environment: {ROLE: replica}
+    volumes: ["./node.py:/node.py:ro"]
+    depends_on: {primary: {condition: service_healthy}}
+    healthcheck: {test: ["CMD", "wget", "-qO-", "-T", "1", "http://127.0.0.1:8080/"], interval: 1s, timeout: 2s, retries: 30}
+  replica2: *replica
+volumes:
+  primary-data:

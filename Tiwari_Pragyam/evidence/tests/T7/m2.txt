@@ -1,0 +1,4 @@
+exit=6
+error: project 'lab-replicated-kv' already has containers or volumes that this runner did not create; rename the lab or remove them with: docker compose -p lab-replicated-kv down -v
+
+foreign container still running: true

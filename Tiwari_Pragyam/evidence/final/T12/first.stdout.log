@@ -1,0 +1,6 @@
+[  14.13s] CUT: replica1 disconnected at 10.15 s
+[  24.31s] RESTORED: replica1 reconnected at 20.33 s (primary applied 102, replica1 applied 51)
+[  24.42s] replica1 caught up to 102 after 0.11 s
+[  33.79s] workload finished
+[  35.01s] results written to /Users/pragyamtiwari/submission/6/evidence/tests/T12/first/replicated-kv-20261221T170228Z-b271.json
+[  37.72s] cleanup done

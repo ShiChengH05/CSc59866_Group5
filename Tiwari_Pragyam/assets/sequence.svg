@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 718" width="900" height="718" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker></defs>
+<rect width="900" height="718" fill="#fff"/>
+<rect x="0" y="20" width="120" height="34" rx="4" fill="#eef3fa" stroke="#345"/><text x="60" y="42" text-anchor="middle">Student</text>
+<line x1="60" y1="54" x2="60" y2="703" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="170" y="20" width="120" height="34" rx="4" fill="#eef3fa" stroke="#345"/><text x="230" y="42" text-anchor="middle">Runner</text>
+<line x1="230" y1="54" x2="230" y2="703" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="360" y="20" width="120" height="34" rx="4" fill="#eef3fa" stroke="#345"/><text x="420" y="42" text-anchor="middle">Docker + Compose</text>
+<line x1="420" y1="54" x2="420" y2="703" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="550" y="20" width="120" height="34" rx="4" fill="#eef3fa" stroke="#345"/><text x="610" y="42" text-anchor="middle">primary</text>
+<line x1="610" y1="54" x2="610" y2="703" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="740" y="20" width="120" height="34" rx="4" fill="#eef3fa" stroke="#345"/><text x="800" y="42" text-anchor="middle">replica1 (target)</text>
+<line x1="800" y1="54" x2="800" y2="703" stroke="#999" stroke-dasharray="4 4"/>
+<text x="20" y="85" fill="#555">Normal run (Section 7). Dashed replies are returns; self-arrows are Runner steps.</text>
+<line x1="60" y1="110" x2="230" y2="110" stroke="#222" marker-end="url(#a)"/>
+<text x="145.0" y="104" text-anchor="middle">runner run lab.yaml</text>
+<path d="M230,136 h40 v16 h-40" fill="none" stroke="#222" marker-end="url(#a)"/><text x="278" y="148">take lock, validate lab file</text>
+<line x1="230" y1="178" x2="420" y2="178" stroke="#222" marker-end="url(#a)"/>
+<text x="325.0" y="172" text-anchor="middle">compose down -v (clean start)</text>
+<line x1="230" y1="212" x2="420" y2="212" stroke="#222" marker-end="url(#a)"/>
+<text x="325.0" y="206" text-anchor="middle">compose up --wait</text>
+<line x1="420" y1="246" x2="230" y2="246" stroke="#222" stroke-dasharray="6 3" marker-end="url(#a)"/>
+<text x="325.0" y="240" text-anchor="middle">all healthy</text>
+<line x1="230" y1="280" x2="610" y2="280" stroke="#222" marker-end="url(#a)"/>
+<text x="420.0" y="274" text-anchor="middle">write value (5 per second)</text>
+<line x1="610" y1="314" x2="230" y2="314" stroke="#222" stroke-dasharray="6 3" marker-end="url(#a)"/>
+<text x="420.0" y="308" text-anchor="middle">acknowledged with seq</text>
+<line x1="610" y1="348" x2="800" y2="348" stroke="#222" marker-end="url(#a)"/>
+<text x="705.0" y="342" text-anchor="middle">push entries in order</text>
+<line x1="230" y1="382" x2="420" y2="382" stroke="#222" marker-end="url(#a)"/>
+<text x="325.0" y="376" text-anchor="middle">disconnect replica1 (at start)</text>
+<line x1="230" y1="416" x2="610" y2="416" stroke="#222" marker-end="url(#a)"/>
+<text x="420.0" y="410" text-anchor="middle">read applied: primary_at_reconnect</text>
+<line x1="230" y1="450" x2="800" y2="450" stroke="#222" marker-end="url(#a)"/>
+<text x="515.0" y="444" text-anchor="middle">read applied  (missing = primary - target)</text>
+<line x1="230" y1="484" x2="420" y2="484" stroke="#222" marker-end="url(#a)"/>
+<text x="325.0" y="478" text-anchor="middle">connect replica1 (after duration)</text>
+<line x1="230" y1="518" x2="800" y2="518" stroke="#222" marker-end="url(#a)"/>
+<text x="515.0" y="512" text-anchor="middle">read applied, repeat until >= primary_at_reconnect</text>
+<line x1="230" y1="552" x2="610" y2="552" stroke="#222" marker-end="url(#a)"/>
+<text x="420.0" y="546" text-anchor="middle">read final counts of all nodes</text>
+<path d="M230,578 h40 v16 h-40" fill="none" stroke="#222" marker-end="url(#a)"/><text x="278" y="590">write results file (temp file, then rename)</text>
+<line x1="230" y1="620" x2="420" y2="620" stroke="#222" marker-end="url(#a)"/>
+<text x="325.0" y="614" text-anchor="middle">compose down -v</text>
+<path d="M230,646 h40 v16 h-40" fill="none" stroke="#222" marker-end="url(#a)"/><text x="278" y="658">release lock, exit 0</text>
+</svg>

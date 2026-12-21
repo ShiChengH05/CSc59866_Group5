@@ -1,0 +1,369 @@
+1797877893 create primary
+1797877893 create replica2
+1797877893 create replica1
+1797877893 start primary
+1797877894 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877894 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877894 exec_die primary
+1797877894 health_status: healthy primary
+1797877894 start replica2
+1797877894 start replica1
+1797877895 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877895 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877895 exec_die primary
+1797877895 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877895 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877895 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877895 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877895 exec_die replica1
+1797877895 health_status: healthy replica1
+1797877895 exec_die replica2
+1797877895 health_status: healthy replica2
+1797877896 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877896 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877896 exec_die primary
+1797877896 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877896 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877896 exec_die primary
+1797877896 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877896 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877896 exec_die replica1
+1797877896 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877896 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877896 exec_die replica2
+1797877896 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877896 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877896 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877896 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877897 exec_die replica1
+1797877897 exec_die replica2
+1797877897 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877897 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877897 exec_die primary
+1797877898 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877898 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877898 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877898 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877898 exec_die replica1
+1797877898 exec_die replica2
+1797877898 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877898 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877898 exec_die primary
+1797877899 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877899 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877899 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877899 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877899 exec_die replica1
+1797877899 exec_die replica2
+1797877899 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877899 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877899 exec_die primary
+1797877900 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877900 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877900 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877900 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877900 exec_die replica1
+1797877900 exec_die replica2
+1797877900 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877900 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877900 exec_die primary
+1797877901 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877901 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877901 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877901 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877901 exec_die replica1
+1797877901 exec_die replica2
+1797877901 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877901 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877901 exec_die primary
+1797877902 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877902 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877902 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877902 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877902 exec_die replica2
+1797877902 exec_die replica1
+1797877902 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877902 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877902 exec_die primary
+1797877903 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877903 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877903 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877903 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877903 exec_die replica2
+1797877903 exec_die replica1
+1797877903 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877903 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877903 exec_die primary
+1797877904 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877904 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877904 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877904 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877904 exec_die replica1
+1797877904 exec_die replica2
+1797877904 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877904 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877904 exec_die primary
+1797877905 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877905 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877905 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877905 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877905 exec_die replica2
+1797877905 exec_die replica1
+1797877905 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877905 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877905 exec_die primary
+1797877906 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877906 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877906 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877906 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877906 exec_die replica2
+1797877906 exec_die replica1
+1797877906 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877906 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877906 exec_die primary
+1797877907 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877907 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877907 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877907 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877907 exec_die replica1
+1797877907 exec_die replica2
+1797877907 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877907 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877907 exec_die primary
+1797877908 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877908 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877908 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877908 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877908 exec_die replica1
+1797877908 exec_die replica2
+1797877908 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877908 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877909 exec_die primary
+1797877909 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877909 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877909 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877909 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877909 exec_die replica1
+1797877909 exec_die replica2
+1797877910 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877910 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877910 exec_die primary
+1797877910 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877910 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877910 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877910 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877910 exec_die replica1
+1797877910 exec_die replica2
+1797877911 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877911 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877911 exec_die primary
+1797877911 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877911 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877911 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877911 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877911 exec_die replica1
+1797877911 exec_die replica2
+1797877912 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877912 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877912 exec_die primary
+1797877912 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877912 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877912 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877912 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877912 exec_die replica1
+1797877912 exec_die replica2
+1797877913 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877913 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877913 exec_die primary
+1797877913 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877913 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877913 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877913 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877913 exec_die replica1
+1797877913 exec_die replica2
+1797877914 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877914 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877914 exec_die primary
+1797877914 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877914 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877914 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877914 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877914 exec_die replica2
+1797877914 exec_die replica1
+1797877915 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877915 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877915 exec_die primary
+1797877915 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877915 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877915 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877915 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877915 exec_die replica1
+1797877915 exec_die replica2
+1797877916 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877916 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877916 exec_die primary
+1797877916 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877916 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877916 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877916 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877916 exec_die replica1
+1797877916 exec_die replica2
+1797877916 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877916 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877916 exec_die primary
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_die replica1
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_die replica1
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_die primary
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_die replica1
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_die primary
+1797877917 exec_die primary
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_die replica1
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_die primary
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_die replica1
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877917 exec_die primary
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877917 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877917 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877917 exec_die replica1
+1797877917 exec_die replica2
+1797877918 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877918 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877918 exec_die primary
+1797877918 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877918 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877918 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877918 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877919 exec_die replica2
+1797877919 exec_die replica1
+1797877919 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877919 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877919 exec_die primary
+1797877920 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877920 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877920 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877920 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877920 exec_die replica1
+1797877920 exec_die replica2
+1797877920 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877920 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877920 exec_die primary
+1797877921 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877921 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877921 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877921 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877921 exec_die replica2
+1797877921 exec_die replica1
+1797877921 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877921 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877921 exec_die primary
+1797877922 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877922 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877922 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877922 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877922 exec_die replica2
+1797877922 exec_die replica1
+1797877922 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877922 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877922 exec_die primary
+1797877923 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877923 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877923 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877923 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877923 exec_die replica2
+1797877923 exec_die replica1
+1797877923 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877923 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877923 exec_die primary
+1797877924 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877924 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877924 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877924 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877924 exec_die replica2
+1797877924 exec_die replica1
+1797877924 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877924 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877924 exec_die primary
+1797877925 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877925 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877925 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877925 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877925 exec_die replica1
+1797877925 exec_die replica2
+1797877925 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877925 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877925 exec_die primary
+1797877926 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877926 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877926 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877926 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877926 exec_die replica1
+1797877926 exec_die replica2
+1797877926 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877926 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877926 exec_die primary
+1797877927 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877927 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877927 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877927 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877927 exec_die replica1
+1797877927 exec_die replica2
+1797877927 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877927 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877927 exec_die primary
+1797877927 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877927 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877927 exec_die replica1
+1797877927 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877927 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877927 exec_die replica2
+1797877927 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877927 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877927 kill replica1
+1797877927 kill replica2
+1797877927 exec_die primary
+1797877928 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877928 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877928 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica2
+1797877928 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ replica1
+1797877928 exec_die replica2
+1797877928 exec_die replica1
+1797877928 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877928 kill replica1
+1797877928 kill replica2
+1797877928 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877928 exec_die primary
+1797877929 stop replica2
+1797877929 die replica2
+1797877929 destroy replica2
+1797877929 stop replica1
+1797877929 die replica1
+1797877929 destroy replica1
+1797877929 kill primary
+1797877929 exec_create: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877929 exec_start: wget -qO- -T 1 http://127.0.0.1:8080/ primary
+1797877929 exec_die primary
+1797877930 kill primary
+1797877930 stop primary
+1797877930 die primary
+1797877930 destroy primary

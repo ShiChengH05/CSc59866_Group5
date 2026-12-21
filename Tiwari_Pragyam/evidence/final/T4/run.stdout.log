@@ -1,0 +1,4 @@
+[   0.23s] run 20261221T165839Z-f819 lab=replicated-kv project=lab-replicated-kv images=python:3.12-alpine
+[   0.28s] compose up --wait
+[   5.88s] results written to /Users/pragyamtiwari/submission/6/evidence/tests/T4/results/replicated-kv-20261221T165839Z-f819.json
+[   8.61s] cleanup done

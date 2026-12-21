@@ -1,0 +1,16 @@
+=== T2
+PASS T2 cut at 3 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 6 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 9 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 12 s (repeat 1): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 3 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 6 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 9 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 12 s (repeat 2): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 3 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 6 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 9 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 cut at 12 s (repeat 3): agreement and equal final counts  [{'primary': 150, 'replica1': 150, 'replica2': 150}]
+PASS T2 sensitivity: stopping replica2 is reported as disagreement  [{'primary': 150, 'replica1': 150, 'replica2': None}]
+
+13 of 13 checks passed
